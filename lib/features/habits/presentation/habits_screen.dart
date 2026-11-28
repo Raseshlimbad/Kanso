@@ -11,6 +11,7 @@ import 'habits_controller.dart';
 import 'widgets/habit_form_sheet.dart';
 import 'widgets/habit_heatmap_grid.dart';
 import 'widgets/habit_note_sheet.dart';
+import 'widgets/habit_value_controls.dart';
 
 class HabitsScreen extends ConsumerWidget {
   const HabitsScreen({super.key});
@@ -34,6 +35,11 @@ class HabitsScreen extends ConsumerWidget {
               },
               child: const Text('Today'),
             ),
+          IconButton(
+            tooltip: 'Pick date',
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () => _pickDate(context, ref, selectedDate),
+          ),
           IconButton(
             tooltip: 'Previous day',
             icon: const Icon(Icons.chevron_left_rounded),
@@ -80,7 +86,9 @@ class HabitsScreen extends ConsumerWidget {
                 ),
               ),
           data: (viewState) {
-            final headerDate = DateFormat('EEEE, MMM d').format(selectedDate);
+            final headerDate = DateFormat(
+              'EEEE, MMM d, y',
+            ).format(selectedDate);
 
             if (viewState.habits.isEmpty) {
               return _EmptyHabitsState(
@@ -94,25 +102,41 @@ class HabitsScreen extends ConsumerWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              headerDate,
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(fontSize: 22),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => _pickDate(context, ref, selectedDate),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  headerDate,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(fontSize: 21),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 22,
+                                  color: KansoColors.textSecondary,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${viewState.completedOnSelectedDate} of ${viewState.habits.length} completed',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: KansoColors.textSecondary,
-                              ),
-                            ),
-                          ],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${viewState.completedOnSelectedDate} of ${viewState.habits.length} completed',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: KansoColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -148,7 +172,7 @@ class HabitsScreen extends ConsumerWidget {
                               crossAxisCount: 2,
                               mainAxisSpacing: 12,
                               crossAxisSpacing: 12,
-                              mainAxisExtent: 230,
+                              mainAxisExtent: 245,
                             ),
                         itemBuilder: (context, index) {
                           final habit = viewState.habits[index];
@@ -169,6 +193,24 @@ class HabitsScreen extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+
+  Future<void> _pickDate(
+    BuildContext context,
+    WidgetRef ref,
+    DateTime current,
+  ) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current.isAfter(now) ? now : current,
+      firstDate: DateTime(2020, 1, 1),
+      lastDate: now,
+    );
+    if (picked == null) return;
+    ref.read(selectedHabitDateProvider.notifier).state = DateKey.fromDate(
+      picked,
     );
   }
 
@@ -206,6 +248,7 @@ class _HabitOverviewCard extends ConsumerWidget {
     final accent = parseHexColor(habit.colorHex);
     final stats = computeHabitStreaks(logsByDate);
     final hasNote = (log?.note?.trim().isNotEmpty) ?? false;
+    final controller = ref.read(habitsControllerProvider.notifier);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -271,28 +314,41 @@ class _HabitOverviewCard extends ConsumerWidget {
                         initialNote: log?.note,
                       );
                       if (note == null) return;
-                      await ref
-                          .read(habitsControllerProvider.notifier)
-                          .saveHabitNote(
-                            habit: habit,
-                            dateKey: selectedDateKey,
-                            note: note,
-                          );
+                      await controller.saveHabitNote(
+                        habit: habit,
+                        dateKey: selectedDateKey,
+                        note: note,
+                      );
                     },
                   ),
-                  _QuickLogAction(
-                    habit: habit,
-                    dateKey: selectedDateKey,
-                    log: log,
-                    accent: accent,
-                  ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: HabitValueControls(
+                  habit: habit,
+                  currentValue: log?.value ?? 0.0,
+                  isCompleted: log?.completed ?? false,
+                  accent: accent,
+                  compact: true,
+                  onToggleComplete:
+                      () => controller.toggleHabitCompletion(
+                        habit,
+                        selectedDateKey,
+                      ),
+                  onValueCommitted:
+                      (val) => controller.logHabitValue(
+                        habit: habit,
+                        dateKey: selectedDateKey,
+                        value: val,
+                      ),
+                ),
               ),
               const SizedBox(height: 12),
               HabitHeatmapGrid(
                 habit: habit,
                 logsByDate: logsByDate,
-                weeks: 18,
                 tileSize: 10.5,
                 tileSpacing: 3,
               ),
@@ -319,116 +375,6 @@ class _HabitOverviewCard extends ConsumerWidget {
             : habit.targetValue.toStringAsFixed(1);
     final unit = habit.unit.isEmpty ? '' : ' ${habit.unit}';
     return '$valStr / $tgtStr$unit$streakText';
-  }
-}
-
-class _QuickLogAction extends ConsumerWidget {
-  const _QuickLogAction({
-    required this.habit,
-    required this.dateKey,
-    required this.log,
-    required this.accent,
-  });
-
-  final Habit habit;
-  final String dateKey;
-  final HabitLog? log;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(habitsControllerProvider.notifier);
-
-    if (habit.parameterType == HabitParameterType.boolean) {
-      final done = log?.completed ?? false;
-      return InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () async {
-          await controller.toggleBooleanHabit(habit, dateKey);
-        },
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: done ? accent : KansoColors.bgSubtle,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: done ? accent : KansoColors.borderHairline,
-            ),
-          ),
-          child: Icon(
-            Icons.check_rounded,
-            size: 20,
-            color: done ? KansoColors.bgCanvas : KansoColors.textMuted,
-          ),
-        ),
-      );
-    }
-
-    final currentVal = log?.value ?? 0.0;
-    final step = habit.parameterType == HabitParameterType.duration ? 5.0 : 1.0;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap:
-              currentVal <= 0
-                  ? null
-                  : () async {
-                    await controller.logHabitValue(
-                      habit: habit,
-                      dateKey: dateKey,
-                      value: currentVal - step,
-                    );
-                  },
-          child: Container(
-            width: 30,
-            height: 34,
-            decoration: BoxDecoration(
-              color: KansoColors.bgSubtle,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.remove_rounded,
-              size: 16,
-              color:
-                  currentVal <= 0
-                      ? KansoColors.textMuted
-                      : KansoColors.textPrimary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () async {
-            await controller.logHabitValue(
-              habit: habit,
-              dateKey: dateKey,
-              value: currentVal + step,
-            );
-          },
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color:
-                  (log?.completed ?? false)
-                      ? accent
-                      : accent.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.add_rounded,
-              size: 18,
-              color: (log?.completed ?? false) ? KansoColors.bgCanvas : accent,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 

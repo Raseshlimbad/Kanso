@@ -6,12 +6,14 @@ import '../../domain/habit.dart';
 import '../habit_icons.dart';
 
 /// GitHub-style contribution heatmap rendered with Kanso Dark Pastel shading.
+/// Automatically adapts its visible weeks to fill available card width when
+/// [weeks] is omitted.
 class HabitHeatmapGrid extends StatelessWidget {
   const HabitHeatmapGrid({
     super.key,
     required this.habit,
     required this.logsByDate,
-    this.weeks = 18,
+    this.weeks,
     this.tileSize = 11,
     this.tileSpacing = 3,
     this.referenceDate,
@@ -19,7 +21,7 @@ class HabitHeatmapGrid extends StatelessWidget {
 
   final Habit habit;
   final Map<String, HabitLog> logsByDate;
-  final int weeks;
+  final int? weeks;
   final double tileSize;
   final double tileSpacing;
   final DateTime? referenceDate;
@@ -30,24 +32,35 @@ class HabitHeatmapGrid extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final baseColor = parseHexColor(habit.colorHex);
 
-    final totalWidth = weeks * (tileSize + tileSpacing) - tileSpacing;
-    final totalHeight = 7 * (tileSize + tileSpacing) - tileSpacing;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final computedWeeks =
+            weeks ??
+            ((constraints.maxWidth + tileSpacing) / (tileSize + tileSpacing))
+                .floor()
+                .clamp(12, 52);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      reverse: true,
-      child: CustomPaint(
-        size: Size(totalWidth, totalHeight),
-        painter: _HeatmapPainter(
-          habit: habit,
-          logsByDate: logsByDate,
-          baseColor: baseColor,
-          today: today,
-          weeks: weeks,
-          tileSize: tileSize,
-          tileSpacing: tileSpacing,
-        ),
-      ),
+        final totalWidth =
+            computedWeeks * (tileSize + tileSpacing) - tileSpacing;
+        final totalHeight = 7 * (tileSize + tileSpacing) - tileSpacing;
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          child: CustomPaint(
+            size: Size(totalWidth, totalHeight),
+            painter: _HeatmapPainter(
+              habit: habit,
+              logsByDate: logsByDate,
+              baseColor: baseColor,
+              today: today,
+              weeks: computedWeeks,
+              tileSize: tileSize,
+              tileSpacing: tileSpacing,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -73,7 +86,6 @@ class _HeatmapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Align grid so the rightmost column contains `today` (Monday = row 0 .. Sunday = row 6).
     final daysFromMonday = today.weekday - DateTime.monday;
     final currentWeekMonday = today.subtract(Duration(days: daysFromMonday));
     final startMonday = currentWeekMonday.subtract(
