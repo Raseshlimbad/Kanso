@@ -172,9 +172,9 @@ Every commit uses a structured prefix:
 - [x] Per-habit quick stats (current streak, best streak, 30-day completion rate, total completions)
 
 ### Phase 3 — Quick Idea Dumps (Card Board)
-- [ ] Fast-capture FAB / bottom sheet for creating pastel idea cards in under 2 seconds
-- [ ] Masonry/grid card view with pastel accents, tags, and pinned cards at top
-- [ ] Search bar + tag filter chips + edit/delete with undo snackbar
+- [x] Fast-capture FAB / bottom sheet for creating pastel idea cards in under 2 seconds (autofocus, single-field capture, tag suggestions)
+- [x] Adaptive 2/3-column grid & list view with pastel accents, tags, and Pinned/Others grouping
+- [x] Instant search bar + dynamic tag filter chips + long-press quick actions + delete with Undo snackbar
 
 ### Phase 4 — Smart Daily Journal (Auto-Linked Context)
 - [ ] Date-indexed journal timeline and calm, distraction-free editor
