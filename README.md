@@ -1,7 +1,7 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v0.2.0-phase1` — Phase 1 core offline SQLite database, repositories, Riverpod providers, unit tests, and Android 17 cloud emulator integration tests complete.  
+> **Status:** `v0.3.0-phase2` — Phase 2 Multi-Parameter Habit Tracker UI (pastel heatmaps, monthly calendar backfilling, per-day notes, and streak stats) complete and ready for APK testing!  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
 **Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with an original **Dark Pastel** aesthetic to help you stay organized, motivated, and reflective.
@@ -75,3 +75,4 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | 2026-11-28 | Phase 0 (Docs) | Finalized **Kanso** (`com.rasesh.kanso`), original **Kanso Dark Pastel** theme, Smart Monthly & Custom Date-Range Analytics scope, and phased roadmap in `ROADMAP_AND_GUIDE.md` & `README.md`. |
 | 2026-11-28 | Phase 0 (Setup) | Scaffolded Flutter app shell (`com.rasesh.kanso`), Kanso Dark Pastel theme, adaptive 4-tab GoRouter, Android 17 (API 37) Gradle config, GitHub Actions CI/APK workflows, and local `main`/`develop` Git branches. |
 | 2026-11-28 | Phase 1 + E2E CI | Added cloud Android 17 emulator integration-test workflow (`android-emulator-test.yml`), offline SQLite database (`habits`, `habit_logs`, `idea_cards`, `journal_entries`), domain models, all 4 repositories, Riverpod providers, and `sqflite_common_ffi` unit tests. |
+| 2026-11-28 | Phase 2 (Habits UI) | Built multi-parameter Habit Tracker UI (`HabitsScreen`, `HabitDetailScreen`), custom-painted pastel heatmap grid, monthly calendar backfilling, per-day habit notes sheet, streak stats, and `--no-fatal-infos` CI fix. |

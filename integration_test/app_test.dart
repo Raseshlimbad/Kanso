@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kanso/app/app.dart';
+import 'package:kanso/core/database/kanso_database.dart';
+import 'package:kanso/core/providers/kanso_providers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -9,11 +11,19 @@ void main() {
   testWidgets('Kanso boots and navigates across all 4 tabs on Android 17', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: KansoApp()));
+    final db = await KansoDatabase.open();
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [kansoDatabaseProvider.overrideWithValue(db)],
+        child: const KansoApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Default tab: Habits
-    expect(find.text('Kanso Habits'), findsOneWidget);
+    expect(find.text('Kanso'), findsOneWidget);
 
     // Navigate to Ideas
     await tester.tap(find.text('Ideas'));
