@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/analytics/presentation/analytics_screen.dart';
+import '../../features/habits/presentation/habit_detail_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/ideas/presentation/ideas_screen.dart';
 import '../../features/journal/presentation/journal_screen.dart';
@@ -22,6 +23,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/habits',
                 builder: (context, state) => const HabitsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':habitId',
+                    builder: (context, state) {
+                      final habitId = state.pathParameters['habitId'] ?? '';
+                      return HabitDetailScreen(habitId: habitId);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
