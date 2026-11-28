@@ -4,6 +4,8 @@ import 'package:kanso/app/app.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
+import 'package:kanso/features/ideas/domain/idea_card.dart';
+import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 
 class _FakeHabitsController extends HabitsController {
   @override
@@ -16,14 +18,39 @@ class _FakeHabitsController extends HabitsController {
   }
 }
 
+class _FakeIdeasController extends IdeasController {
+  @override
+  Future<IdeasViewState> build() async {
+    final now = DateTime(2026, 11, 28);
+    final pinned = IdeaCard(
+      id: 'i1',
+      title: 'Kanso Pastel Widget',
+      content: 'Mini home screen heatmap',
+      tags: const ['kanso', 'ui'],
+      isPinned: true,
+      createdDate: '2026-11-28',
+      createdAt: now,
+      updatedAt: now,
+    );
+    return IdeasViewState(
+      allIdeas: [pinned],
+      filteredIdeas: [pinned],
+      allTags: const ['kanso', 'ui'],
+      searchQuery: '',
+      selectedTag: null,
+    );
+  }
+}
+
 void main() {
   testWidgets(
-    'KansoApp renders 4-tab navigation shell and Habits empty state',
+    'KansoApp renders 4-tab navigation shell and navigates to Ideas',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             habitsControllerProvider.overrideWith(_FakeHabitsController.new),
+            ideasControllerProvider.overrideWith(_FakeIdeasController.new),
           ],
           child: const KansoApp(),
         ),
@@ -35,6 +62,12 @@ void main() {
       expect(find.text('Journal'), findsOneWidget);
       expect(find.text('Analytics'), findsOneWidget);
       expect(find.text('Start your daily rhythm'), findsOneWidget);
+
+      await tester.tap(find.text('Ideas'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kanso Pastel Widget'), findsOneWidget);
+      expect(find.text('PINNED'), findsOneWidget);
     },
   );
 

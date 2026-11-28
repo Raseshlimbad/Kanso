@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 3 — Quick Idea Dumps (Card Board):**
+  - `IdeasController` with instant search across title/content/tags, dynamic tag filtering, grid/list toggle, and undoable delete restore.
+  - Fast-capture `showIdeaFormSheet` with autofocus, single-field capture (optional title), inline tag creation & existing-tag suggestions, pin toggle, and pastel swatches.
+  - `IdeasScreen` featuring Pinned/Others grouping, adaptive 2/3-column grid & list views, instant search pill, tag filter chips, long-press quick actions (pin, copy, recolor, delete), and Undo delete `SnackBar`.
 - **Phase 2 UX Upgrades:**
   - Interactive Year, Month & Date selection (`showDatePicker` on `HabitsScreen` + Year/Month grid picker dialog on `HabitMonthlyCalendar`).
   - One-tap Register / Unregister check button for all habit types on both `HabitsScreen` and `HabitDetailScreen`.
