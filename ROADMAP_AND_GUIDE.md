@@ -122,7 +122,7 @@ You do **not** need Android Studio or a USB-connected Android device to develop,
 ## 6. Professional Git & GitHub Workflow
 
 ### Branching Strategy
-- **`main`**: Always clean, tested, and releasable. Tagged with semantic versions (`v0.1.0`, `v0.2.0`, `v1.0.0`).
+- **`main`**: Always clean, tested, and releasable. Every release is merged via **squash merge (`git merge --squash`)** so `main` shows only one clean commit per phase/release (no intermediate fix or WIP commits). Tagged with semantic versions (`v0.3.0`, `v0.4.0`, `v1.0.0`).
 - **`develop`**: Integration branch where completed feature branches are merged and verified.
 - **Feature / Fix / CI Branches**: Short-lived branches created from `develop`:
   - `feat/<short-name>` (e.g., `feat/habit-heatmap`, `feat/idea-cards`, `feat/smart-journal`, `feat/analytics-dashboard`)
@@ -158,17 +158,18 @@ Every commit uses a structured prefix:
 - [ ] Connect GitHub remote URL and run first push (on your command)
 
 ### Phase 1 — Core Database & Kanso Design System
-- [ ] Set up Drift (SQLite) schema for `habits`, `habit_logs`, `idea_cards`, and `journal_entries`
-- [ ] Implement **Kanso Dark Pastel** Material 3 theme, typography, surface tokens, and adaptive 4-tab navigation shell (`Habits`, `Ideas`, `Journal`, `Analytics`)
-- [ ] Build repository layer with Riverpod providers and unit tests
+- [x] Set up offline SQLite (`sqflite`) schema for `habits`, `habit_logs`, `idea_cards`, and `journal_entries`
+- [x] Implement **Kanso Dark Pastel** Material 3 theme, typography, surface tokens, and adaptive 4-tab navigation shell (`Habits`, `Ideas`, `Journal`, `Analytics`)
+- [x] Build repository layer (`HabitRepository`, `IdeaRepository`, `JournalRepository`, `AnalyticsRepository`) with Riverpod providers and `sqflite_common_ffi` unit tests
+- [x] Add cloud Android 17 (API 37) emulator integration-test workflow (`.github/workflows/android-emulator-test.yml`) and smoke test (`integration_test/app_test.dart`)
 
 ### Phase 2 — Multi-Parameter Habit Tracker
-- [ ] Create/Edit Habit sheet supporting Yes/No, Count, Duration/Measure, and Scale parameters + custom icon & pastel color
-- [ ] Daily habit list with one-tap check-off and quick increment/slider controls
-- [ ] Custom-painted GitHub-style **Pastel Heatmap Grid** with 4-level opacity shading for partial progress
-- [ ] Interactive **Monthly Calendar** view with date selection and historical backfilling
-- [ ] **Per-Day Habit Notes** editor accessible on any habit for any date
-- [ ] Per-habit quick stats (current streak, best streak, completion rate)
+- [x] Create/Edit Habit sheet supporting Yes/No, Count, Duration/Measure, and Scale parameters + custom icon & pastel color
+- [x] Daily habit list with one-tap check-off and quick increment/decrement controls
+- [x] Custom-painted GitHub-style **Pastel Heatmap Grid** with 4-level opacity shading for partial progress
+- [x] Interactive **Monthly Calendar** view with date selection and historical backfilling
+- [x] **Per-Day Habit Notes** editor accessible on any habit for any date
+- [x] Per-habit quick stats (current streak, best streak, 30-day completion rate, total completions)
 
 ### Phase 3 — Quick Idea Dumps (Card Board)
 - [ ] Fast-capture FAB / bottom sheet for creating pastel idea cards in under 2 seconds
