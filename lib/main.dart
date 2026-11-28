@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'core/database/kanso_database.dart';
+import 'core/providers/kanso_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,5 +19,12 @@ Future<void> main() async {
     ),
   );
 
-  runApp(const ProviderScope(child: KansoApp()));
+  final database = await KansoDatabase.open();
+
+  runApp(
+    ProviderScope(
+      overrides: [kansoDatabaseProvider.overrideWithValue(database)],
+      child: const KansoApp(),
+    ),
+  );
 }
