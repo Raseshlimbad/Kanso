@@ -101,12 +101,15 @@ class JournalRepository {
       for (final log in logs) log.habitId: log,
     };
 
-    final habitItems = habits
-        .map(
-          (habit) =>
-              HabitDaySnapshotItem(habit: habit, log: logsByHabitId[habit.id]),
-        )
-        .toList();
+    final habitItems =
+        habits
+            .map(
+              (habit) => HabitDaySnapshotItem(
+                habit: habit,
+                log: logsByHabitId[habit.id],
+              ),
+            )
+            .toList();
 
     return DailyJournalSnapshot(
       dateKey: dateKey,

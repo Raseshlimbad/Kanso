@@ -74,36 +74,39 @@ void main() {
     },
   );
 
-  test('auto-links daily habits, notes, and idea cards inside DailyJournalSnapshot', () async {
-    final meditate = await habitRepo.createHabit(name: 'Morning Meditation');
-    await habitRepo.upsertLog(
-      habitId: meditate.id,
-      dateKey: '2026-11-28',
-      value: 1,
-      note: 'Felt calm after 10 min breathing',
-    );
+  test(
+    'auto-links daily habits, notes, and idea cards inside DailyJournalSnapshot',
+    () async {
+      final meditate = await habitRepo.createHabit(name: 'Morning Meditation');
+      await habitRepo.upsertLog(
+        habitId: meditate.id,
+        dateKey: '2026-11-28',
+        value: 1,
+        note: 'Felt calm after 10 min breathing',
+      );
 
-    await ideaRepo.createIdea(
-      title: 'Kanso widget idea',
-      content: 'Mini pastel heatmap for home screen',
-      tags: const ['kanso', 'ui'],
-      createdDate: '2026-11-28',
-    );
+      await ideaRepo.createIdea(
+        title: 'Kanso widget idea',
+        content: 'Mini pastel heatmap for home screen',
+        tags: const ['kanso', 'ui'],
+        createdDate: '2026-11-28',
+      );
 
-    await journalRepo.upsertEntry(
-      dateKey: '2026-11-28',
-      moodScore: 5,
-      title: 'Focused Saturday',
-      bodyMarkdown: 'Shipped Phase 1 cleanly.',
-    );
+      await journalRepo.upsertEntry(
+        dateKey: '2026-11-28',
+        moodScore: 5,
+        title: 'Focused Saturday',
+        bodyMarkdown: 'Shipped Phase 1 cleanly.',
+      );
 
-    final snapshot = await journalRepo.getDailySnapshot('2026-11-28');
-    expect(snapshot.entry?.moodScore, 5);
-    expect(snapshot.completedHabitCount, 1);
-    expect(snapshot.habits.first.hasNote, isTrue);
-    expect(snapshot.ideas.length, 1);
-    expect(snapshot.ideas.first.title, 'Kanso widget idea');
-  });
+      final snapshot = await journalRepo.getDailySnapshot('2026-11-28');
+      expect(snapshot.entry?.moodScore, 5);
+      expect(snapshot.completedHabitCount, 1);
+      expect(snapshot.habits.first.hasNote, isTrue);
+      expect(snapshot.ideas.length, 1);
+      expect(snapshot.ideas.first.title, 'Kanso widget idea');
+    },
+  );
 
   test(
     'computes smart monthly and custom date-range analytics accurately',

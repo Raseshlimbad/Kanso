@@ -62,9 +62,10 @@ class IdeaCard {
 
   factory IdeaCard.fromMap(Map<String, Object?> map) {
     final decoded = jsonDecode(map['tags_json'] as String? ?? '[]');
-    final parsedTags = decoded is List
-        ? decoded.map((e) => e.toString()).toList()
-        : const <String>[];
+    final parsedTags =
+        decoded is List
+            ? decoded.map((e) => e.toString()).toList()
+            : const <String>[];
 
     return IdeaCard(
       id: map['id']! as String,

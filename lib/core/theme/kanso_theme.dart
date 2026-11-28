@@ -46,9 +46,10 @@ abstract final class KansoTheme {
           return TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected
-                ? KansoColors.textPrimary
-                : KansoColors.textSecondary,
+            color:
+                isSelected
+                    ? KansoColors.textPrimary
+                    : KansoColors.textSecondary,
           );
         }),
       ),

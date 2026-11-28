@@ -146,21 +146,21 @@ class AnalyticsRepository {
       }
     }
 
-    final moodScores = entries
-        .map((e) => e.moodScore)
-        .whereType<int>()
-        .toList();
-    final avgMood = moodScores.isEmpty
-        ? null
-        : moodScores.reduce((a, b) => a + b) / moodScores.length;
+    final moodScores =
+        entries.map((e) => e.moodScore).whereType<int>().toList();
+    final avgMood =
+        moodScores.isEmpty
+            ? null
+            : moodScores.reduce((a, b) => a + b) / moodScores.length;
 
     return DateRangeAnalytics(
       startDate: startKey,
       endDate: endKey,
       totalDays: dateKeys.length,
-      overallCompletionRate: totalPossibleSlots == 0
-          ? 0.0
-          : totalCompletedSlots / totalPossibleSlots,
+      overallCompletionRate:
+          totalPossibleSlots == 0
+              ? 0.0
+              : totalCompletedSlots / totalPossibleSlots,
       habitStats: habitStats,
       dailyCompletionRates: dailyCompletionRates,
       averageMoodScore: avgMood,

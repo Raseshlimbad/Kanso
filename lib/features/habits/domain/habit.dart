@@ -98,11 +98,12 @@ class Habit {
   }
 
   factory Habit.fromMap(Map<String, Object?> map) {
-    final rawDays = (map['frequency_days'] as String? ?? '1,2,3,4,5,6,7')
-        .split(',')
-        .where((s) => s.trim().isNotEmpty)
-        .map(int.parse)
-        .toList();
+    final rawDays =
+        (map['frequency_days'] as String? ?? '1,2,3,4,5,6,7')
+            .split(',')
+            .where((s) => s.trim().isNotEmpty)
+            .map(int.parse)
+            .toList();
 
     return Habit(
       id: map['id']! as String,

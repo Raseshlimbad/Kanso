@@ -23,18 +23,20 @@ class IdeaRepository {
 
     if (searchQuery != null && searchQuery.trim().isNotEmpty) {
       final q = searchQuery.trim().toLowerCase();
-      cards = cards.where((card) {
-        return card.title.toLowerCase().contains(q) ||
-            card.content.toLowerCase().contains(q) ||
-            card.tags.any((t) => t.toLowerCase().contains(q));
-      }).toList();
+      cards =
+          cards.where((card) {
+            return card.title.toLowerCase().contains(q) ||
+                card.content.toLowerCase().contains(q) ||
+                card.tags.any((t) => t.toLowerCase().contains(q));
+          }).toList();
     }
 
     if (tag != null && tag.trim().isNotEmpty) {
       final normalized = tag.trim().toLowerCase();
-      cards = cards
-          .where((c) => c.tags.any((t) => t.toLowerCase() == normalized))
-          .toList();
+      cards =
+          cards
+              .where((c) => c.tags.any((t) => t.toLowerCase() == normalized))
+              .toList();
     }
 
     return cards;
