@@ -11,6 +11,7 @@ import 'widgets/habit_calendar_view.dart';
 import 'widgets/habit_form_sheet.dart';
 import 'widgets/habit_heatmap_grid.dart';
 import 'widgets/habit_note_sheet.dart';
+import 'widgets/habit_value_controls.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId});
@@ -62,6 +63,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         final formattedDate = DateFormat(
           'EEE, MMM d, yyyy',
         ).format(DateKey.parse(_selectedDateKey));
+        final controller = ref.read(habitsControllerProvider.notifier);
 
         return Scaffold(
           appBar: AppBar(
@@ -187,7 +189,23 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                                 ],
                               ),
                             ),
-                            _buildDayControl(habit, selectedLog, accent),
+                            HabitValueControls(
+                              habit: habit,
+                              currentValue: selectedLog?.value ?? 0.0,
+                              isCompleted: selectedLog?.completed ?? false,
+                              accent: accent,
+                              onToggleComplete:
+                                  () => controller.toggleHabitCompletion(
+                                    habit,
+                                    _selectedDateKey,
+                                  ),
+                              onValueCommitted:
+                                  (val) => controller.logHabitValue(
+                                    habit: habit,
+                                    dateKey: _selectedDateKey,
+                                    value: val,
+                                  ),
+                            ),
                           ],
                         ),
                         const Divider(height: 24),
@@ -233,67 +251,6 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildDayControl(Habit habit, HabitLog? log, Color accent) {
-    final controller = ref.read(habitsControllerProvider.notifier);
-    if (habit.parameterType == HabitParameterType.boolean) {
-      final done = log?.completed ?? false;
-      return FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(
-          backgroundColor:
-              done ? accent.withValues(alpha: 0.25) : KansoColors.bgSubtle,
-          foregroundColor: done ? accent : KansoColors.textPrimary,
-        ),
-        onPressed: () async {
-          await controller.toggleBooleanHabit(habit, _selectedDateKey);
-        },
-        icon: Icon(
-          done ? Icons.check_circle_rounded : Icons.circle_outlined,
-          size: 18,
-        ),
-        label: Text(done ? 'Done' : 'Mark Done'),
-      );
-    }
-
-    final currentVal = log?.value ?? 0.0;
-    final step = habit.parameterType == HabitParameterType.duration ? 5.0 : 1.0;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton.filledTonal(
-          onPressed:
-              currentVal <= 0
-                  ? null
-                  : () async {
-                    await controller.logHabitValue(
-                      habit: habit,
-                      dateKey: _selectedDateKey,
-                      value: currentVal - step,
-                    );
-                  },
-          icon: const Icon(Icons.remove_rounded, size: 18),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Text(
-            '${_fmt(currentVal)} / ${_fmt(habit.targetValue)}',
-            style: TextStyle(fontWeight: FontWeight.w600, color: accent),
-          ),
-        ),
-        IconButton.filledTonal(
-          onPressed: () async {
-            await controller.logHabitValue(
-              habit: habit,
-              dateKey: _selectedDateKey,
-              value: currentVal + step,
-            );
-          },
-          icon: const Icon(Icons.add_rounded, size: 18),
-        ),
-      ],
     );
   }
 

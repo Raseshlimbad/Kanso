@@ -6,7 +6,7 @@ import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../habit_icons.dart';
 
-/// Interactive monthly calendar allowing quick visual inspection and date
+/// Interactive monthly calendar with clickable Year/Month picker and per-day
 /// selection for historical backfilling and day notes.
 class HabitMonthlyCalendar extends StatefulWidget {
   const HabitMonthlyCalendar({
@@ -30,6 +30,20 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
   late DateTime _displayedMonth;
 
   static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const _monthShortNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   @override
   void initState() {
@@ -46,6 +60,120 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
         1,
       );
     });
+  }
+
+  Future<void> _openYearMonthPicker(Color accent) async {
+    final now = DateTime.now();
+    var pickedYear = _displayedMonth.year;
+
+    final chosen = await showDialog<DateTime>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: KansoColors.bgCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: KansoColors.borderHairline),
+              ),
+              title: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Previous year',
+                    onPressed: () => setDialogState(() => pickedYear--),
+                    icon: const Icon(Icons.chevron_left_rounded),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        '$pickedYear',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Next year',
+                    onPressed:
+                        pickedYear >= now.year
+                            ? null
+                            : () => setDialogState(() => pickedYear++),
+                    icon: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: 280,
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  itemCount: 12,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 2.1,
+                  ),
+                  itemBuilder: (context, index) {
+                    final month = index + 1;
+                    final isFutureMonth =
+                        pickedYear > now.year ||
+                        (pickedYear == now.year && month > now.month);
+                    final isSelected =
+                        pickedYear == _displayedMonth.year &&
+                        month == _displayedMonth.month;
+
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap:
+                          isFutureMonth
+                              ? null
+                              : () => Navigator.of(
+                                context,
+                              ).pop(DateTime(pickedYear, month, 1)),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color:
+                              isSelected
+                                  ? accent.withValues(alpha: 0.25)
+                                  : KansoColors.bgSubtle,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color:
+                                isSelected
+                                    ? accent
+                                    : KansoColors.borderHairline,
+                          ),
+                        ),
+                        child: Text(
+                          _monthShortNames[index],
+                          style: TextStyle(
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color:
+                                isFutureMonth
+                                    ? KansoColors.textMuted
+                                    : (isSelected
+                                        ? accent
+                                        : KansoColors.textPrimary),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (chosen == null) return;
+    setState(() => _displayedMonth = chosen);
   }
 
   @override
@@ -68,9 +196,30 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
           children: [
             Row(
               children: [
-                Text(
-                  monthLabel,
-                  style: Theme.of(context).textTheme.titleMedium,
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => _openYearMonthPicker(accent),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          monthLabel,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: KansoColors.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(
@@ -80,7 +229,11 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
                 ),
                 IconButton(
                   tooltip: 'Next month',
-                  onPressed: () => _shiftMonth(1),
+                  onPressed:
+                      (_displayedMonth.year == today.year &&
+                              _displayedMonth.month >= today.month)
+                          ? null
+                          : () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
               ],

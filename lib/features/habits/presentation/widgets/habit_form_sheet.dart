@@ -24,6 +24,41 @@ class HabitFormResult {
   final String unit;
 }
 
+class _ParameterPreset {
+  const _ParameterPreset({
+    required this.label,
+    required this.target,
+    required this.unit,
+  });
+
+  final String label;
+  final double target;
+  final String unit;
+}
+
+const Map<HabitParameterType, List<_ParameterPreset>> _presetsByType = {
+  HabitParameterType.count: [
+    _ParameterPreset(label: '8 glasses', target: 8, unit: 'glasses'),
+    _ParameterPreset(label: '10 pages', target: 10, unit: 'pages'),
+    _ParameterPreset(label: '20 reps', target: 20, unit: 'reps'),
+    _ParameterPreset(label: '3 sessions', target: 3, unit: 'sessions'),
+    _ParameterPreset(label: '10000 steps', target: 10000, unit: 'steps'),
+  ],
+  HabitParameterType.duration: [
+    _ParameterPreset(label: '15 min', target: 15, unit: 'min'),
+    _ParameterPreset(label: '30 min', target: 30, unit: 'min'),
+    _ParameterPreset(label: '45 min', target: 45, unit: 'min'),
+    _ParameterPreset(label: '60 min', target: 60, unit: 'min'),
+    _ParameterPreset(label: '2 hrs', target: 2, unit: 'hrs'),
+  ],
+  HabitParameterType.scale: [
+    _ParameterPreset(label: '3 / 5', target: 3, unit: '/ 5'),
+    _ParameterPreset(label: '4 / 5', target: 4, unit: '/ 5'),
+    _ParameterPreset(label: '5 / 5', target: 5, unit: '/ 5'),
+    _ParameterPreset(label: '8 / 10', target: 8, unit: '/ 10'),
+  ],
+};
+
 Future<HabitFormResult?> showHabitFormSheet(
   BuildContext context, {
   Habit? initialHabit,
@@ -87,6 +122,13 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
     return val == val.roundToDouble() ? val.toInt().toString() : val.toString();
   }
 
+  void _applyPreset(_ParameterPreset preset) {
+    setState(() {
+      _targetController.text = _formatNumber(preset.target);
+      _unitController.text = preset.unit;
+    });
+  }
+
   void _onParameterChanged(HabitParameterType next) {
     setState(() {
       _parameterType = next;
@@ -95,19 +137,11 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
           _targetController.text = '1';
           _unitController.text = '';
         case HabitParameterType.count:
-          if (_targetController.text == '1' || _targetController.text.isEmpty) {
-            _targetController.text = '8';
-          }
-          if (_unitController.text.isEmpty) {
-            _unitController.text = 'times';
-          }
+          _targetController.text = '8';
+          _unitController.text = 'glasses';
         case HabitParameterType.duration:
-          if (_targetController.text == '1' || _targetController.text.isEmpty) {
-            _targetController.text = '30';
-          }
-          if (_unitController.text.isEmpty) {
-            _unitController.text = 'min';
-          }
+          _targetController.text = '30';
+          _unitController.text = 'min';
         case HabitParameterType.scale:
           _targetController.text = '5';
           _unitController.text = '/ 5';
@@ -140,6 +174,8 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isEditing = widget.initialHabit != null;
     final accent = parseHexColor(_colorHex);
+    final presets =
+        _presetsByType[_parameterType] ?? const <_ParameterPreset>[];
 
     return SafeArea(
       child: Padding(
@@ -227,6 +263,44 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                       ),
                   ],
                 ),
+                if (presets.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Quick presets (or customize below)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: KansoColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final preset in presets)
+                        ActionChip(
+                          label: Text(preset.label),
+                          backgroundColor:
+                              (_targetController.text.trim() ==
+                                          _formatNumber(preset.target) &&
+                                      _unitController.text.trim() ==
+                                          preset.unit)
+                                  ? accent.withValues(alpha: 0.22)
+                                  : KansoColors.bgSubtle,
+                          side: BorderSide(
+                            color:
+                                (_targetController.text.trim() ==
+                                            _formatNumber(preset.target) &&
+                                        _unitController.text.trim() ==
+                                            preset.unit)
+                                    ? accent
+                                    : KansoColors.borderHairline,
+                          ),
+                          onPressed: () => _applyPreset(preset),
+                        ),
+                    ],
+                  ),
+                ],
                 if (_parameterType != HabitParameterType.boolean) ...[
                   const SizedBox(height: 14),
                   Row(
@@ -237,6 +311,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
+                          onChanged: (_) => setState(() {}),
                           decoration: const InputDecoration(
                             labelText: 'Daily target',
                             filled: true,
@@ -261,6 +336,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                       Expanded(
                         child: TextFormField(
                           controller: _unitController,
+                          onChanged: (_) => setState(() {}),
                           decoration: const InputDecoration(
                             labelText: 'Unit',
                             hintText: 'min, pages, glasses',

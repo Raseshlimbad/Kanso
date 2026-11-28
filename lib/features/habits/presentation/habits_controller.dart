@@ -62,7 +62,6 @@ HabitStreakSummary computeHabitStreaks(
 
   final totalCompletions = completedKeys.length;
 
-  // Current streak: count backwards from today (or yesterday if today isn't logged yet).
   var currentStreak = 0;
   var cursor = normalizedToday;
   if (!completedKeys.contains(DateKey.fromDate(cursor))) {
@@ -73,7 +72,6 @@ HabitStreakSummary computeHabitStreaks(
     cursor = cursor.subtract(const Duration(days: 1));
   }
 
-  // Best streak across all completed dates.
   final sortedDates = completedKeys.map(DateKey.parse).toList()..sort();
   var bestStreak = 0;
   var run = 0;
@@ -88,7 +86,6 @@ HabitStreakSummary computeHabitStreaks(
     previous = date;
   }
 
-  // 30-day completion rate ending at referenceDate.
   final start30 = normalizedToday.subtract(const Duration(days: 29));
   final range30 = DateKey.rangeInclusive(start30, normalizedToday);
   final done30 = range30.where(completedKeys.contains).length;
@@ -122,11 +119,8 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     final habits = await repo.getHabits();
 
     final today = DateTime.now();
-    final start = DateKey.fromDate(
-      DateTime(today.year - 1, today.month, today.day),
-    );
     final end = DateKey.fromDate(DateTime(today.year, today.month + 1, 0));
-    final logs = await repo.getLogsInRange(start, end);
+    final logs = await repo.getLogsInRange('2020-01-01', end);
 
     final logsByHabit = <String, Map<String, HabitLog>>{};
     for (final log in logs) {
@@ -179,15 +173,18 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     await refresh();
   }
 
-  Future<void> toggleBooleanHabit(Habit habit, String dateKey) async {
+  /// Single-tap register / unregister toggle for ANY habit parameter type.
+  /// Marks complete at [habit.targetValue] when incomplete, or resets to 0.
+  Future<void> toggleHabitCompletion(Habit habit, String dateKey) async {
     final repo = ref.read(habitRepositoryProvider);
     final current = state.valueOrNull?.logFor(habit.id, dateKey);
-    final nextValue = (current?.completed ?? false) ? 0.0 : 1.0;
+    final isCurrentlyDone = current?.completed ?? false;
+    final nextValue = isCurrentlyDone ? 0.0 : habit.targetValue;
     await repo.upsertLog(
       habitId: habit.id,
       dateKey: dateKey,
       value: nextValue,
-      completed: nextValue > 0,
+      completed: !isCurrentlyDone,
     );
     await refresh();
   }
