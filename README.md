@@ -1,7 +1,7 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v0.1.0-phase0` — Phase 0 foundation scaffolded (Kanso Dark Pastel theme, 4-tab adaptive shell, Android 17 config, GitHub Actions CI/CD, and local Git branches).  
+> **Status:** `v0.2.0-phase1` — Phase 1 core offline SQLite database, repositories, Riverpod providers, unit tests, and Android 17 cloud emulator integration tests complete.  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
 **Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with an original **Dark Pastel** aesthetic to help you stay organized, motivated, and reflective.
@@ -27,12 +27,11 @@ An original monochrome-dark ink foundation (`#0D0E11` canvas, `#15171C` cards, `
 ## Tech Stack
 
 - **Framework:** Flutter (Dart)
-- **State Management:** Riverpod
-- **Local Storage:** Drift (SQLite — 100% offline-first)
+- **State Management:** Riverpod (`flutter_riverpod`)
+- **Local Storage:** SQLite via `sqflite` (100% offline-first, zero codegen) + `sqflite_common_ffi` for in-memory unit tests
 - **Navigation:** GoRouter (4-tab adaptive layout: `Habits`, `Ideas`, `Journal`, `Analytics`)
-- **Charts & Heatmaps:** CustomPainter + `fl_chart`
-- **Target Android SDK:** Android 17 (`compileSdk = 37`, `targetSdk = 37`) ([Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk))
-- **CI/CD:** GitHub Actions (automated lint, tests, and cloud `.apk`/`.aab` builds without Android Studio)
+- **Target Android SDK:** Android 17 (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`) ([Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk))
+- **CI/CD & Cloud Testing:** GitHub Actions — automated format/analyze/test (`ci.yml`), cloud Android 17 emulator E2E tests (`android-emulator-test.yml`), and cloud `.apk`/`.aab` builds (`android-build.yml`)
 
 ---
 
@@ -40,12 +39,12 @@ An original monochrome-dark ink foundation (`#0D0E11` canvas, `#15171C` cards, `
 
 ```text
 Kanso/
-├── .github/workflows/       # CI checks & cloud Android APK/AAB builds
+├── .github/workflows/       # CI checks, Android 17 emulator E2E tests & cloud APK/AAB builds
 ├── android/                 # Android 17 (API 37) build configuration
-├── ios/                     # Reserved for future iOS builds
+├── integration_test/        # End-to-end Android 17 emulator tests
 ├── lib/
 │   ├── app/                 # Root KansoApp widget
-│   ├── core/                # Kanso Dark Pastel theme, Drift DB, GoRouter, shared widgets
+│   ├── core/                # Kanso Dark Pastel theme, SQLite DB, providers, GoRouter, utils
 │   └── features/
 │       ├── habits/          # Multi-parameter habits, pastel heatmaps, calendar, day notes
 │       ├── ideas/           # Quick idea-dump card board
@@ -63,7 +62,7 @@ Kanso/
 
 Full setup, Android 17 checklist, Git branching rules, and phased milestones live in **[ROADMAP_AND_GUIDE.md](./ROADMAP_AND_GUIDE.md)**.
 
-- **Local preview & testing:** Run via lightweight Flutter SDK (`flutter analyze`, `flutter test`, `flutter run -d chrome`).
+- **Automated Verification & Cloud Emulator:** Every PR/push runs `dart format`, `flutter analyze`, `flutter test`, and headless **Android 17 (API 37)** emulator tests in GitHub Actions.
 - **Android APK builds:** Built automatically in the cloud via GitHub Actions and published as downloadable build artifacts/releases.
 - **Git standards:** `main` (releases), `develop` (integration), `feat/*` / `fix/*` / `ci/*` branches with [Conventional Commits](https://www.conventionalcommits.org/).
 
@@ -75,3 +74,4 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | :--- | :--- | :--- |
 | 2026-11-28 | Phase 0 (Docs) | Finalized **Kanso** (`com.rasesh.kanso`), original **Kanso Dark Pastel** theme, Smart Monthly & Custom Date-Range Analytics scope, and phased roadmap in `ROADMAP_AND_GUIDE.md` & `README.md`. |
 | 2026-11-28 | Phase 0 (Setup) | Scaffolded Flutter app shell (`com.rasesh.kanso`), Kanso Dark Pastel theme, adaptive 4-tab GoRouter, Android 17 (API 37) Gradle config, GitHub Actions CI/APK workflows, and local `main`/`develop` Git branches. |
+| 2026-11-28 | Phase 1 + E2E CI | Added cloud Android 17 emulator integration-test workflow (`android-emulator-test.yml`), offline SQLite database (`habits`, `habit_logs`, `idea_cards`, `journal_entries`), domain models, all 4 repositories, Riverpod providers, and `sqflite_common_ffi` unit tests. |
