@@ -1,26 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
-import 'package:kanso/core/database/kanso_database.dart';
-import 'package:kanso/core/providers/kanso_providers.dart';
+import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+class _FakeHabitsController extends HabitsController {
+  @override
+  Future<HabitsViewState> build() async {
+    return HabitsViewState(
+      selectedDateKey: DateKey.today(),
+      habits: const [],
+      logsByHabit: const {},
+    );
+  }
+}
 
 void main() {
-  setUpAll(() {
-    sqfliteFfiInit();
-  });
-
   testWidgets(
     'KansoApp renders 4-tab navigation shell and Habits empty state',
     (tester) async {
-      final db = await KansoDatabase.openInMemory(factory: databaseFactoryFfi);
-      addTearDown(db.close);
-
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [kansoDatabaseProvider.overrideWithValue(db)],
+          overrides: [
+            habitsControllerProvider.overrideWith(_FakeHabitsController.new),
+          ],
           child: const KansoApp(),
         ),
       );
