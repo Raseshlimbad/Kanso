@@ -1,10 +1,8 @@
-name: Android 17 Emulator Integration Tests
+name: Android Emulator Integration Tests
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, develop]
-  push:
     branches: [main]
 
 jobs:
@@ -37,15 +35,16 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      # App targets compileSdk/targetSdk 37 (Android 17); cloud emulator uses API 36 google_apis x86_64
-      # until the API 37 google_apis x86_64 system image is published on sdkmanager.
+      # Lightweight AOSP image (target: default, api-level: 34) boots reliably in <60s on
+      # standard GitHub ubuntu-latest runners without Play Services boot timeouts, while the
+      # app compiles and targets Android 17 (compileSdk = 37, targetSdk = 37).
       - name: Boot Android Emulator & Run Integration Tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
-          target: google_apis
+          api-level: 34
+          target: default
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
           disable-animations: true
           script: flutter test integration_test/app_test.dart

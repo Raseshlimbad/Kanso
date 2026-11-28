@@ -122,7 +122,7 @@ You do **not** need Android Studio or a USB-connected Android device to develop,
 ## 6. Professional Git & GitHub Workflow
 
 ### Branching Strategy
-- **`main`**: Always clean, tested, and releasable. Tagged with semantic versions (`v0.1.0`, `v0.2.0`, `v1.0.0`).
+- **`main`**: Always clean, tested, and releasable. Every release is merged via **squash merge (`git merge --squash`)** so `main` shows only one clean commit per phase/release (no intermediate fix or WIP commits). Tagged with semantic versions (`v0.3.0`, `v0.4.0`, `v1.0.0`).
 - **`develop`**: Integration branch where completed feature branches are merged and verified.
 - **Feature / Fix / CI Branches**: Short-lived branches created from `develop`:
   - `feat/<short-name>` (e.g., `feat/habit-heatmap`, `feat/idea-cards`, `feat/smart-journal`, `feat/analytics-dashboard`)
