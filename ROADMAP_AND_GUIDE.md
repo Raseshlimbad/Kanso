@@ -177,13 +177,13 @@ Every commit uses a structured prefix:
 - [x] Instant search bar + dynamic tag filter chips + long-press quick actions + delete with Undo snackbar
 
 ### Phase 4 — Smart Daily Journal (Auto-Linked Context)
-- [ ] Date-indexed journal timeline and calm, distraction-free editor
-- [ ] Mood check-in selector + optional daily reflection prompts
-- [ ] **Automatic "Day Snapshot" card** at the top of each journal entry displaying:
+- [x] Date-indexed journal with interactive date picker, History timeline sheet, and calm auto-saving editor
+- [x] Pastel 1–5 mood check-in selector + optional guided reflection prompt chips
+- [x] **Automatic "Day Snapshot" card** at the top of each journal entry displaying:
   - Completed & partial habits for that date (with parameter values)
   - Any habit notes written on that date
-  - All idea-dump cards captured on that date (tappable to expand)
-- [ ] Toggleable snapshot sections and clean visual summary layout
+  - All idea-dump cards captured on that date (tappable to preview)
+- [x] Toggleable snapshot sections (`Habits` / `Ideas`) and 1-tap insert-summary action into reflection body
 
 ### Phase 5 — Smart Monthly & Custom Date-Range Analytics Dashboard
 - [ ] **Smart Monthly Analysis** view with month switcher:
