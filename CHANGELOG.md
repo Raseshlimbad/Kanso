@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Phase 2 UX Upgrades:**
+  - Interactive Year, Month & Date selection (`showDatePicker` on `HabitsScreen` + Year/Month grid picker dialog on `HabitMonthlyCalendar`).
+  - One-tap Register / Unregister check button for all habit types on both `HabitsScreen` and `HabitDetailScreen`.
+  - Predefined parameter preset chips per tracking type (`Count`, `Duration`, `1–5 Scale`) in `showHabitFormSheet`.
+  - Keyboard-first custom value entry dialog (`showCustomValueDialog`) and accelerating long-press `-` / `+` buttons (`HabitValueControls`), plus auto-width responsive heatmaps.
+
 ### Fixed
-- Updated `.github/workflows/ci.yml` and `.github/workflows/android-build.yml` to run `flutter analyze --no-fatal-infos` so Flutter 3.47+ `material.dart` deprecation info notices do not fail CI while errors and warnings remain fatal.
+- Granted `contents: write` permission in `.github/workflows/android-build.yml` for GitHub Release publishing.
 
 ### Added
 - **Phase 2 — Multi-Parameter Habit Tracker UI:**
