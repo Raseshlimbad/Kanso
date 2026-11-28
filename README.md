@@ -1,7 +1,7 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v0.0.1-planning` — Brand, Dark Pastel design system, and phased roadmap finalized; ready for Phase 0 scaffolding.  
+> **Status:** `v0.1.0-phase0` — Phase 0 foundation scaffolded (Kanso Dark Pastel theme, 4-tab adaptive shell, Android 17 config, GitHub Actions CI/CD, and local Git branches).  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
 **Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with an original **Dark Pastel** aesthetic to help you stay organized, motivated, and reflective.
@@ -36,14 +36,15 @@ An original monochrome-dark ink foundation (`#0D0E11` canvas, `#15171C` cards, `
 
 ---
 
-## Planned Repository Structure
+## Repository Structure
 
 ```text
-HabitTrackerApp/
+Kanso/
 ├── .github/workflows/       # CI checks & cloud Android APK/AAB builds
 ├── android/                 # Android 17 (API 37) build configuration
 ├── ios/                     # Reserved for future iOS builds
 ├── lib/
+│   ├── app/                 # Root KansoApp widget
 │   ├── core/                # Kanso Dark Pastel theme, Drift DB, GoRouter, shared widgets
 │   └── features/
 │       ├── habits/          # Multi-parameter habits, pastel heatmaps, calendar, day notes
@@ -52,6 +53,7 @@ HabitTrackerApp/
 │       └── analytics/       # Smart Monthly Analysis & Custom Date-Range Dashboard
 ├── test/                    # Unit & widget tests
 ├── ROADMAP_AND_GUIDE.md     # Complete architecture, design tokens, workflow & phased roadmap
+├── CHANGELOG.md             # Semantic version changelog
 └── README.md                # Living project overview (updated per milestone)
 ```
 
@@ -72,3 +74,4 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | Date | Milestone | Summary |
 | :--- | :--- | :--- |
 | 2026-11-28 | Phase 0 (Docs) | Finalized **Kanso** (`com.rasesh.kanso`), original **Kanso Dark Pastel** theme, Smart Monthly & Custom Date-Range Analytics scope, and phased roadmap in `ROADMAP_AND_GUIDE.md` & `README.md`. |
+| 2026-11-28 | Phase 0 (Setup) | Scaffolded Flutter app shell (`com.rasesh.kanso`), Kanso Dark Pastel theme, adaptive 4-tab GoRouter, Android 17 (API 37) Gradle config, GitHub Actions CI/APK workflows, and local `main`/`develop` Git branches. |
