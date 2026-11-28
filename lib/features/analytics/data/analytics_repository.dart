@@ -45,6 +45,8 @@ class AnalyticsRepository {
         overallCompletionRate: 0.0,
         habitStats: const [],
         dailyCompletionRates: const {},
+        weekdayCompletionRates: const {},
+        dailyMoodScores: const {},
         averageMoodScore: null,
         journalEntriesCount: 0,
         ideasCapturedCount: 0,
@@ -114,6 +116,8 @@ class AnalyticsRepository {
       );
     }
 
+    habitStats.sort((a, b) => b.completionRate.compareTo(a.completionRate));
+
     final dailyCompletionRates = <String, double>{};
     final weekdaySums = <int, double>{};
     final weekdayCounts = <int, int>{};
@@ -135,23 +139,64 @@ class AnalyticsRepository {
       }
     }
 
+    final weekdayCompletionRates = <int, double>{};
     int? bestWeekday;
     var bestWeekdayAvg = -1.0;
-    for (final entry in weekdaySums.entries) {
-      final count = weekdayCounts[entry.key] ?? 1;
-      final avg = entry.value / count;
+    for (var weekday = 1; weekday <= 7; weekday++) {
+      final count = weekdayCounts[weekday] ?? 0;
+      final avg = count == 0 ? 0.0 : (weekdaySums[weekday] ?? 0.0) / count;
+      weekdayCompletionRates[weekday] = avg;
       if (avg > bestWeekdayAvg && avg > 0) {
         bestWeekdayAvg = avg;
-        bestWeekday = entry.key;
+        bestWeekday = weekday;
       }
     }
 
-    final moodScores =
-        entries.map((e) => e.moodScore).whereType<int>().toList();
+    final dailyMoodScores = <String, int>{};
+    for (final entry in entries) {
+      if (entry.moodScore != null) {
+        dailyMoodScores[entry.entryDate] = entry.moodScore!;
+      }
+    }
+
+    final moodValues = dailyMoodScores.values.toList();
     final avgMood =
-        moodScores.isEmpty
+        moodValues.isEmpty
             ? null
-            : moodScores.reduce((a, b) => a + b) / moodScores.length;
+            : moodValues.reduce((a, b) => a + b) / moodValues.length;
+
+    // Find the habit with the strongest positive mood lift across mood-logged days.
+    HabitMoodInsight? topMoodInsight;
+    if (dailyMoodScores.length >= 2) {
+      for (final habit in habits) {
+        final doneMoods = <int>[];
+        final missedMoods = <int>[];
+        for (final entry in dailyMoodScores.entries) {
+          final isDone = logsByHabit[habit.id]?[entry.key]?.completed ?? false;
+          if (isDone) {
+            doneMoods.add(entry.value);
+          } else {
+            missedMoods.add(entry.value);
+          }
+        }
+        if (doneMoods.isNotEmpty && missedMoods.isNotEmpty) {
+          final avgDone = doneMoods.reduce((a, b) => a + b) / doneMoods.length;
+          final avgMissed =
+              missedMoods.reduce((a, b) => a + b) / missedMoods.length;
+          final candidate = HabitMoodInsight(
+            habitName: habit.name,
+            colorHex: habit.colorHex,
+            avgMoodWhenDone: avgDone,
+            avgMoodWhenMissed: avgMissed,
+            sampleDays: doneMoods.length + missedMoods.length,
+          );
+          if (topMoodInsight == null ||
+              candidate.moodDelta > topMoodInsight.moodDelta) {
+            topMoodInsight = candidate;
+          }
+        }
+      }
+    }
 
     return DateRangeAnalytics(
       startDate: startKey,
@@ -163,10 +208,13 @@ class AnalyticsRepository {
               : totalCompletedSlots / totalPossibleSlots,
       habitStats: habitStats,
       dailyCompletionRates: dailyCompletionRates,
+      weekdayCompletionRates: weekdayCompletionRates,
+      dailyMoodScores: dailyMoodScores,
       averageMoodScore: avgMood,
       journalEntriesCount: entries.length,
       ideasCapturedCount: ideas.length,
       bestWeekday: bestWeekday,
+      topMoodInsight: topMoodInsight,
     );
   }
 }

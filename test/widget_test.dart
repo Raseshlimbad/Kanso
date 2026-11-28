@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
 import 'package:kanso/core/utils/date_key.dart';
+import 'package:kanso/features/analytics/domain/analytics_summary.dart';
+import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
@@ -87,9 +89,57 @@ class _FakeJournalController extends JournalController {
   }
 }
 
+class _FakeAnalyticsController extends AnalyticsController {
+  @override
+  Future<DateRangeAnalytics> build() async {
+    final now = DateTime(2026, 11, 28);
+    final habit = Habit(
+      id: 'h1',
+      name: 'Walking',
+      parameterType: HabitParameterType.duration,
+      targetValue: 60,
+      unit: 'min',
+      createdAt: now,
+      updatedAt: now,
+    );
+    return DateRangeAnalytics(
+      startDate: '2026-11-01',
+      endDate: '2026-11-30',
+      totalDays: 30,
+      overallCompletionRate: 0.75,
+      habitStats: [
+        HabitRangeStats(
+          habit: habit,
+          totalDaysInRange: 30,
+          completedDays: 22,
+          totalLoggedValue: 1320,
+          averageLoggedValue: 60,
+          longestStreakInRange: 9,
+          notesCount: 4,
+        ),
+      ],
+      dailyCompletionRates: const {'2026-11-01': 1.0, '2026-11-28': 0.75},
+      weekdayCompletionRates: const {
+        1: 0.6,
+        2: 0.7,
+        3: 0.75,
+        4: 0.8,
+        5: 0.7,
+        6: 0.9,
+        7: 0.65,
+      },
+      dailyMoodScores: const {'2026-11-28': 5},
+      averageMoodScore: 4.5,
+      journalEntriesCount: 12,
+      ideasCapturedCount: 8,
+      bestWeekday: 6,
+    );
+  }
+}
+
 void main() {
   testWidgets(
-    'KansoApp navigates across Habits, Ideas, and Smart Daily Journal',
+    'KansoApp navigates across Habits, Ideas, Journal, and Analytics',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -97,6 +147,9 @@ void main() {
             habitsControllerProvider.overrideWith(_FakeHabitsController.new),
             ideasControllerProvider.overrideWith(_FakeIdeasController.new),
             journalControllerProvider.overrideWith(_FakeJournalController.new),
+            analyticsControllerProvider.overrideWith(
+              _FakeAnalyticsController.new,
+            ),
           ],
           child: const KansoApp(),
         ),
@@ -115,6 +168,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Day Snapshot'), findsOneWidget);
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
+
+      await tester.tap(find.text('Analytics'));
+      await tester.pumpAndSettle();
+      expect(find.text('Monthly Analysis'), findsOneWidget);
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('Daily Consistency Trend'), findsOneWidget);
     },
   );
 

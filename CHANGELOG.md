@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 5 — Smart Monthly & Custom Date-Range Analytics Dashboard:**
+  - Upgraded `DateRangeAnalytics` & `AnalyticsRepository` with weekday completion averages, daily mood series, and automatic **Mood-vs-Habit** correlation insights (`HabitMoodInsight`).
+  - Built `AnalyticsController` supporting **Monthly Analysis** (with interactive Year/Month picker) and **Custom Range** (`7D`, `14D`, `30D`, `90D`, `YTD`, plus native `showDateRangePicker`).
+  - Built custom-painted Kanso Dark Pastel charts (`ConsistencyRing`, `DailyTrendChart`, `WeekdayRhythmChart`), Smart Insight banner, KPI tiles, and per-habit breakdown cards with parameter totals & averages.
 - **Phase 4 — Smart Daily Journal (Auto-Linked Context):**
   - `JournalController` loading date-indexed `DailyJournalSnapshot` (joining habits, habit notes, and idea cards automatically) plus journal history.
   - `DaySnapshotCard` displaying completed/partial habit pills, quoted per-day habit note callouts, tappable idea-card previews, persisted visibility toggles, and 1-tap insert-summary into the journal body.

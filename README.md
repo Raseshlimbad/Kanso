@@ -1,7 +1,7 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v0.5.0-phase4` — Phase 4 Smart Daily Journal (auto-linked Day Snapshot, mood check-in, guided prompts, auto-save) complete on `develop`.  
+> **Status:** `v0.6.0-phase5` — All 4 core modules complete on `develop`: Multi-Parameter Habits, Quick Idea Dumps, Smart Daily Journal, and Smart Monthly & Custom Date-Range Analytics Dashboard!  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
 **Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with an original **Dark Pastel** aesthetic to help you stay organized, motivated, and reflective.
@@ -78,3 +78,4 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | 2026-11-28 | Phase 2 (Habits UI) | Built multi-parameter Habit Tracker UI (`HabitsScreen`, `HabitDetailScreen`), custom-painted pastel heatmap grid, monthly calendar backfilling, per-day habit notes sheet, streak stats, and `--no-fatal-infos` CI fix. |
 | 2026-11-28 | Phase 2 UX + Phase 3 | Added interactive Year/Month/Date pickers, one-tap register/unregister toggle, parameter presets, keyboard value input, accelerating steppers, and built the full **Quick Idea Dumps** card board (`IdeasScreen`, `IdeaFormSheet`, search, tags, pinning, undo delete). |
 | 2026-11-28 | Phase 4 (Journal) | Built **Smart Daily Journal** (`JournalScreen`, `JournalController`, `DaySnapshotCard`) with automatic daily habit/note/idea snapshots, 1–5 pastel mood check-in, guided reflection prompts, History sheet, and debounced auto-save. |
+| 2026-11-28 | Phase 5 (Analytics) | Built **Smart Monthly & Custom Date-Range Analytics Dashboard** (`AnalyticsScreen`, `AnalyticsController`, custom-painted `ConsistencyRing`, `DailyTrendChart`, `WeekdayRhythmChart`, Mood-vs-Habit insights, and Habit Breakdown cards). |
