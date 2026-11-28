@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 4 — Smart Daily Journal (Auto-Linked Context):**
+  - `JournalController` loading date-indexed `DailyJournalSnapshot` (joining habits, habit notes, and idea cards automatically) plus journal history.
+  - `DaySnapshotCard` displaying completed/partial habit pills, quoted per-day habit note callouts, tappable idea-card previews, persisted visibility toggles, and 1-tap insert-summary into the journal body.
+  - `JournalScreen` with interactive date picker, History timeline sheet, pastel 1–5 mood check-in, guided reflection prompt chips, word counter, and 800ms debounced auto-save.
 - **Phase 3 — Quick Idea Dumps (Card Board):**
   - `IdeasController` with instant search across title/content/tags, dynamic tag filtering, grid/list toggle, and undoable delete restore.
   - Fast-capture `showIdeaFormSheet` with autofocus, single-field capture (optional title), inline tag creation & existing-tag suggestions, pin toggle, and pastel swatches.
