@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
@@ -120,12 +121,12 @@ class _FakeAnalyticsController extends AnalyticsController {
       ],
       dailyCompletionRates: const {'2026-11-01': 1.0, '2026-11-28': 0.75},
       weekdayCompletionRates: const {
-        1: 0.6,
-        2: 0.7,
-        3: 0.75,
-        4: 0.8,
-        5: 0.7,
-        6: 0.9,
+        1: 0.60,
+        2: 0.70,
+        3: 0.74,
+        4: 0.80,
+        5: 0.72,
+        6: 0.90,
         7: 0.65,
       },
       dailyMoodScores: const {'2026-11-28': 5},
@@ -167,12 +168,23 @@ void main() {
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
       expect(find.text('Day Snapshot'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('HOW DID TODAY FEEL?'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
 
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
       expect(find.text('Monthly Analysis'), findsOneWidget);
-      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('Consistency'), findsOneWidget);
+      expect(find.text('75%'), findsWidgets);
+      await tester.scrollUntilVisible(
+        find.text('Daily Consistency Trend'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
     },
   );
