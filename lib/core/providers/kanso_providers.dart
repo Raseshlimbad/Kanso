@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/analytics/data/analytics_repository.dart';
+import '../../features/habits/data/habit_repository.dart';
+import '../../features/ideas/data/idea_repository.dart';
+import '../../features/journal/data/journal_repository.dart';
+import '../database/kanso_database.dart';
+
+/// Must be overridden at app startup in [main] with the opened [KansoDatabase].
+final kansoDatabaseProvider = Provider<KansoDatabase>((ref) {
+  throw UnimplementedError(
+    'kansoDatabaseProvider must be overridden in ProviderScope.',
+  );
+});
+
+final habitRepositoryProvider = Provider<HabitRepository>((ref) {
+  return HabitRepository(ref.watch(kansoDatabaseProvider));
+});
+
+final ideaRepositoryProvider = Provider<IdeaRepository>((ref) {
+  return IdeaRepository(ref.watch(kansoDatabaseProvider));
+});
+
+final journalRepositoryProvider = Provider<JournalRepository>((ref) {
+  return JournalRepository(
+    ref.watch(kansoDatabaseProvider),
+    habitRepository: ref.watch(habitRepositoryProvider),
+    ideaRepository: ref.watch(ideaRepositoryProvider),
+  );
+});
+
+final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
+  return AnalyticsRepository(
+    habitRepository: ref.watch(habitRepositoryProvider),
+    ideaRepository: ref.watch(ideaRepositoryProvider),
+    journalRepository: ref.watch(journalRepositoryProvider),
+  );
+});

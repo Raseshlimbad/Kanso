@@ -158,9 +158,10 @@ Every commit uses a structured prefix:
 - [ ] Connect GitHub remote URL and run first push (on your command)
 
 ### Phase 1 — Core Database & Kanso Design System
-- [ ] Set up Drift (SQLite) schema for `habits`, `habit_logs`, `idea_cards`, and `journal_entries`
-- [ ] Implement **Kanso Dark Pastel** Material 3 theme, typography, surface tokens, and adaptive 4-tab navigation shell (`Habits`, `Ideas`, `Journal`, `Analytics`)
-- [ ] Build repository layer with Riverpod providers and unit tests
+- [x] Set up offline SQLite (`sqflite`) schema for `habits`, `habit_logs`, `idea_cards`, and `journal_entries`
+- [x] Implement **Kanso Dark Pastel** Material 3 theme, typography, surface tokens, and adaptive 4-tab navigation shell (`Habits`, `Ideas`, `Journal`, `Analytics`)
+- [x] Build repository layer (`HabitRepository`, `IdeaRepository`, `JournalRepository`, `AnalyticsRepository`) with Riverpod providers and `sqflite_common_ffi` unit tests
+- [x] Add cloud Android 17 (API 37) emulator integration-test workflow (`.github/workflows/android-emulator-test.yml`) and smoke test (`integration_test/app_test.dart`)
 
 ### Phase 2 — Multi-Parameter Habit Tracker
 - [ ] Create/Edit Habit sheet supporting Yes/No, Count, Duration/Measure, and Scale parameters + custom icon & pastel color
