@@ -131,7 +131,7 @@ class _SegmentedRingPainter extends CustomPainter {
 
     const segments = 8;
     const gapRadians = 0.20;
-    final segmentSweep = (2 * math.pi / segments) - gapRadians;
+    const segmentSweep = (2 * math.pi / segments) - gapRadians;
     final activeSegments = (progress * segments).round();
 
     final trackPaint =
