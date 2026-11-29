@@ -99,10 +99,10 @@ class _FakeJournalController extends JournalController {
   Future<void> saveEntry({
     required String dateKey,
     int? moodScore,
-    required String title,
-    required String bodyMarkdown,
-    required bool showHabitsSnapshot,
-    required bool showIdeasSnapshot,
+    String? title,
+    String? bodyMarkdown,
+    bool? showHabitsSnapshot,
+    bool? showIdeasSnapshot,
   }) async {}
 }
 
