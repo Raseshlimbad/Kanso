@@ -94,6 +94,16 @@ class _FakeJournalController extends JournalController {
       recentEntries: const [],
     );
   }
+
+  @override
+  Future<void> saveEntry({
+    required String dateKey,
+    int? moodScore,
+    required String title,
+    required String bodyMarkdown,
+    required bool showHabitsSnapshot,
+    required bool showIdeasSnapshot,
+  }) async {}
 }
 
 class _FakeAnalyticsController extends AnalyticsController {
@@ -209,11 +219,14 @@ void main() {
       expect(find.text('new entry.'), findsOneWidget);
       await tester.tap(find.text('Check-in'));
       await tester.pumpAndSettle();
+      // Let the 800ms debounced auto-save timer settle cleanly
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
         find.text('HOW DID TODAY FEEL?'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
 
@@ -242,18 +255,23 @@ void main() {
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text('Stoic Geometric'),
+        250,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Stoic Geometric'), findsOneWidget);
       expect(find.text('Bricolage'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('APP ICON · LAUNCHER STYLE'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
