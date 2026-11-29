@@ -167,6 +167,12 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     await refresh();
   }
 
+  Future<void> archiveHabit(String habitId) async {
+    final repo = ref.read(habitRepositoryProvider);
+    await repo.setArchived(habitId, archived: true);
+    await refresh();
+  }
+
   Future<void> deleteHabit(String habitId) async {
     final repo = ref.read(habitRepositoryProvider);
     await repo.deleteHabit(habitId);

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Phase 6 — Local JSON Backup/Restore, Settings & v1.0 Polish:**
+  - Offline `BackupService` with schema-versioned JSON export, local timestamped `.json` snapshots, clipboard export, and atomic SQLite Merge/Replace restore with validation.
+  - `SettingsScreen` (`/settings`) featuring Data Archive overview, Backup & Restore controls, Saved Backups manager, Archived Habits restore list, About Kanso v1.0.0, and double-confirmed Reset All Data.
+  - Archive action in `HabitDetailScreen` to pause habits without losing historical analytics.
+  - Round-trip JSON backup/restore unit tests (`kanso_repositories_test.dart`) and `SettingsScreen` widget test coverage.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

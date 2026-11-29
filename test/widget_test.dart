@@ -1,7 +1,8 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
+import 'package:kanso/core/backup/backup_service.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
@@ -11,6 +12,7 @@ import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
+import 'package:kanso/features/settings/presentation/settings_controller.dart';
 
 class _FakeHabitsController extends HabitsController {
   @override
@@ -138,9 +140,26 @@ class _FakeAnalyticsController extends AnalyticsController {
   }
 }
 
+class _FakeSettingsController extends SettingsController {
+  @override
+  Future<SettingsViewState> build() async {
+    return const SettingsViewState(
+      overview: DataOverviewCounts(
+        activeHabits: 3,
+        archivedHabits: 0,
+        habitLogs: 24,
+        ideas: 7,
+        journals: 10,
+      ),
+      archivedHabits: [],
+      savedBackups: [],
+    );
+  }
+}
+
 void main() {
   testWidgets(
-    'KansoApp navigates across Habits, Ideas, Journal, and Analytics',
+    'KansoApp navigates across Habits, Ideas, Journal, Analytics, and Settings',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -150,6 +169,9 @@ void main() {
             journalControllerProvider.overrideWith(_FakeJournalController.new),
             analyticsControllerProvider.overrideWith(
               _FakeAnalyticsController.new,
+            ),
+            settingsControllerProvider.overrideWith(
+              _FakeSettingsController.new,
             ),
           ],
           child: const KansoApp(),
@@ -186,6 +208,11 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Settings & backup').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Settings & Backup'), findsOneWidget);
+      expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
   );
 
