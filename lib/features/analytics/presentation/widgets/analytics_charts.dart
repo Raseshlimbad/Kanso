@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 
-/// Smooth custom-painted pastel progress ring for overall consistency score.
+/// Smooth custom-painted progress ring for overall consistency score.
 class ConsistencyRing extends StatelessWidget {
   const ConsistencyRing({
     super.key,
@@ -21,6 +21,8 @@ class ConsistencyRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final resolvedAccent = palette.resolveAccent(accent);
     final clamped = rate.clamp(0.0, 1.0);
     final percent = (clamped * 100).round();
 
@@ -32,7 +34,11 @@ class ConsistencyRing extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size(size, size),
-            painter: _RingPainter(progress: clamped, accent: accent),
+            painter: _RingPainter(
+              progress: clamped,
+              accent: resolvedAccent,
+              trackColor: palette.bgSubtle,
+            ),
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -42,15 +48,12 @@ class ConsistencyRing extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: accent,
+                  color: resolvedAccent,
                 ),
               ),
-              const Text(
+              Text(
                 'Consistency',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: KansoColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 10, color: palette.textSecondary),
               ),
             ],
           ),
@@ -61,10 +64,15 @@ class ConsistencyRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.accent});
+  _RingPainter({
+    required this.progress,
+    required this.accent,
+    required this.trackColor,
+  });
 
   final double progress;
   final Color accent;
+  final Color trackColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,7 +84,7 @@ class _RingPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = strokeWidth
-          ..color = KansoColors.bgSubtle;
+          ..color = trackColor;
 
     final arcPaint =
         Paint()
@@ -99,11 +107,13 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.accent != accent;
+    return oldDelegate.progress != progress ||
+        oldDelegate.accent != accent ||
+        oldDelegate.trackColor != trackColor;
   }
 }
 
-/// Custom-painted pastel area/line chart for daily completion rates.
+/// Custom-painted area/line chart for daily completion rates.
 class DailyTrendChart extends StatelessWidget {
   const DailyTrendChart({
     super.key,
@@ -116,14 +126,16 @@ class DailyTrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final resolvedAccent = palette.resolveAccent(accent);
     final entries = dailyRates.entries.toList();
     if (entries.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 120,
         child: Center(
           child: Text(
             'No data in this date range',
-            style: TextStyle(fontSize: 12, color: KansoColors.textMuted),
+            style: TextStyle(fontSize: 12, color: palette.textMuted),
           ),
         ),
       );
@@ -147,7 +159,8 @@ class DailyTrendChart extends StatelessWidget {
           child: CustomPaint(
             painter: _TrendPainter(
               values: entries.map((e) => e.value).toList(),
-              accent: accent,
+              accent: resolvedAccent,
+              gridColor: palette.borderHairline,
             ),
           ),
         ),
@@ -157,25 +170,16 @@ class DailyTrendChart extends StatelessWidget {
           children: [
             Text(
               startLabel,
-              style: const TextStyle(
-                fontSize: 11,
-                color: KansoColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11, color: palette.textMuted),
             ),
             if (entries.length > 2)
               Text(
                 midLabel,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: KansoColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 11, color: palette.textMuted),
               ),
             Text(
               endLabel,
-              style: const TextStyle(
-                fontSize: 11,
-                color: KansoColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11, color: palette.textMuted),
             ),
           ],
         ),
@@ -185,10 +189,15 @@ class DailyTrendChart extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter({required this.values, required this.accent});
+  _TrendPainter({
+    required this.values,
+    required this.accent,
+    required this.gridColor,
+  });
 
   final List<double> values;
   final Color accent;
+  final Color gridColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,7 +207,7 @@ class _TrendPainter extends CustomPainter {
 
     final gridPaint =
         Paint()
-          ..color = KansoColors.borderHairline.withValues(alpha: 0.7)
+          ..color = gridColor.withValues(alpha: 0.7)
           ..strokeWidth = 1;
 
     for (final level in [0.0, 0.5, 1.0]) {
@@ -243,7 +252,7 @@ class _TrendPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              accent.withValues(alpha: 0.30),
+              accent.withValues(alpha: 0.24),
               accent.withValues(alpha: 0.02),
             ],
           ).createShader(Rect.fromLTWH(0, topPad, size.width, usableHeight));
@@ -261,11 +270,13 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter oldDelegate) {
-    return oldDelegate.values != values || oldDelegate.accent != accent;
+    return oldDelegate.values != values ||
+        oldDelegate.accent != accent ||
+        oldDelegate.gridColor != gridColor;
   }
 }
 
-/// 7-day vertical pastel bar chart highlighting your strongest day of the week.
+/// 7-day vertical bar chart highlighting your strongest day of the week.
 class WeekdayRhythmChart extends StatelessWidget {
   const WeekdayRhythmChart({
     super.key,
@@ -312,8 +323,11 @@ class _WeekdayBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final percent = (rate * 100).round();
-    final barColor = isBest ? KansoColors.buttercream : KansoColors.matchaSage;
+    final bestColor = palette.resolveAccent(KansoColors.buttercream);
+    final normalColor = palette.resolveAccent(KansoColors.matchaSage);
+    final barColor = isBest ? bestColor : normalColor;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -324,9 +338,8 @@ class _WeekdayBar extends StatelessWidget {
             percent > 0 ? '$percent%' : '–',
             style: TextStyle(
               fontSize: 10,
-              color:
-                  isBest ? KansoColors.buttercream : KansoColors.textSecondary,
-              fontWeight: isBest ? FontWeight.w600 : FontWeight.w400,
+              color: isBest ? bestColor : palette.textSecondary,
+              fontWeight: isBest ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
           const SizedBox(height: 6),
@@ -337,7 +350,7 @@ class _WeekdayBar extends StatelessWidget {
                 width: 22,
                 height: double.infinity,
                 decoration: BoxDecoration(
-                  color: KansoColors.bgSubtle,
+                  color: palette.bgSubtle,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.bottomCenter,
@@ -348,9 +361,9 @@ class _WeekdayBar extends StatelessWidget {
                     decoration: BoxDecoration(
                       color:
                           rate == 0
-                              ? KansoColors.borderHairline
+                              ? palette.borderHairline
                               : barColor.withValues(
-                                alpha: isBest ? 0.95 : 0.65,
+                                alpha: isBest ? 0.95 : 0.55,
                               ),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -365,8 +378,7 @@ class _WeekdayBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isBest ? FontWeight.w700 : FontWeight.w500,
-              color:
-                  isBest ? KansoColors.buttercream : KansoColors.textSecondary,
+              color: isBest ? bestColor : palette.textSecondary,
             ),
           ),
         ],

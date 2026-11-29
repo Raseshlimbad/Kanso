@@ -66,10 +66,6 @@ Future<HabitFormResult?> showHabitFormSheet(
   return showModalBottomSheet<HabitFormResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: KansoColors.bgCard,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (context) => _HabitFormSheet(initialHabit: initialHabit),
   );
 }
@@ -171,9 +167,11 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isEditing = widget.initialHabit != null;
-    final accent = parseHexColor(_colorHex);
+    final rawAccent = parseHexColor(_colorHex);
+    final accent = palette.resolveAccent(rawAccent);
     final presets =
         _presetsByType[_parameterType] ?? const <_ParameterPreset>[];
 
@@ -192,7 +190,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: KansoColors.borderHairline,
+                      color: palette.borderHairline,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -208,12 +206,12 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Habit name',
                     hintText: 'e.g. Deep Reading, Morning Walk',
                     filled: true,
-                    fillColor: KansoColors.bgSubtle,
-                    border: OutlineInputBorder(
+                    fillColor: palette.bgSubtle,
+                    border: const OutlineInputBorder(
                       borderRadius: BorderRadius.all(Radius.circular(12)),
                       borderSide: BorderSide.none,
                     ),
@@ -229,25 +227,21 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 TextFormField(
                   controller: _descController,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Short cue or why (optional)',
                     hintText: 'e.g. 20 pages before bed',
                     filled: true,
-                    fillColor: KansoColors.bgSubtle,
-                    border: OutlineInputBorder(
+                    fillColor: palette.bgSubtle,
+                    border: const OutlineInputBorder(
                       borderRadius: BorderRadius.all(Radius.circular(12)),
                       borderSide: BorderSide.none,
                     ),
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Tracking parameter',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: KansoColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
+                Text(
+                  'TRACKING PARAMETER',
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -258,18 +252,17 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                       ChoiceChip(
                         label: Text(_parameterLabel(type)),
                         selected: _parameterType == type,
-                        selectedColor: accent.withValues(alpha: 0.25),
                         onSelected: (_) => _onParameterChanged(type),
                       ),
                   ],
                 ),
                 if (presets.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Quick presets (or customize below)',
                     style: TextStyle(
                       fontSize: 12,
-                      color: KansoColors.textSecondary,
+                      color: palette.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -285,8 +278,8 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                                           _formatNumber(preset.target) &&
                                       _unitController.text.trim() ==
                                           preset.unit)
-                                  ? accent.withValues(alpha: 0.22)
-                                  : KansoColors.bgSubtle,
+                                  ? palette.iconTileFill(rawAccent)
+                                  : palette.bgSubtle,
                           side: BorderSide(
                             color:
                                 (_targetController.text.trim() ==
@@ -294,7 +287,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                                         _unitController.text.trim() ==
                                             preset.unit)
                                     ? accent
-                                    : KansoColors.borderHairline,
+                                    : palette.borderHairline,
                           ),
                           onPressed: () => _applyPreset(preset),
                         ),
@@ -312,11 +305,11 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                             decimal: true,
                           ),
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Daily target',
                             filled: true,
-                            fillColor: KansoColors.bgSubtle,
-                            border: OutlineInputBorder(
+                            fillColor: palette.bgSubtle,
+                            border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(12),
                               ),
@@ -337,12 +330,12 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                         child: TextFormField(
                           controller: _unitController,
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Unit',
                             hintText: 'min, pages, glasses',
                             filled: true,
-                            fillColor: KansoColors.bgSubtle,
-                            border: OutlineInputBorder(
+                            fillColor: palette.bgSubtle,
+                            border: const OutlineInputBorder(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(12),
                               ),
@@ -355,13 +348,9 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   ),
                 ],
                 const SizedBox(height: 18),
-                const Text(
-                  'Pastel accent',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: KansoColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
+                Text(
+                  'PASTEL ACCENT',
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -380,7 +369,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                               border: Border.all(
                                 color:
                                     _colorHex == hex
-                                        ? KansoColors.textPrimary
+                                        ? palette.textPrimary
                                         : Colors.transparent,
                                 width: 2.5,
                               ),
@@ -391,14 +380,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Icon',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: KansoColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                Text('ICON', style: Theme.of(context).textTheme.labelSmall),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 10,
@@ -414,14 +396,14 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                           decoration: BoxDecoration(
                             color:
                                 _iconName == entry.key
-                                    ? accent.withValues(alpha: 0.22)
-                                    : KansoColors.bgSubtle,
+                                    ? palette.iconTileFill(rawAccent)
+                                    : palette.bgSubtle,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color:
                                   _iconName == entry.key
                                       ? accent
-                                      : KansoColors.borderHairline,
+                                      : palette.borderHairline,
                             ),
                           ),
                           child: Icon(
@@ -430,7 +412,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                             color:
                                 _iconName == entry.key
                                     ? accent
-                                    : KansoColors.textSecondary,
+                                    : palette.textSecondary,
                           ),
                         ),
                       ),
@@ -439,19 +421,19 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
-                  height: 48,
+                  height: 50,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,
-                      foregroundColor: KansoColors.bgCanvas,
+                      foregroundColor: palette.inkOnAccent(accent),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(25),
                       ),
                     ),
                     onPressed: _submit,
                     child: Text(
                       isEditing ? 'Save Changes' : 'Create Habit',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),

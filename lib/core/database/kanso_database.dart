@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 class KansoDatabase {
   KansoDatabase._(this._db);
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
   static const String databaseFileName = 'kanso.db';
 
   final Database _db;
@@ -22,6 +22,7 @@ class KansoDatabase {
       version: schemaVersion,
       onConfigure: _onConfigure,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
     return KansoDatabase._(db);
   }
@@ -36,6 +37,7 @@ class KansoDatabase {
         version: schemaVersion,
         onConfigure: _onConfigure,
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
     return KansoDatabase._(db);
@@ -116,6 +118,27 @@ class KansoDatabase {
     await db.execute(
       'CREATE INDEX idx_journal_entries_date ON journal_entries (entry_date)',
     );
+
+    await _createPreferencesTable(db);
+  }
+
+  static Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await _createPreferencesTable(db);
+    }
+  }
+
+  static Future<void> _createPreferencesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_preferences (
+        pref_key TEXT PRIMARY KEY,
+        pref_value TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> close() => _db.close();

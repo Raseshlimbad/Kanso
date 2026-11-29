@@ -30,10 +30,6 @@ Future<IdeaFormResult?> showIdeaFormSheet(
   return showModalBottomSheet<IdeaFormResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: KansoColors.bgCard,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder:
         (context) => _IdeaFormSheet(
           initialCard: initialCard,
@@ -112,7 +108,6 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
   }
 
   void _submit() {
-    // Include any tag currently typed in the tag field before saving.
     if (_tagInputController.text.trim().isNotEmpty) {
       _addTagFromInput();
     }
@@ -125,7 +120,6 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
       return;
     }
 
-    // Allow frictionless single-field capture: if title is empty, derive a clean short title from content.
     final resolvedTitle =
         rawTitle.isNotEmpty
             ? rawTitle
@@ -146,9 +140,11 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isEditing = widget.initialCard != null;
-    final accent = parseHexColor(_colorHex, fallback: KansoColors.warmPeach);
+    final rawAccent = parseHexColor(_colorHex, fallback: KansoColors.warmPeach);
+    final accent = palette.resolveAccent(rawAccent);
 
     final quickSuggestions =
         widget.suggestedTags
@@ -169,7 +165,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: KansoColors.borderHairline,
+                    color: palette.borderHairline,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -191,7 +187,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                       _isPinned
                           ? Icons.push_pin_rounded
                           : Icons.push_pin_outlined,
-                      color: _isPinned ? accent : KansoColors.textSecondary,
+                      color: _isPinned ? accent : palette.textSecondary,
                     ),
                   ),
                   if (isEditing)
@@ -209,9 +205,9 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                           ),
                         );
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline_rounded,
-                        color: KansoColors.blushRose,
+                        color: palette.danger,
                       ),
                     ),
                 ],
@@ -231,11 +227,11 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Title (optional)',
                   filled: true,
-                  fillColor: KansoColors.bgSubtle,
-                  border: OutlineInputBorder(
+                  fillColor: palette.bgSubtle,
+                  border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                     borderSide: BorderSide.none,
                   ),
@@ -252,11 +248,11 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                     setState(() => _validationError = null);
                   }
                 },
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Dump your thought here…',
                   filled: true,
-                  fillColor: KansoColors.bgSubtle,
-                  border: OutlineInputBorder(
+                  fillColor: palette.bgSubtle,
+                  border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(12)),
                     borderSide: BorderSide.none,
                   ),
@@ -266,10 +262,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                 const SizedBox(height: 6),
                 Text(
                   _validationError!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: KansoColors.blushRose,
-                  ),
+                  style: TextStyle(fontSize: 12, color: palette.danger),
                 ),
               ],
               const SizedBox(height: 14),
@@ -280,13 +273,13 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                       controller: _tagInputController,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _addTagFromInput(),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Add tag (e.g. app, reading, life)',
-                        prefixIcon: Icon(Icons.tag_rounded, size: 18),
+                        prefixIcon: const Icon(Icons.tag_rounded, size: 18),
                         isDense: true,
                         filled: true,
-                        fillColor: KansoColors.bgSubtle,
-                        border: OutlineInputBorder(
+                        fillColor: palette.bgSubtle,
+                        border: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(12)),
                           borderSide: BorderSide.none,
                         ),
@@ -310,8 +303,8 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                     for (final tag in _tags)
                       InputChip(
                         label: Text('#$tag'),
-                        backgroundColor: accent.withValues(alpha: 0.18),
-                        side: BorderSide(color: accent.withValues(alpha: 0.6)),
+                        backgroundColor: palette.iconTileFill(rawAccent),
+                        side: BorderSide(color: accent.withValues(alpha: 0.5)),
                         onDeleted: () {
                           setState(() => _tags.remove(tag));
                         },
@@ -328,7 +321,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                     for (final tag in quickSuggestions)
                       ActionChip(
                         label: Text('+$tag'),
-                        backgroundColor: KansoColors.bgSubtle,
+                        backgroundColor: palette.bgSubtle,
                         onPressed: () => _toggleSuggestedTag(tag),
                       ),
                   ],
@@ -351,7 +344,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                             border: Border.all(
                               color:
                                   _colorHex == hex
-                                      ? KansoColors.textPrimary
+                                      ? palette.textPrimary
                                       : Colors.transparent,
                               width: 2.2,
                             ),
@@ -364,19 +357,19 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 50,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor: KansoColors.bgCanvas,
+                    foregroundColor: palette.inkOnAccent(accent),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(25),
                     ),
                   ),
                   onPressed: _submit,
                   child: Text(
                     isEditing ? 'Save Changes' : 'Save Idea',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
