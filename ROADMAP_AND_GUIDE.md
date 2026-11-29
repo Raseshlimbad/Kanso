@@ -9,11 +9,11 @@
 
 **Kanso** (inspired by the Japanese principle of simplicity and elimination of clutter) is a simple, direct, easy-to-use, ever-refreshing **day-to-day personal driver** built in **Flutter** for Android 17 first (and ready for iOS later). It helps you stay organized, motivated to work on yourself, and able to analyze your own patterns over time.
 
-Taking conceptual inspiration—without copying—from [HabitKit](https://habitkit.app/), [stoic.](https://apps.apple.com/in/app/journal-habit-tracker-stoic/id1312926037), and [Habit Tracker (InnerGrow)](https://apps.apple.com/in/app/habit-tracker/id1438388363), Kanso unifies four core pillars:
+Kanso unifies four core pillars:
 
 1. **Multi-Parameter Habit Tracking**
    - Track habits across flexible parameter types: **Yes/No**, **Count** (e.g., 8 glasses), **Duration/Measure** (e.g., 30 min reading, 5 km run), and **Scale/Rating** (e.g., 1–5 focus/energy).
-   - GitHub-style shaded tile **heatmaps** where pastel opacity reflects partial vs. full completion ([How The Habit Grid Works](https://habitkit.app/help/getting-started/how-the-grid-works)).
+   - GitHub-style shaded tile **heatmaps** where pastel opacity reflects partial vs. full completion.
    - Interactive **monthly calendar** with quick backfilling for past dates.
    - **Per-day notes** attached to any individual habit on any date.
 2. **Quick Idea Dumps (Card Board)**

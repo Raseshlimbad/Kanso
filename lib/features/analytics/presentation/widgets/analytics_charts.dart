@@ -6,12 +6,12 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 
-/// Smooth custom-painted progress ring for overall consistency score.
+/// Precision precision radial tick-mark dial (0..100%) for consistency.
 class ConsistencyRing extends StatelessWidget {
   const ConsistencyRing({
     super.key,
     required this.rate,
-    this.size = 112,
+    this.size = 124,
     this.accent = KansoColors.matchaSage,
   });
 
@@ -34,10 +34,10 @@ class ConsistencyRing extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size(size, size),
-            painter: _RingPainter(
+            painter: _TickDialPainter(
               progress: clamped,
-              accent: resolvedAccent,
-              trackColor: palette.bgSubtle,
+              activeColor: resolvedAccent,
+              inactiveColor: palette.borderHairline,
             ),
           ),
           Column(
@@ -46,16 +46,36 @@ class ConsistencyRing extends StatelessWidget {
               Text(
                 '$percent%',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 25,
                   fontWeight: FontWeight.w700,
-                  color: resolvedAccent,
+                  color: palette.textPrimary,
+                  height: 1.0,
                 ),
               ),
+              const SizedBox(height: 4),
               Text(
                 'Consistency',
                 style: TextStyle(fontSize: 10, color: palette.textSecondary),
               ),
             ],
+          ),
+          Positioned(
+            bottom: 6,
+            left: 16,
+            right: 16,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '0',
+                  style: TextStyle(fontSize: 9.5, color: palette.textMuted),
+                ),
+                Text(
+                  '100',
+                  style: TextStyle(fontSize: 9.5, color: palette.textMuted),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -63,53 +83,58 @@ class ConsistencyRing extends StatelessWidget {
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter({
+class _TickDialPainter extends CustomPainter {
+  _TickDialPainter({
     required this.progress,
-    required this.accent,
-    required this.trackColor,
+    required this.activeColor,
+    required this.inactiveColor,
   });
 
   final double progress;
-  final Color accent;
-  final Color trackColor;
+  final Color activeColor;
+  final Color inactiveColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const strokeWidth = 10.0;
+    const tickCount = 36;
+    const startAngle = 150 * math.pi / 180;
+    const sweepAngle = 240 * math.pi / 180;
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    final outerRadius = (math.min(size.width, size.height) / 2) - 4;
+    final activeTicks = (progress * tickCount).round();
 
-    final trackPaint =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..color = trackColor;
+    for (var i = 0; i <= tickCount; i++) {
+      final t = i / tickCount;
+      final angle = startAngle + sweepAngle * t;
+      final isMajor = i % 9 == 0;
+      final tickLen = isMajor ? 10.0 : 6.5;
+      final innerRadius = outerRadius - tickLen;
 
-    final arcPaint =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..color = accent;
-
-    canvas.drawCircle(center, radius, trackPaint);
-    if (progress > 0) {
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        arcPaint,
+      final p1 = Offset(
+        center.dx + innerRadius * math.cos(angle),
+        center.dy + innerRadius * math.sin(angle),
       );
+      final p2 = Offset(
+        center.dx + outerRadius * math.cos(angle),
+        center.dy + outerRadius * math.sin(angle),
+      );
+
+      final paint =
+          Paint()
+            ..color =
+                i <= activeTicks && progress > 0 ? activeColor : inactiveColor
+            ..strokeWidth = isMajor ? 2.2 : 1.5
+            ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(p1, p2, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) {
+  bool shouldRepaint(covariant _TickDialPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.accent != accent ||
-        oldDelegate.trackColor != trackColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor;
   }
 }
 

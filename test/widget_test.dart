@@ -8,13 +8,17 @@ import 'package:kanso/core/theme/kanso_colors.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
+import 'package:kanso/features/analytics/presentation/analytics_screen.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
+import 'package:kanso/features/habits/presentation/habit_icons.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
+import 'package:kanso/features/journal/presentation/journal_screen.dart';
 import 'package:kanso/features/settings/presentation/settings_controller.dart';
+import 'package:kanso/features/settings/presentation/settings_screen.dart';
 
 class _FakeHabitsController extends HabitsController {
   @override
@@ -61,6 +65,7 @@ class _FakeJournalController extends JournalController {
       parameterType: HabitParameterType.duration,
       targetValue: 60,
       unit: 'min',
+      category: 'Health',
       createdAt: now,
       updatedAt: now,
     );
@@ -92,6 +97,16 @@ class _FakeJournalController extends JournalController {
       recentEntries: const [],
     );
   }
+
+  @override
+  Future<void> saveEntry({
+    required String dateKey,
+    int? moodScore,
+    String? title,
+    String? bodyMarkdown,
+    bool? showHabitsSnapshot,
+    bool? showIdeasSnapshot,
+  }) async {}
 }
 
 class _FakeAnalyticsController extends AnalyticsController {
@@ -104,6 +119,7 @@ class _FakeAnalyticsController extends AnalyticsController {
       parameterType: HabitParameterType.duration,
       targetValue: 60,
       unit: 'min',
+      category: 'Health',
       createdAt: now,
       updatedAt: now,
     );
@@ -160,12 +176,8 @@ class _FakeSettingsController extends SettingsController {
 }
 
 void main() {
-  setUpAll(() {
-    KansoTypography.useSystemFallback = true;
-  });
-
   testWidgets(
-    'KansoApp navigates across Habits, Filter, Ideas, Journal, Analytics, and Settings themes/fonts',
+    'KansoApp navigates across Habits, Filter, Ideas, Journal templates, Analytics, and Settings themes/fonts/icons',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -201,14 +213,29 @@ void main() {
       expect(find.text('Kanso Pastel Widget'), findsOneWidget);
       expect(find.text('PINNED'), findsOneWidget);
 
-      // Navigate to Journal
+      // Navigate to Journal and verify structured templates
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
       expect(find.text('Day Snapshot'), findsOneWidget);
+      await tester.tap(find.byTooltip('Journal templates'));
+      await tester.pumpAndSettle();
+      expect(find.text('new entry.'), findsOneWidget);
+      await tester.tap(find.text('Check-in'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      final journalScroll =
+          find
+              .descendant(
+                of: find.byType(JournalScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
       await tester.scrollUntilVisible(
         find.text('HOW DID TODAY FEEL?'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: journalScroll,
       );
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
 
@@ -218,40 +245,69 @@ void main() {
       expect(find.text('Monthly Analysis'), findsOneWidget);
       expect(find.text('Consistency'), findsOneWidget);
       expect(find.text('75%'), findsWidgets);
+
+      final analyticsScroll =
+          find
+              .descendant(
+                of: find.byType(AnalyticsScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
       await tester.scrollUntilVisible(
         find.text('Daily Consistency Trend'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: analyticsScroll,
       );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
 
-      // Navigate to Settings and verify Theme Style, Brightness, and 5 Fonts
-      await tester.tap(find.byTooltip('Settings & backup').first);
+      // Navigate to Settings from Analytics and verify Themes, 5 Offline Fonts & App Icons
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AnalyticsScreen),
+          matching: find.byTooltip('Settings & backup'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
-      expect(find.text('Stoic Monochrome'), findsOneWidget);
+      expect(find.text('Pure Monochrome'), findsOneWidget);
       expect(find.text('Auto (Device)'), findsOneWidget);
 
-      // Toggle Stoic Monochrome + Dark mode
-      await tester.tap(find.text('Stoic Monochrome'));
+      await tester.tap(find.text('Pure Monochrome'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
-      // Verify all 5 font options exist and backup section is reachable
-      expect(find.text('Stoic Sans'), findsOneWidget);
-      expect(find.text('Clean UI'), findsOneWidget);
+      final settingsScroll =
+          find
+              .descendant(
+                of: find.byType(SettingsScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
+      await tester.scrollUntilVisible(
+        find.text('Kanso Geometric'),
+        250,
+        scrollable: settingsScroll,
+      );
+      expect(find.text('Kanso Geometric'), findsOneWidget);
+      expect(find.text('Bricolage'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('APP ICON · LAUNCHER STYLE'),
+        250,
+        scrollable: settingsScroll,
+      );
+      expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: settingsScroll,
       );
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
   );
 
   test(
-    'Stoic Monochrome Light and Dark invert black/white cleanly without chromatic accents',
+    'Pure Monochrome inversion, 5 unique fonts, 18 pastel colors, and 8 app icons are configured',
     () {
       expect(KansoPalette.monochromeLight.isMonochrome, isTrue);
       expect(KansoPalette.monochromeDark.isMonochrome, isTrue);
@@ -266,6 +322,8 @@ void main() {
         const Color(0xFFFFFFFF),
       );
       expect(KansoFontStyle.values.length, 5);
+      expect(KansoAppIcon.values.length, 8);
+      expect(habitPastelHexOptions.length, 18);
     },
   );
 

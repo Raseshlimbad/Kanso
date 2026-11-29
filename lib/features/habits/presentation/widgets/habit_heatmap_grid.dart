@@ -6,8 +6,8 @@ import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../habit_icons.dart';
 
-/// Custom-painted contribution heatmap inspired by HabitKit's crisp dot grid.
-/// Automatically adapts to Kanso Pastel (Light/Dark) and Stoic Monochrome
+/// Custom-painted contribution heatmap inspired by a crisp rounded dot grid.
+/// Automatically adapts to Kanso Pastel (Light/Dark) and Pure Monochrome
 /// (pure black/white inverted ramps).
 class HabitHeatmapGrid extends StatelessWidget {
   const HabitHeatmapGrid({

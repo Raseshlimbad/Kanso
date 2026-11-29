@@ -99,7 +99,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
-                // HabitKit-style large icon + title header
+                // Clean large icon + title header
                 Row(
                   children: [
                     Container(
@@ -156,7 +156,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // HabitKit-style compact streak & rate pills
+                // Clean compact streak & rate pills
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -293,7 +293,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     ),
                   ),
                 ),
-                // Chronological Notes Feed (HabitKit-inspired)
+                // Chronological Notes Feed (Tactile)
                 if (notedLogs.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Padding(
@@ -420,6 +420,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
             parameterType: result.parameterType,
             targetValue: result.targetValue,
             unit: result.unit,
+            category: result.category,
           ),
         );
   }

@@ -19,6 +19,15 @@ enum HabitParameterType {
   }
 }
 
+/// Curated life-area categories inspired by category completion rings.
+const List<String> habitCategoryPresets = [
+  'Personal',
+  'Health',
+  'Focus',
+  'Growth',
+  'Mind',
+];
+
 class Habit {
   const Habit({
     required this.id,
@@ -30,6 +39,7 @@ class Habit {
     this.targetValue = 1.0,
     this.unit = '',
     this.frequencyDays = const [1, 2, 3, 4, 5, 6, 7],
+    this.category = 'Personal',
     this.isArchived = false,
     required this.createdAt,
     required this.updatedAt,
@@ -44,6 +54,7 @@ class Habit {
   final double targetValue;
   final String unit;
   final List<int> frequencyDays;
+  final String category;
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -57,6 +68,7 @@ class Habit {
     double? targetValue,
     String? unit,
     List<int>? frequencyDays,
+    String? category,
     bool? isArchived,
     DateTime? updatedAt,
   }) {
@@ -70,6 +82,7 @@ class Habit {
       targetValue: targetValue ?? this.targetValue,
       unit: unit ?? this.unit,
       frequencyDays: frequencyDays ?? this.frequencyDays,
+      category: category ?? this.category,
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -98,6 +111,7 @@ class Habit {
       'target_value': targetValue,
       'unit': unit,
       'frequency_days': frequencyDays.join(','),
+      'category': category,
       'is_archived': isArchived ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -124,6 +138,10 @@ class Habit {
       targetValue: (map['target_value'] as num?)?.toDouble() ?? 1.0,
       unit: map['unit'] as String? ?? '',
       frequencyDays: rawDays,
+      category:
+          (map['category'] as String?)?.trim().isNotEmpty == true
+              ? (map['category']! as String).trim()
+              : 'Personal',
       isArchived: (map['is_archived'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at']! as String),
       updatedAt: DateTime.parse(map['updated_at']! as String),

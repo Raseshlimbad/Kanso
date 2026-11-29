@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/kanso_appearance.dart';
 import '../../../core/theme/kanso_colors.dart';
 import '../../../core/utils/date_key.dart';
 import '../domain/journal_entry.dart';
@@ -65,7 +66,46 @@ const List<String> _guidedPrompts = [
   'Grateful for…',
 ];
 
-const List<({String text, String author})> _stoicQuotes = [
+/// Precision structured journal modes.
+const List<({String title, String subtitle, IconData icon, String template})>
+_journalTemplates = [
+  (
+    title: 'Check-in',
+    subtitle: 'Notice how you feel and where your focus is',
+    icon: Icons.wb_twilight_rounded,
+    template:
+        'Energy & mood right now:\n\nWhere my attention is going:\n\nOne thing that matters most today:\n',
+  ),
+  (
+    title: 'Sort thoughts',
+    subtitle: 'Write freely. Order comes after.',
+    icon: Icons.sort_rounded,
+    template:
+        'What is taking up mental space:\n\nWhat I can control right now:\n\nWhat I can let go of:\n',
+  ),
+  (
+    title: 'Decision',
+    subtitle: 'What you decided, and why. Read it back later.',
+    icon: Icons.alt_route_rounded,
+    template:
+        'Decision:\n\nWhy this choice makes sense:\n\nWhat I expect to happen next:\n',
+  ),
+  (
+    title: 'Reflection',
+    subtitle: 'Understand a moment. Keep what matters.',
+    icon: Icons.auto_awesome_outlined,
+    template:
+        'Highlight of today:\n\nWhat challenged me:\n\nLesson to carry into tomorrow:\n',
+  ),
+  (
+    title: 'Free writing',
+    subtitle: 'Unstructured thoughts to clear your head',
+    icon: Icons.edit_outlined,
+    template: '',
+  ),
+];
+
+const List<({String text, String author})> _dailyQuotes = [
   (
     text:
         'Wealth consists not in having great possessions, but in having few wants.',
@@ -197,6 +237,17 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     _scheduleAutoSave();
   }
 
+  void _applyTemplate({required String title, required String template}) {
+    if (_titleController.text.trim().isEmpty && title != 'Free writing') {
+      _titleController.text = title;
+    }
+    if (template.isNotEmpty) {
+      _insertPrompt(template.trim());
+    } else {
+      _scheduleAutoSave();
+    }
+  }
+
   void _insertDaySnapshotSummary(DailyJournalSnapshot snapshot) {
     final buffer = StringBuffer();
     if (snapshot.habits.isNotEmpty) {
@@ -247,7 +298,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final selectedDate = DateKey.parse(selectedDateKey);
     final todayKey = DateKey.today();
     final isToday = selectedDateKey == todayKey;
-    final quote = _stoicQuotes[selectedDate.day % _stoicQuotes.length];
+    final quote = _dailyQuotes[selectedDate.day % _dailyQuotes.length];
 
     return Scaffold(
       appBar: AppBar(
@@ -258,6 +309,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               onPressed: () => unawaited(_switchDate(todayKey)),
               child: const Text('Today'),
             ),
+          IconButton(
+            tooltip: 'Journal templates',
+            icon: const Icon(Icons.post_add_rounded),
+            onPressed: () => unawaited(_showTemplatesSheet()),
+          ),
           IconButton(
             tooltip: 'Journal history',
             icon: const Icon(Icons.history_rounded),
@@ -310,7 +366,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             final words = _wordCount(_bodyController.text);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 118),
               children: [
                 Row(
                   children: [
@@ -452,6 +508,39 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                                 color: palette.textMuted,
                               ),
                             ),
+                            const SizedBox(width: 10),
+                            OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                side: BorderSide(color: palette.borderHairline),
+                              ),
+                              onPressed: () {
+                                final current =
+                                    ref
+                                        .read(appearanceControllerProvider)
+                                        .fontStyle;
+                                final next =
+                                    KansoFontStyle.values[(current.index + 1) %
+                                        KansoFontStyle.values.length];
+                                unawaited(
+                                  ref
+                                      .read(
+                                        appearanceControllerProvider.notifier,
+                                      )
+                                      .setFontStyle(next),
+                                );
+                              },
+                              child: const Text(
+                                'Aa',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                             const Spacer(),
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
@@ -472,7 +561,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // Stoic-inspired editorial daily quote card
+                // Editorial editorial daily quote card
                 Card(
                   margin: EdgeInsets.zero,
                   child: Padding(
@@ -511,6 +600,95 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Future<void> _showTemplatesSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final palette = sheetContext.kanso;
+        final maxSheetHeight = MediaQuery.of(sheetContext).size.height * 0.85;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: palette.borderHairline,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      'new entry.',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final item in _journalTemplates)
+                            ListTile(
+                              leading: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: palette.bgSubtle,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  item.icon,
+                                  size: 20,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              title: Text(
+                                item.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                item.subtitle,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              onTap: () {
+                                Navigator.of(sheetContext).pop();
+                                _applyTemplate(
+                                  title: item.title,
+                                  template: item.template,
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

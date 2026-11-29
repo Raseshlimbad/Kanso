@@ -51,20 +51,20 @@ abstract final class KansoTheme {
         color: palette.textPrimary,
         fontSize: 30,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.9,
+        letterSpacing: -0.8,
         height: 1.12,
       ),
       headlineMedium: TextStyle(
         color: palette.textPrimary,
         fontSize: 23,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+        letterSpacing: -0.45,
       ),
       titleLarge: TextStyle(
         color: palette.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
+        letterSpacing: -0.25,
       ),
       titleMedium: TextStyle(
         color: palette.textPrimary,
@@ -103,6 +103,7 @@ abstract final class KansoTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: fontStyle.fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: palette.bgCanvas,
       extensions: [palette],
@@ -157,6 +158,6 @@ abstract final class KansoTheme {
   static ThemeData dark() => build(
     style: KansoThemeStyle.pastel,
     brightness: Brightness.dark,
-    fontStyle: KansoFontStyle.stoicSans,
+    fontStyle: KansoFontStyle.outfit,
   );
 }

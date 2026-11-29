@@ -41,6 +41,7 @@ class HabitRepository {
     double targetValue = 1.0,
     String unit = '',
     List<int> frequencyDays = const [1, 2, 3, 4, 5, 6, 7],
+    String category = 'Personal',
   }) async {
     final now = DateTime.now().toUtc();
     final habit = Habit(
@@ -53,6 +54,7 @@ class HabitRepository {
       targetValue: targetValue,
       unit: unit.trim(),
       frequencyDays: frequencyDays,
+      category: category.trim().isEmpty ? 'Personal' : category.trim(),
       createdAt: now,
       updatedAt: now,
     );

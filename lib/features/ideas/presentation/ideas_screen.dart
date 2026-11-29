@@ -341,33 +341,32 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
                       for (final hex in habitPastelHexOptions)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.of(sheetContext).pop();
-                              unawaited(
-                                ref
-                                    .read(ideasControllerProvider.notifier)
-                                    .updateIdea(card.copyWith(colorHex: hex)),
-                              );
-                            },
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: parseHexColor(hex),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color:
-                                      card.colorHex == hex
-                                          ? palette.textPrimary
-                                          : Colors.transparent,
-                                  width: 2,
-                                ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(sheetContext).pop();
+                            unawaited(
+                              ref
+                                  .read(ideasControllerProvider.notifier)
+                                  .updateIdea(card.copyWith(colorHex: hex)),
+                            );
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: parseHexColor(hex),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color:
+                                    card.colorHex == hex
+                                        ? palette.textPrimary
+                                        : palette.borderHairline,
+                                width: card.colorHex == hex ? 2.2 : 0.8,
                               ),
                             ),
                           ),
