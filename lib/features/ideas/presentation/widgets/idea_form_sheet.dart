@@ -328,28 +328,35 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
                 ),
               ],
               const SizedBox(height: 16),
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   for (final hex in habitPastelHexOptions)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _colorHex = hex),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: parseHexColor(hex),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color:
-                                  _colorHex == hex
-                                      ? palette.textPrimary
-                                      : Colors.transparent,
-                              width: 2.2,
-                            ),
+                    GestureDetector(
+                      onTap: () => setState(() => _colorHex = hex),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: parseHexColor(hex),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color:
+                                _colorHex == hex
+                                    ? palette.textPrimary
+                                    : palette.borderHairline,
+                            width: _colorHex == hex ? 2.4 : 0.8,
                           ),
                         ),
+                        child:
+                            _colorHex == hex
+                                ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: Color(0xFF111214),
+                                )
+                                : null,
                       ),
                     ),
                 ],

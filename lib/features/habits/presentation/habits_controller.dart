@@ -147,6 +147,7 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     required HabitParameterType parameterType,
     required double targetValue,
     required String unit,
+    String category = 'Personal',
   }) async {
     final repo = ref.read(habitRepositoryProvider);
     await repo.createHabit(
@@ -157,6 +158,7 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
       parameterType: parameterType,
       targetValue: targetValue,
       unit: unit,
+      category: category,
     );
     await refresh();
   }

@@ -9,6 +9,7 @@ import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
+import 'package:kanso/features/habits/presentation/habit_icons.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
@@ -61,6 +62,7 @@ class _FakeJournalController extends JournalController {
       parameterType: HabitParameterType.duration,
       targetValue: 60,
       unit: 'min',
+      category: 'Health',
       createdAt: now,
       updatedAt: now,
     );
@@ -104,6 +106,7 @@ class _FakeAnalyticsController extends AnalyticsController {
       parameterType: HabitParameterType.duration,
       targetValue: 60,
       unit: 'min',
+      category: 'Health',
       createdAt: now,
       updatedAt: now,
     );
@@ -160,12 +163,8 @@ class _FakeSettingsController extends SettingsController {
 }
 
 void main() {
-  setUpAll(() {
-    KansoTypography.useSystemFallback = true;
-  });
-
   testWidgets(
-    'KansoApp navigates across Habits, Filter, Ideas, Journal, Analytics, and Settings themes/fonts',
+    'KansoApp navigates across Habits, Filter, Ideas, Journal templates, Analytics, and Settings themes/fonts/icons',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -201,10 +200,16 @@ void main() {
       expect(find.text('Kanso Pastel Widget'), findsOneWidget);
       expect(find.text('PINNED'), findsOneWidget);
 
-      // Navigate to Journal
+      // Navigate to Journal and verify structured templates
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
       expect(find.text('Day Snapshot'), findsOneWidget);
+      await tester.tap(find.byTooltip('Journal templates'));
+      await tester.pumpAndSettle();
+      expect(find.text('new entry.'), findsOneWidget);
+      await tester.tap(find.text('Check-in'));
+      await tester.pumpAndSettle();
+
       await tester.scrollUntilVisible(
         find.text('HOW DID TODAY FEEL?'),
         200,
@@ -225,22 +230,26 @@ void main() {
       );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
 
-      // Navigate to Settings and verify Theme Style, Brightness, and 5 Fonts
+      // Navigate to Settings and verify Theme Style, Brightness, 5 Offline Fonts & App Icons
       await tester.tap(find.byTooltip('Settings & backup').first);
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
       expect(find.text('Stoic Monochrome'), findsOneWidget);
       expect(find.text('Auto (Device)'), findsOneWidget);
 
-      // Toggle Stoic Monochrome + Dark mode
       await tester.tap(find.text('Stoic Monochrome'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
-      // Verify all 5 font options exist and backup section is reachable
-      expect(find.text('Stoic Sans'), findsOneWidget);
-      expect(find.text('Clean UI'), findsOneWidget);
+      expect(find.text('Stoic Geometric'), findsOneWidget);
+      expect(find.text('Bricolage'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('APP ICON · LAUNCHER STYLE'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
@@ -251,7 +260,7 @@ void main() {
   );
 
   test(
-    'Stoic Monochrome Light and Dark invert black/white cleanly without chromatic accents',
+    'Stoic Monochrome inversion, 5 unique fonts, 18 pastel colors, and 8 app icons are configured',
     () {
       expect(KansoPalette.monochromeLight.isMonochrome, isTrue);
       expect(KansoPalette.monochromeDark.isMonochrome, isTrue);
@@ -266,6 +275,8 @@ void main() {
         const Color(0xFFFFFFFF),
       );
       expect(KansoFontStyle.values.length, 5);
+      expect(KansoAppIcon.values.length, 8);
+      expect(habitPastelHexOptions.length, 18);
     },
   );
 

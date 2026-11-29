@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,18 +32,21 @@ class HabitsScreen extends ConsumerStatefulWidget {
 class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   HabitStatusFilter _statusFilter = HabitStatusFilter.all;
   HabitParameterType? _typeFilter;
+  String? _categoryFilter;
   HabitSortOrder _sortOrder = HabitSortOrder.defaultOrder;
   HabitLayoutMode _layoutMode = HabitLayoutMode.heatmap;
 
   bool get _hasActiveFilter =>
       _statusFilter != HabitStatusFilter.all ||
       _typeFilter != null ||
+      _categoryFilter != null ||
       _sortOrder != HabitSortOrder.defaultOrder;
 
   void _clearFilters() {
     setState(() {
       _statusFilter = HabitStatusFilter.all;
       _typeFilter = null;
+      _categoryFilter = null;
       _sortOrder = HabitSortOrder.defaultOrder;
     });
   }
@@ -69,6 +73,9 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
             return false;
           }
           if (_typeFilter != null && habit.parameterType != _typeFilter) {
+            return false;
+          }
+          if (_categoryFilter != null && habit.category != _categoryFilter) {
             return false;
           }
           return true;
@@ -190,87 +197,18 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
-                        // Stoic editorial greeting + date strip
-                        Text(
-                          _editorialGreeting(),
-                          style: Theme.of(context).textTheme.displaySmall,
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 16),
+                        // Stoic editorial greeting + calendar trigger
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            InkWell(
-                              borderRadius: BorderRadius.circular(18),
-                              onTap:
-                                  () => _pickDate(context, ref, selectedDate),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: palette.bgCard,
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: palette.borderHairline,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      isToday
-                                          ? 'Today · $headerDate'
-                                          : headerDate,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: palette.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      size: 16,
-                                      color: palette.textSecondary,
-                                    ),
-                                  ],
-                                ),
+                            Expanded(
+                              child: Text(
+                                _editorialGreeting(),
+                                style: Theme.of(context).textTheme.displaySmall,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            _MiniIconButton(
-                              tooltip: 'Previous day',
-                              icon: Icons.chevron_left_rounded,
-                              onTap: () {
-                                final prev = selectedDate.subtract(
-                                  const Duration(days: 1),
-                                );
-                                ref
-                                    .read(selectedHabitDateProvider.notifier)
-                                    .state = DateKey.fromDate(prev);
-                              },
-                            ),
-                            _MiniIconButton(
-                              tooltip: 'Next day',
-                              icon: Icons.chevron_right_rounded,
-                              onTap:
-                                  isToday
-                                      ? null
-                                      : () {
-                                        final next = selectedDate.add(
-                                          const Duration(days: 1),
-                                        );
-                                        ref
-                                            .read(
-                                              selectedHabitDateProvider
-                                                  .notifier,
-                                            )
-                                            .state = DateKey.fromDate(next);
-                                      },
-                            ),
-                            if (!isToday) ...[
-                              const SizedBox(width: 4),
+                            if (!isToday)
                               TextButton(
                                 style: TextButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
@@ -282,14 +220,50 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                                 },
                                 child: const Text('Today'),
                               ),
-                            ],
+                            IconButton(
+                              tooltip: 'Pick date ($headerDate)',
+                              visualDensity: VisualDensity.compact,
+                              onPressed:
+                                  () => _pickDate(context, ref, selectedDate),
+                              icon: Icon(
+                                Icons.calendar_month_outlined,
+                                size: 20,
+                                color: palette.textSecondary,
+                              ),
+                            ),
                           ],
                         ),
+                        const SizedBox(height: 10),
+                        // FocusPilot-inspired horizontal 7-day week strip
+                        _WeekStripSelector(
+                          selectedDate: selectedDate,
+                          onSelectDate: (date) {
+                            ref
+                                .read(selectedHabitDateProvider.notifier)
+                                .state = DateKey.fromDate(date);
+                          },
+                        ),
                         if (total > 0) ...[
+                          const SizedBox(height: 14),
+                          // FocusPilot-inspired Category Progress Rings
+                          _CategoryRingsRow(
+                            viewState: viewState,
+                            selectedDateKey: selectedDateKey,
+                            activeCategory: _categoryFilter,
+                            onSelectCategory: (cat) {
+                              setState(() {
+                                _categoryFilter =
+                                    _categoryFilter == cat ? null : cat;
+                              });
+                            },
+                          ),
                           const SizedBox(height: 12),
-                          Text(
-                            '$completed OF $total COMPLETED · $pct%',
-                            style: Theme.of(context).textTheme.labelSmall,
+                          // Offline "Today's Read" Pulse Card
+                          _TodaysReadCard(
+                            completed: completed,
+                            total: total,
+                            pct: pct,
+                            bestStreak: _topActiveStreak(viewState),
                           ),
                         ],
                         if (_hasActiveFilter) ...[
@@ -310,6 +284,14 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                                         () =>
                                             _statusFilter =
                                                 HabitStatusFilter.all,
+                                      ),
+                                ),
+                              if (_categoryFilter != null)
+                                _ActiveFilterChip(
+                                  label: _categoryFilter!,
+                                  onClear:
+                                      () => setState(
+                                        () => _categoryFilter = null,
                                       ),
                                 ),
                               if (_typeFilter != null)
@@ -381,7 +363,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 118),
                     sliver: SliverLayoutBuilder(
                       builder: (context, constraints) {
                         final isWide = constraints.crossAxisExtent >= 680;
@@ -441,6 +423,18 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     );
   }
 
+  int _topActiveStreak(HabitsViewState viewState) {
+    var best = 0;
+    for (final habit in viewState.habits) {
+      final s =
+          computeHabitStreaks(
+            viewState.logsByHabit[habit.id] ?? const {},
+          ).currentStreak;
+      if (s > best) best = s;
+    }
+    return best;
+  }
+
   String _sortLabel(HabitSortOrder order) {
     return switch (order) {
       HabitSortOrder.defaultOrder => 'Default',
@@ -453,6 +447,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   Future<void> _openFilterSheet() async {
     var status = _statusFilter;
     var type = _typeFilter;
+    var category = _categoryFilter;
     var sort = _sortOrder;
 
     await showModalBottomSheet<void>(
@@ -465,142 +460,174 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: palette.borderHairline,
-                          borderRadius: BorderRadius.circular(2),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: palette.borderHairline,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Text(
-                          'filter & sort.',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const Spacer(),
-                        TextButton(
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Text(
+                            'filter & sort.',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () {
+                              setSheetState(() {
+                                status = HabitStatusFilter.all;
+                                type = null;
+                                category = null;
+                                sort = HabitSortOrder.defaultOrder;
+                              });
+                            },
+                            child: const Text('Reset'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'STATUS',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All'),
+                            selected: status == HabitStatusFilter.all,
+                            onSelected:
+                                (_) => setSheetState(
+                                  () => status = HabitStatusFilter.all,
+                                ),
+                          ),
+                          ChoiceChip(
+                            label: const Text('Remaining'),
+                            selected: status == HabitStatusFilter.remaining,
+                            onSelected:
+                                (_) => setSheetState(
+                                  () => status = HabitStatusFilter.remaining,
+                                ),
+                          ),
+                          ChoiceChip(
+                            label: const Text('Completed'),
+                            selected: status == HabitStatusFilter.completed,
+                            onSelected:
+                                (_) => setSheetState(
+                                  () => status = HabitStatusFilter.completed,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'CATEGORY',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All'),
+                            selected: category == null,
+                            onSelected:
+                                (_) => setSheetState(() => category = null),
+                          ),
+                          for (final cat in habitCategoryPresets)
+                            ChoiceChip(
+                              label: Text(cat),
+                              selected: category == cat,
+                              onSelected:
+                                  (_) => setSheetState(() => category = cat),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'TYPE',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Any'),
+                            selected: type == null,
+                            onSelected: (_) => setSheetState(() => type = null),
+                          ),
+                          for (final pType in HabitParameterType.values)
+                            ChoiceChip(
+                              label: Text(pType.label),
+                              selected: type == pType,
+                              onSelected:
+                                  (_) => setSheetState(() => type = pType),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'SORT BY',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          for (final option in HabitSortOrder.values)
+                            ChoiceChip(
+                              label: Text(_sortLabel(option)),
+                              selected: sort == option,
+                              onSelected:
+                                  (_) => setSheetState(() => sort = option),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: palette.primary,
+                            foregroundColor: palette.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                          ),
                           onPressed: () {
-                            setSheetState(() {
-                              status = HabitStatusFilter.all;
-                              type = null;
-                              sort = HabitSortOrder.defaultOrder;
+                            setState(() {
+                              _statusFilter = status;
+                              _typeFilter = type;
+                              _categoryFilter = category;
+                              _sortOrder = sort;
                             });
+                            Navigator.of(sheetContext).pop();
                           },
-                          child: const Text('Reset'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'STATUS',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('All'),
-                          selected: status == HabitStatusFilter.all,
-                          onSelected:
-                              (_) => setSheetState(
-                                () => status = HabitStatusFilter.all,
-                              ),
-                        ),
-                        ChoiceChip(
-                          label: const Text('Remaining'),
-                          selected: status == HabitStatusFilter.remaining,
-                          onSelected:
-                              (_) => setSheetState(
-                                () => status = HabitStatusFilter.remaining,
-                              ),
-                        ),
-                        ChoiceChip(
-                          label: const Text('Completed'),
-                          selected: status == HabitStatusFilter.completed,
-                          onSelected:
-                              (_) => setSheetState(
-                                () => status = HabitStatusFilter.completed,
-                              ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text('TYPE', style: Theme.of(context).textTheme.labelSmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('Any'),
-                          selected: type == null,
-                          onSelected: (_) => setSheetState(() => type = null),
-                        ),
-                        for (final pType in HabitParameterType.values)
-                          ChoiceChip(
-                            label: Text(pType.label),
-                            selected: type == pType,
-                            onSelected:
-                                (_) => setSheetState(() => type = pType),
+                          child: const Text(
+                            'Apply',
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'SORT BY',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        for (final option in HabitSortOrder.values)
-                          ChoiceChip(
-                            label: Text(_sortLabel(option)),
-                            selected: sort == option,
-                            onSelected:
-                                (_) => setSheetState(() => sort = option),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: palette.primary,
-                          foregroundColor: palette.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _statusFilter = status;
-                            _typeFilter = type;
-                            _sortOrder = sort;
-                          });
-                          Navigator.of(sheetContext).pop();
-                        },
-                        child: const Text(
-                          'Apply',
-                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -641,7 +668,436 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           parameterType: result.parameterType,
           targetValue: result.targetValue,
           unit: result.unit,
+          category: result.category,
         );
+  }
+}
+
+/// FocusPilot-inspired horizontal 7-day week selector.
+class _WeekStripSelector extends StatelessWidget {
+  const _WeekStripSelector({
+    required this.selectedDate,
+    required this.onSelectDate,
+  });
+
+  final DateTime selectedDate;
+  final ValueChanged<DateTime> onSelectDate;
+
+  static const _shortDays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = selectedDate.subtract(
+      Duration(days: selectedDate.weekday - DateTime.monday),
+    );
+
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++) ...[
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final day = monday.add(Duration(days: i));
+                final isFuture = day.isAfter(today);
+                final isSelected =
+                    DateKey.fromDate(day) == DateKey.fromDate(selectedDate);
+                final isToday =
+                    DateKey.fromDate(day) == DateKey.fromDate(today);
+
+                return InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: isFuture ? null : () => onSelectDate(day),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color:
+                          isSelected
+                              ? palette.invertedSurface
+                              : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      border:
+                          isToday && !isSelected
+                              ? Border.all(
+                                color: palette.borderHairline,
+                                width: 1.2,
+                              )
+                              : null,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _shortDays[i],
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
+                            color:
+                                isSelected
+                                    ? palette.onInvertedSurface.withValues(
+                                      alpha: 0.72,
+                                    )
+                                    : (isFuture
+                                        ? palette.textMuted
+                                        : palette.textSecondary),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${day.day}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight:
+                                isSelected || isToday
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                            color:
+                                isSelected
+                                    ? palette.onInvertedSurface
+                                    : (isFuture
+                                        ? palette.textMuted
+                                        : palette.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// FocusPilot-inspired thin-stroke category progress rings row.
+class _CategoryRingsRow extends StatelessWidget {
+  const _CategoryRingsRow({
+    required this.viewState,
+    required this.selectedDateKey,
+    required this.activeCategory,
+    required this.onSelectCategory,
+  });
+
+  final HabitsViewState viewState;
+  final String selectedDateKey;
+  final String? activeCategory;
+  final ValueChanged<String> onSelectCategory;
+
+  static const _categoryAccents = {
+    'Personal': KansoColors.powderSky,
+    'Health': KansoColors.matchaSage,
+    'Focus': KansoColors.softLavender,
+    'Growth': KansoColors.warmPeach,
+    'Mind': KansoColors.blushRose,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final grouped = <String, ({int done, int total})>{};
+    for (final habit in viewState.habits) {
+      final isDone =
+          viewState.logFor(habit.id, selectedDateKey)?.completed ?? false;
+      final prev = grouped[habit.category] ?? (done: 0, total: 0);
+      grouped[habit.category] = (
+        done: prev.done + (isDone ? 1 : 0),
+        total: prev.total + 1,
+      );
+    }
+    final entries = grouped.entries.toList();
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    return SizedBox(
+      height: 86,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: entries.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+          final palette = context.kanso;
+          final raw = _categoryAccents[entry.key] ?? KansoColors.matchaSage;
+          final accent = palette.resolveAccent(raw);
+          final selected = activeCategory == entry.key;
+          final ratio =
+              entry.value.total == 0
+                  ? 0.0
+                  : entry.value.done / entry.value.total;
+
+          return InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => onSelectCategory(entry.key),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: CustomPaint(
+                      painter: _MiniCategoryRingPainter(
+                        progress: ratio,
+                        activeColor: accent,
+                        trackColor: palette.borderHairline,
+                        highlighted: selected,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${entry.value.done}/${entry.value.total}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    entry.key,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color:
+                          selected
+                              ? palette.textPrimary
+                              : palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MiniCategoryRingPainter extends CustomPainter {
+  _MiniCategoryRingPainter({
+    required this.progress,
+    required this.activeColor,
+    required this.trackColor,
+    required this.highlighted,
+  });
+
+  final double progress;
+  final Color activeColor;
+  final Color trackColor;
+  final bool highlighted;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) / 2) - 3;
+
+    final trackPaint =
+        Paint()
+          ..color = trackColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = highlighted ? 3.2 : 2.2;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      final activePaint =
+          Paint()
+            ..color = activeColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = highlighted ? 3.6 : 2.8
+            ..strokeCap = StrokeCap.round;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        2 * math.pi * progress.clamp(0.0, 1.0),
+        false,
+        activePaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniCategoryRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.highlighted != highlighted;
+  }
+}
+
+/// FocusPilot-inspired offline "Today's Read" pulse card.
+class _TodaysReadCard extends StatelessWidget {
+  const _TodaysReadCard({
+    required this.completed,
+    required this.total,
+    required this.pct,
+    required this.bestStreak,
+  });
+
+  final int completed;
+  final int total;
+  final int pct;
+  final int bestStreak;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final headline =
+        pct >= 80
+            ? 'Anchored Clarity'
+            : (pct >= 40 ? 'Building Momentum' : 'Fresh Canvas');
+    final subline =
+        pct >= 80
+            ? 'Strong rhythm today — keep it steady.'
+            : (pct > 0
+                ? '$completed of $total habits complete so far.'
+                : 'Start with one small habit to spark momentum.');
+    final paceLabel = pct >= 80 ? 'High' : (pct >= 40 ? 'Steady' : 'Warm-up');
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "TODAY'S READ",
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    headline,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subline,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _ReadStat('Pace', paceLabel),
+                      const SizedBox(width: 16),
+                      _ReadStat('Done', '$pct%'),
+                      const SizedBox(width: 16),
+                      _ReadStat('Streak', '${bestStreak}d'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: CustomPaint(
+                painter: _MiniTickGaugePainter(
+                  progress: total == 0 ? 0 : (completed / total),
+                  activeColor: palette.primary,
+                  inactiveColor: palette.borderHairline,
+                ),
+                child: Center(
+                  child: Text(
+                    '$pct',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReadStat extends StatelessWidget {
+  const _ReadStat(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(fontSize: 10, color: palette.textMuted)),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: palette.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MiniTickGaugePainter extends CustomPainter {
+  _MiniTickGaugePainter({
+    required this.progress,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
+
+  final double progress;
+  final Color activeColor;
+  final Color inactiveColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const ticks = 20;
+    const startAngle = 150 * math.pi / 180;
+    const sweepAngle = 240 * math.pi / 180;
+    final center = Offset(size.width / 2, size.height / 2);
+    final outer = (math.min(size.width, size.height) / 2) - 2;
+    final active = (progress.clamp(0.0, 1.0) * ticks).round();
+
+    for (var i = 0; i <= ticks; i++) {
+      final angle = startAngle + sweepAngle * (i / ticks);
+      final p1 = Offset(
+        center.dx + (outer - 5.5) * math.cos(angle),
+        center.dy + (outer - 5.5) * math.sin(angle),
+      );
+      final p2 = Offset(
+        center.dx + outer * math.cos(angle),
+        center.dy + outer * math.sin(angle),
+      );
+      final paint =
+          Paint()
+            ..color = i <= active && progress > 0 ? activeColor : inactiveColor
+            ..strokeWidth = 1.6
+            ..strokeCap = StrokeCap.round;
+      canvas.drawLine(p1, p2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniTickGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor;
   }
 }
 
@@ -754,12 +1210,36 @@ class _HabitOverviewCard extends ConsumerWidget {
                       isCompleted: log?.completed ?? false,
                       onTap: () {
                         if (habit.parameterType == HabitParameterType.boolean) {
+                          final wasDone = log?.completed ?? false;
                           unawaited(
                             controller.toggleHabitCompletion(
                               habit,
                               selectedDateKey,
                             ),
                           );
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                duration: const Duration(seconds: 2),
+                                content: Text(
+                                  wasDone
+                                      ? 'Unchecked "${habit.name}"'
+                                      : 'Completed "${habit.name}"',
+                                ),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    unawaited(
+                                      controller.toggleHabitCompletion(
+                                        habit,
+                                        selectedDateKey,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
                         } else {
                           unawaited(
                             _openNumericSheet(context, controller, log),
@@ -829,9 +1309,12 @@ class _HabitOverviewCard extends ConsumerWidget {
   }
 
   String _subtitle(HabitLog? log, int streak) {
-    final streakText = streak > 0 ? ' · ${streak}d streak' : '';
+    final streakText = streak > 0 ? ' · ${streak}d' : '';
+    final catPrefix = '${habit.category} · ';
     if (habit.parameterType == HabitParameterType.boolean) {
-      return ((log?.completed ?? false) ? 'Done' : 'Pending') + streakText;
+      return catPrefix +
+          ((log?.completed ?? false) ? 'Done' : 'Pending') +
+          streakText;
     }
     final val = log?.value ?? 0.0;
     final valStr =
@@ -843,7 +1326,7 @@ class _HabitOverviewCard extends ConsumerWidget {
             ? habit.targetValue.toInt().toString()
             : habit.targetValue.toStringAsFixed(1);
     final unit = habit.unit.isEmpty ? '' : ' ${habit.unit}';
-    return '$valStr / $tgtStr$unit$streakText';
+    return '$catPrefix$valStr / $tgtStr$unit$streakText';
   }
 }
 
@@ -918,33 +1401,6 @@ class _TopCircleButton extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _MiniIconButton extends StatelessWidget {
-  const _MiniIconButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.kanso;
-    return IconButton(
-      tooltip: tooltip,
-      visualDensity: VisualDensity.compact,
-      onPressed: onTap,
-      icon: Icon(
-        icon,
-        size: 20,
-        color: onTap == null ? palette.textMuted : palette.textPrimary,
       ),
     );
   }
