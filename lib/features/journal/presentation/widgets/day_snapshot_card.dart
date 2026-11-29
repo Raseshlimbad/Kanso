@@ -35,6 +35,8 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(KansoColors.softLavender);
     final habits = widget.snapshot.habits;
     final ideas = widget.snapshot.ideas;
     final completedCount = widget.snapshot.completedHabitCount;
@@ -54,16 +56,16 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
               child: Row(
                 children: [
                   Container(
-                    width: 30,
-                    height: 30,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
-                      color: KansoColors.softLavender.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(9),
+                      color: palette.iconTileFill(KansoColors.softLavender),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.auto_awesome_rounded,
                       size: 16,
-                      color: KansoColors.softLavender,
+                      color: accent,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -79,10 +81,10 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                           ),
                         ),
                         Text(
-                          '$completedCount/${habits.length} habits • ${ideas.length} ${ideas.length == 1 ? 'idea' : 'ideas'}',
-                          style: const TextStyle(
+                          '$completedCount/${habits.length} habits · ${ideas.length} ${ideas.length == 1 ? 'idea' : 'ideas'}',
+                          style: TextStyle(
                             fontSize: 12,
-                            color: KansoColors.textSecondary,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -91,10 +93,10 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                   if (hasAnyData)
                     IconButton(
                       tooltip: 'Insert day summary into reflection',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.playlist_add_rounded,
                         size: 20,
-                        color: KansoColors.softLavender,
+                        color: accent,
                       ),
                       onPressed: widget.onInsertSummaryIntoJournal,
                     ),
@@ -102,7 +104,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                     _expanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
-                    color: KansoColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ],
               ),
@@ -114,31 +116,22 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                   FilterChip(
                     label: const Text('Habits'),
                     selected: widget.showHabits,
-                    selectedColor: KansoColors.matchaSage.withValues(
-                      alpha: 0.22,
-                    ),
                     onSelected: (_) => widget.onToggleShowHabits(),
                   ),
                   const SizedBox(width: 8),
                   FilterChip(
                     label: const Text('Ideas'),
                     selected: widget.showIdeas,
-                    selectedColor: KansoColors.warmPeach.withValues(
-                      alpha: 0.22,
-                    ),
                     onSelected: (_) => widget.onToggleShowIdeas(),
                   ),
                 ],
               ),
               if (!hasAnyData)
-                const Padding(
-                  padding: EdgeInsets.only(top: 10),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     'Log habits or capture ideas for this day and they will appear here automatically.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: KansoColors.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: palette.textMuted),
                   ),
                 ),
               if (widget.showHabits && habits.isNotEmpty) ...[
@@ -161,14 +154,9 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
               ],
               if (widget.showIdeas && ideas.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'IDEAS CAPTURED THIS DAY',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 0.9,
-                    fontWeight: FontWeight.w600,
-                    color: KansoColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
@@ -195,19 +183,16 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
   }
 
   Future<void> _showIdeaPreview(BuildContext context, IdeaCard idea) async {
-    final accent = parseHexColor(
+    final palette = context.kanso;
+    final rawAccent = parseHexColor(
       idea.colorHex,
       fallback: KansoColors.warmPeach,
     );
+    final accent = palette.resolveAccent(rawAccent);
     await showDialog<void>(
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            backgroundColor: KansoColors.bgCard,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: accent.withValues(alpha: 0.5)),
-            ),
             title: Text(idea.title),
             content: SingleChildScrollView(
               child: Column(
@@ -217,10 +202,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                   if (idea.content.isNotEmpty)
                     Text(
                       idea.content,
-                      style: const TextStyle(
-                        color: KansoColors.textPrimary,
-                        height: 1.5,
-                      ),
+                      style: TextStyle(color: palette.textPrimary, height: 1.5),
                     ),
                   if (idea.tags.isNotEmpty) ...[
                     const SizedBox(height: 12),
@@ -231,7 +213,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                         for (final t in idea.tags)
                           Chip(
                             label: Text('#$t'),
-                            backgroundColor: accent.withValues(alpha: 0.16),
+                            backgroundColor: palette.iconTileFill(rawAccent),
                             labelStyle: TextStyle(color: accent, fontSize: 12),
                           ),
                       ],
@@ -258,7 +240,9 @@ class _HabitSnapshotChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = parseHexColor(item.habit.colorHex);
+    final palette = context.kanso;
+    final rawAccent = parseHexColor(item.habit.colorHex);
+    final accent = palette.resolveAccent(rawAccent);
     final log = item.log;
     final done = item.isCompleted;
     final partial = !done && (log?.value ?? 0) > 0;
@@ -266,14 +250,11 @@ class _HabitSnapshotChip extends StatelessWidget {
     final label = _formatLabel(item.habit, log);
     final bg =
         done
-            ? accent.withValues(alpha: 0.22)
-            : (partial ? accent.withValues(alpha: 0.10) : KansoColors.bgSubtle);
-    final border =
-        done
-            ? accent
+            ? palette.iconTileFill(rawAccent)
             : (partial
-                ? accent.withValues(alpha: 0.45)
-                : KansoColors.borderHairline);
+                ? palette.bgSubtle
+                : palette.bgSubtle.withValues(alpha: 0.7));
+    final border = done ? accent : palette.borderHairline;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -292,7 +273,7 @@ class _HabitSnapshotChip extends StatelessWidget {
                     ? Icons.timelapse_rounded
                     : Icons.radio_button_unchecked_rounded),
             size: 14,
-            color: (done || partial) ? accent : KansoColors.textMuted,
+            color: (done || partial) ? accent : palette.textMuted,
           ),
           const SizedBox(width: 6),
           Text(
@@ -302,8 +283,8 @@ class _HabitSnapshotChip extends StatelessWidget {
               fontWeight: done ? FontWeight.w600 : FontWeight.w400,
               color:
                   (done || partial)
-                      ? KansoColors.textPrimary
-                      : KansoColors.textSecondary,
+                      ? palette.textPrimary
+                      : palette.textSecondary,
             ),
           ),
         ],
@@ -333,20 +314,21 @@ class _HabitNoteCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = parseHexColor(item.habit.colorHex);
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(parseHexColor(item.habit.colorHex));
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: KansoColors.bgSubtle,
+        color: palette.bgSubtle,
         borderRadius: BorderRadius.circular(10),
         border: Border(left: BorderSide(color: accent, width: 3)),
       ),
       child: RichText(
         text: TextSpan(
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: KansoColors.textPrimary,
+            color: palette.textPrimary,
             height: 1.4,
           ),
           children: [
@@ -370,10 +352,12 @@ class _MiniIdeaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = parseHexColor(
+    final palette = context.kanso;
+    final rawAccent = parseHexColor(
       idea.colorHex,
       fallback: KansoColors.warmPeach,
     );
+    final accent = palette.resolveAccent(rawAccent);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
@@ -381,9 +365,14 @@ class _MiniIdeaCard extends StatelessWidget {
         width: 170,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: KansoColors.bgSubtle,
+          color: palette.bgSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: accent.withValues(alpha: 0.4)),
+          border: Border.all(
+            color:
+                palette.isMonochrome
+                    ? palette.borderHairline
+                    : accent.withValues(alpha: 0.4),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,9 +393,9 @@ class _MiniIdeaCard extends StatelessWidget {
                 idea.content.isEmpty ? 'Tap to view idea' : idea.content,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: KansoColors.textSecondary,
+                  color: palette.textSecondary,
                   height: 1.3,
                 ),
               ),
