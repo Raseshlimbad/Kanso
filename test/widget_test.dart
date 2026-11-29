@@ -8,6 +8,7 @@ import 'package:kanso/core/theme/kanso_colors.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
+import 'package:kanso/features/analytics/presentation/analytics_screen.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/habit_icons.dart';
 import 'package:kanso/features/habits/presentation/habits_controller.dart';
@@ -15,7 +16,9 @@ import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
+import 'package:kanso/features/journal/presentation/journal_screen.dart';
 import 'package:kanso/features/settings/presentation/settings_controller.dart';
+import 'package:kanso/features/settings/presentation/settings_screen.dart';
 
 class _FakeHabitsController extends HabitsController {
   @override
@@ -219,14 +222,20 @@ void main() {
       expect(find.text('new entry.'), findsOneWidget);
       await tester.tap(find.text('Check-in'));
       await tester.pumpAndSettle();
-      // Let the 800ms debounced auto-save timer settle cleanly
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
+      final journalScroll =
+          find
+              .descendant(
+                of: find.byType(JournalScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
       await tester.scrollUntilVisible(
         find.text('HOW DID TODAY FEEL?'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: journalScroll,
       );
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
 
@@ -236,15 +245,28 @@ void main() {
       expect(find.text('Monthly Analysis'), findsOneWidget);
       expect(find.text('Consistency'), findsOneWidget);
       expect(find.text('75%'), findsWidgets);
+
+      final analyticsScroll =
+          find
+              .descendant(
+                of: find.byType(AnalyticsScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
       await tester.scrollUntilVisible(
         find.text('Daily Consistency Trend'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: analyticsScroll,
       );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
 
-      // Navigate to Settings and verify Theme Style, Brightness, 5 Offline Fonts & App Icons
-      await tester.tap(find.byTooltip('Settings & backup').first);
+      // Navigate to Settings from Analytics and verify Themes, 5 Offline Fonts & App Icons
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AnalyticsScreen),
+          matching: find.byTooltip('Settings & backup'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
       expect(find.text('Pure Monochrome'), findsOneWidget);
@@ -255,23 +277,30 @@ void main() {
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
+      final settingsScroll =
+          find
+              .descendant(
+                of: find.byType(SettingsScreen),
+                matching: find.byType(Scrollable),
+              )
+              .first;
       await tester.scrollUntilVisible(
         find.text('Kanso Geometric'),
         250,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: settingsScroll,
       );
       expect(find.text('Kanso Geometric'), findsOneWidget);
       expect(find.text('Bricolage'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('APP ICON · LAUNCHER STYLE'),
         250,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: settingsScroll,
       );
       expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: settingsScroll,
       );
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
