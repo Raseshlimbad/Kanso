@@ -154,7 +154,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // HabitKit-inspired circular utility top bar
+                        // Tactile circular utility top bar
                         Row(
                           children: [
                             _TopCircleButton(
@@ -198,7 +198,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        // Stoic editorial greeting + calendar trigger
+                        // Editorial greeting + calendar trigger
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -234,7 +234,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        // FocusPilot-inspired horizontal 7-day week strip
+                        // Precision horizontal 7-day week strip
                         _WeekStripSelector(
                           selectedDate: selectedDate,
                           onSelectDate: (date) {
@@ -245,7 +245,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                         ),
                         if (total > 0) ...[
                           const SizedBox(height: 14),
-                          // FocusPilot-inspired Category Progress Rings
+                          // Precision Category Progress Rings
                           _CategoryRingsRow(
                             viewState: viewState,
                             selectedDateKey: selectedDateKey,
@@ -673,7 +673,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   }
 }
 
-/// FocusPilot-inspired horizontal 7-day week selector.
+/// Precision horizontal 7-day week selector.
 class _WeekStripSelector extends StatelessWidget {
   const _WeekStripSelector({
     required this.selectedDate,
@@ -775,7 +775,7 @@ class _WeekStripSelector extends StatelessWidget {
   }
 }
 
-/// FocusPilot-inspired thin-stroke category progress rings row.
+/// Precision thin-stroke category progress rings row.
 class _CategoryRingsRow extends StatelessWidget {
   const _CategoryRingsRow({
     required this.viewState,
@@ -931,7 +931,7 @@ class _MiniCategoryRingPainter extends CustomPainter {
   }
 }
 
-/// FocusPilot-inspired offline "Today's Read" pulse card.
+/// Precision offline "Today's Read" pulse card.
 class _TodaysReadCard extends StatelessWidget {
   const _TodaysReadCard({
     required this.completed,

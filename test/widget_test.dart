@@ -247,20 +247,20 @@ void main() {
       await tester.tap(find.byTooltip('Settings & backup').first);
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
-      expect(find.text('Stoic Monochrome'), findsOneWidget);
+      expect(find.text('Pure Monochrome'), findsOneWidget);
       expect(find.text('Auto (Device)'), findsOneWidget);
 
-      await tester.tap(find.text('Stoic Monochrome'));
+      await tester.tap(find.text('Pure Monochrome'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Stoic Geometric'),
+        find.text('Kanso Geometric'),
         250,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Stoic Geometric'), findsOneWidget);
+      expect(find.text('Kanso Geometric'), findsOneWidget);
       expect(find.text('Bricolage'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('APP ICON · LAUNCHER STYLE'),
@@ -278,7 +278,7 @@ void main() {
   );
 
   test(
-    'Stoic Monochrome inversion, 5 unique fonts, 18 pastel colors, and 8 app icons are configured',
+    'Pure Monochrome inversion, 5 unique fonts, 18 pastel colors, and 8 app icons are configured',
     () {
       expect(KansoPalette.monochromeLight.isMonochrome, isTrue);
       expect(KansoPalette.monochromeDark.isMonochrome, isTrue);

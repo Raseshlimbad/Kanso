@@ -12,7 +12,7 @@ enum KansoThemeStyle {
   pastel('pastel', 'Kanso Pastel', 'Soft pastel accents on calm surfaces'),
   monochrome(
     'monochrome',
-    'Stoic Monochrome',
+    'Pure Monochrome',
     'Pure black & white editorial contrast',
   );
 
@@ -62,7 +62,7 @@ enum KansoFontStyle {
   outfit(
     'outfit',
     'Outfit',
-    'Stoic Geometric',
+    'Kanso Geometric',
     'Outfit · Clean modern poise',
     'good morning.',
   ),
@@ -126,10 +126,15 @@ enum KansoAppIcon {
     Color(0xFFA8D5BA),
     isMultiPastel: true,
   ),
-  stoicInk('stoic_ink', 'Stoic Ink', Color(0xFF000000), Color(0xFFFFFFFF)),
-  stoicPaper(
-    'stoic_paper',
-    'Stoic Paper',
+  obsidianInk(
+    'obsidian_ink',
+    'Obsidian Ink',
+    Color(0xFF000000),
+    Color(0xFFFFFFFF),
+  ),
+  alabasterPaper(
+    'alabaster_paper',
+    'Alabaster Paper',
     Color(0xFFFFFFFF),
     Color(0xFF111214),
   ),

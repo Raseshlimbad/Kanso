@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Base pastel hex tokens preserved for habit & idea storage compatibility,
 /// paired with [KansoPalette] (`context.kanso`) for full Light, Dark, and
-/// Stoic Monochrome inversion.
+/// Pure Monochrome inversion.
 abstract final class KansoColors {
   // Legacy / default dark constants (retained for static fallback references)
   static const Color bgCanvas = Color(0xFF0D0E11);
@@ -45,7 +45,7 @@ abstract final class KansoColors {
 
 /// Semantic, theme-aware palette supporting:
 /// - Kanso Pastel (Light & Dark)
-/// - Stoic Monochrome (Light & Inverted OLED Dark)
+/// - Pure Monochrome (Light & Inverted OLED Dark)
 @immutable
 class KansoPalette extends ThemeExtension<KansoPalette> {
   const KansoPalette({
@@ -89,12 +89,12 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
   final Color tertiary;
   final Color danger;
 
-  /// Stoic-style high-contrast inverted card surface (pure black on light,
+  /// Editorial high-contrast inverted card surface (pure black on light,
   /// pure white on dark).
   final Color invertedSurface;
   final Color onInvertedSurface;
 
-  /// Kanso Pastel — Airy Light (HabitKit-inspired clean off-white canvas).
+  /// Kanso Pastel — Airy Light (Tactile clean off-white canvas).
   static const KansoPalette pastelLight = KansoPalette(
     isDark: false,
     isMonochrome: false,
@@ -138,7 +138,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     onInvertedSurface: Color(0xFF0D0E11),
   );
 
-  /// Stoic Monochrome — Pure Black on Crisp White.
+  /// Pure Monochrome — Pure Black on Crisp White.
   static const KansoPalette monochromeLight = KansoPalette(
     isDark: false,
     isMonochrome: true,
@@ -160,7 +160,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     onInvertedSurface: Color(0xFFFFFFFF),
   );
 
-  /// Stoic Monochrome — Pure White on OLED Black (exact inversion).
+  /// Pure Monochrome — Pure White on OLED Black (exact inversion).
   static const KansoPalette monochromeDark = KansoPalette(
     isDark: true,
     isMonochrome: true,
@@ -183,7 +183,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
   );
 
   /// Adapts any stored pastel accent color to the active visual world:
-  /// - Stoic Monochrome: pure black (light) or pure white (dark)
+  /// - Pure Monochrome: pure black (light) or pure white (dark)
   /// - Kanso Pastel Light: crisp, deeper readable tone on white
   /// - Kanso Pastel Dark: original luminous pastel
   Color resolveAccent(Color rawPastel) {
@@ -197,8 +197,8 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     return hsl.withSaturation(saturation).withLightness(lightness).toColor();
   }
 
-  /// HabitKit-style airy pastel wash for cards in Light Pastel mode; clean
-  /// card surface in Dark and Stoic Monochrome modes.
+  /// Clean airy pastel wash for cards in Light Pastel mode; clean
+  /// card surface in Dark and Pure Monochrome modes.
   Color cardTint(Color rawPastel) {
     if (isMonochrome || isDark) return bgCard;
     final accent = resolveAccent(rawPastel);

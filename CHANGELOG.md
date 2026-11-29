@@ -8,10 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.0] - 2026-11-29
 
 ### Added
-- **5 Unique 100% Offline-Bundled Fonts:** Bundled `Outfit` (*Stoic Geometric*), `Bricolage Grotesque` (*Bricolage*), `Fraunces` (*Editorial Serif*), `Syne` (*Studio Avant*), and `JetBrains Mono` (*Instrument Mono*) directly inside `assets/fonts/` and applied via `ThemeData.fontFamily` (removing `google_fonts` so all 5 fonts apply instantaneously offline in release APKs).
-- **Dynamic Android App Icon Switcher (8 Styles):** Select **Kanso Classic**, **Stoic Ink**, **Stoic Paper**, **Matcha**, **Powder Sky**, **Lavender**, **Warm Peach**, or **Blush Rose** in Settings (`<activity-alias>` + Kotlin `MethodChannel`).
+- **5 Unique 100% Offline-Bundled Fonts:** Bundled `Outfit` (*Kanso Geometric*), `Bricolage Grotesque` (*Bricolage*), `Fraunces` (*Editorial Serif*), `Syne` (*Studio Avant*), and `JetBrains Mono` (*Instrument Mono*) directly inside `assets/fonts/` and applied via `ThemeData.fontFamily` (removing `google_fonts` so all 5 fonts apply instantaneously offline in release APKs).
+- **Dynamic Android App Icon Switcher (8 Styles):** Select **Kanso Classic**, **Obsidian Ink**, **Alabaster Paper**, **Matcha**, **Powder Sky**, **Lavender**, **Warm Peach**, or **Blush Rose** in Settings (`<activity-alias>` + Kotlin `MethodChannel`).
 - **18 Curated Pastel Colors (3×6 Grid):** Expanded habit & idea color pickers to 3 full rows of 6 balanced pastel tones.
-- **FocusPilot-Inspired Upgrades:**
+- **Daily Rhythm & Precision Upgrades:**
   - Horizontal **7-day week strip**, **Habit Categories** (SQLite v3 migration), thin-stroke **Category Progress Rings**, **Offline "Today's Read" pulse card**, and floating **Undo** toasts on `HabitsScreen`.
   - Precision watch-style **Radial Tick-Mark Consistency Dial (`0–100`)** on `AnalyticsScreen`.
   - **Structured Journal Entry Templates** (*Check-in, Sort thoughts, Decision, Reflection, Free writing*) and quick `Aa` font-cycle button in `JournalScreen`.
@@ -20,14 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2026-11-29
 
 ### Added
-- **Phase 7 — Impeccable UI/UX Redesign (HabitKit + Stoic Fusion, Themes, Monochrome, 5 Fonts, Filter & Settings):**
+- **Phase 7 — Impeccable UI/UX Redesign (Themes, Monochrome, 5 Fonts, Filter & Settings):**
   - Documented full design system in `DESIGN.md`.
-  - Dual-world theming (`KansoPalette` `ThemeExtension` + SQLite v2 `app_preferences` persistence): **Kanso Pastel** (airy Light + calm Dark) and **Stoic Monochrome** (pure Black & White Light + full inverted OLED Dark), each with **Auto (Device)**, **Light**, and **Dark** brightness modes.
-  - **5 Curated Font Styles** (`google_fonts`): **Stoic Sans** (`Plus Jakarta Sans`), **Clean UI** (`DM Sans`), **Calm Reader** (`Lexend`), **Journal Serif** (`Lora`), and **Studio Grotesk** (`Space Grotesk`) with live preview swatches in Settings.
+  - Dual-world theming (`KansoPalette` `ThemeExtension` + SQLite v2 `app_preferences` persistence): **Kanso Pastel** (airy Light + calm Dark) and **Pure Monochrome** (pure Black & White Light + full inverted OLED Dark), each with **Auto (Device)**, **Light**, and **Dark** brightness modes.
+  - **5 Curated Font Styles** (`google_fonts`): **Kanso Sans** (`Plus Jakarta Sans`), **Clean UI** (`DM Sans`), **Calm Reader** (`Lexend`), **Journal Serif** (`Lora`), and **Studio Grotesk** (`Space Grotesk`) with live preview swatches in Settings.
   - Floating pill bottom navigation dock (`_FloatingPillNavBar`) on phones and theme-aware `NavigationRail` on wide screens.
-  - Redesigned `HabitsScreen` with circular top-bar **Settings**, **Filter & Sort** sheet (status, tracking type, sort order), compact/heatmap layout toggle, Stoic lowercase editorial greeting, HabitKit pastel-wash cards, and segmented circular `+` progress buttons opening the rich `showHabitLogSheet`.
+  - Redesigned `HabitsScreen` with circular top-bar **Settings**, **Filter & Sort** sheet (status, tracking type, sort order), compact/heatmap layout toggle, Editorial lowercase editorial greeting, pastel-wash habit cards, and segmented circular `+` progress buttons opening the rich `showHabitLogSheet`.
   - Upgraded `HabitDetailScreen`, `HabitHeatmapGrid` (month/weekday labels + monochrome ramp), and `HabitMonthlyCalendar` (inline counts, progress underlines, 3-line note badges, long-press notes, Today/month control bar, and chronological Notes feed).
-  - Added offline **Daily Stoic Wisdom** quote card in `JournalScreen` and Stoic numbered privacy principles in `SettingsScreen`.
+  - Added offline **Daily Reflection** quote card in `JournalScreen` and numbered privacy principles in `SettingsScreen`.
 - **Phase 6 — Local JSON Backup/Restore, Settings & v1.0 Polish:**
   - Offline `BackupService` with schema-versioned JSON export, local timestamped `.json` snapshots, clipboard export, and atomic SQLite Merge/Replace restore with validation.
   - `SettingsScreen` (`/settings`) featuring Data Archive overview, Backup & Restore controls, Saved Backups manager, Archived Habits restore list, About Kanso v1.0.0, and double-confirmed Reset All Data.

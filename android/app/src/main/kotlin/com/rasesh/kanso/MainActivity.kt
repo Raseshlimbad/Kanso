@@ -11,8 +11,8 @@ class MainActivity : FlutterActivity() {
         private const val ICON_CHANNEL = "com.rasesh.kanso/app_icon"
         private val ICON_ALIASES = mapOf(
             "default" to "com.rasesh.kanso.IconDefault",
-            "stoic_ink" to "com.rasesh.kanso.IconStoicInk",
-            "stoic_paper" to "com.rasesh.kanso.IconStoicPaper",
+            "obsidian_ink" to "com.rasesh.kanso.IconObsidianInk",
+            "alabaster_paper" to "com.rasesh.kanso.IconAlabasterPaper",
             "matcha" to "com.rasesh.kanso.IconMatcha",
             "sky" to "com.rasesh.kanso.IconSky",
             "lavender" to "com.rasesh.kanso.IconLavender",

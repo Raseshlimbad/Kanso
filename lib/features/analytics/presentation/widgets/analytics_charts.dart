@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 
-/// FocusPilot-inspired precision radial tick-mark dial (0..100%) for consistency.
+/// Precision precision radial tick-mark dial (0..100%) for consistency.
 class ConsistencyRing extends StatelessWidget {
   const ConsistencyRing({
     super.key,

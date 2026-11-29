@@ -9,7 +9,7 @@ import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../habit_icons.dart';
 
-/// HabitKit-inspired segmented circular `+` progress button for numeric habits,
+/// Tactile segmented circular `+` progress button for numeric habits,
 /// and crisp squircle `✓` button for Yes/No habits.
 class HabitQuickActionButton extends StatelessWidget {
   const HabitQuickActionButton({
@@ -168,7 +168,7 @@ class _SegmentedRingPainter extends CustomPainter {
   }
 }
 
-/// HabitKit-inspired rich numeric logging bottom sheet:
+/// Tactile rich numeric logging bottom sheet:
 /// Large `-` / centered numeric readout / `+`, progress bar (`Goal X · Y%`),
 /// quick increment pills (`+1`, `+5`, `Goal`, `Reset 0`), note shortcut, and
 /// full-width primary `Save` button.

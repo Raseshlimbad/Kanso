@@ -40,7 +40,7 @@ class SettingsScreen extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 44),
                   children: [
-                    // APPEARANCE: Theme Style (Kanso Pastel vs Stoic Monochrome) + Light/Dark/Device
+                    // APPEARANCE: Theme Style (Kanso Pastel vs Pure Monochrome) + Light/Dark/Device
                     const _SectionLabel('APPEARANCE'),
                     const SizedBox(height: 8),
                     Card(
@@ -56,7 +56,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Choose soft Kanso pastels or pure black & white Stoic Monochrome.',
+                              'Choose soft Kanso pastels or pure black & white Pure Monochrome.',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 color: palette.textSecondary,
@@ -408,7 +408,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ],
 
-                    // STOIC-INSPIRED PRIVACY & ABOUT CARD
+                    // EDITORIAL PRIVACY & ABOUT CARD
                     const SizedBox(height: 22),
                     const _SectionLabel('PRIVACY & ABOUT'),
                     const SizedBox(height: 8),

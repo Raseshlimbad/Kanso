@@ -313,7 +313,7 @@ class _KansoShellScaffold extends ConsumerWidget {
   }
 }
 
-/// FocusPilot + HabitKit inspired floating pill dock with universal `+` launcher.
+/// Tactile floating pill dock with universal `+` launcher.
 class _FloatingPillNavBar extends StatelessWidget {
   const _FloatingPillNavBar({
     required this.selectedIndex,

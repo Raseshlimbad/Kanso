@@ -66,7 +66,7 @@ const List<String> _guidedPrompts = [
   'Grateful for…',
 ];
 
-/// FocusPilot-inspired structured journal modes.
+/// Precision structured journal modes.
 const List<({String title, String subtitle, IconData icon, String template})>
 _journalTemplates = [
   (
@@ -105,7 +105,7 @@ _journalTemplates = [
   ),
 ];
 
-const List<({String text, String author})> _stoicQuotes = [
+const List<({String text, String author})> _dailyQuotes = [
   (
     text:
         'Wealth consists not in having great possessions, but in having few wants.',
@@ -298,7 +298,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final selectedDate = DateKey.parse(selectedDateKey);
     final todayKey = DateKey.today();
     final isToday = selectedDateKey == todayKey;
-    final quote = _stoicQuotes[selectedDate.day % _stoicQuotes.length];
+    final quote = _dailyQuotes[selectedDate.day % _dailyQuotes.length];
 
     return Scaffold(
       appBar: AppBar(
@@ -561,7 +561,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // Stoic-inspired editorial daily quote card
+                // Editorial editorial daily quote card
                 Card(
                   margin: EdgeInsets.zero,
                   child: Padding(

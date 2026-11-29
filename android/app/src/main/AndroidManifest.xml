@@ -33,10 +33,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconStoicInk"
+            android:name=".IconObsidianInk"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_stoic_ink"
+            android:icon="@mipmap/ic_launcher_obsidian_ink"
             android:label="Kanso"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -46,10 +46,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".IconStoicPaper"
+            android:name=".IconAlabasterPaper"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_stoic_paper"
+            android:icon="@mipmap/ic_launcher_alabaster_paper"
             android:label="Kanso"
             android:targetActivity=".MainActivity">
             <intent-filter>

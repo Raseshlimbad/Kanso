@@ -19,7 +19,7 @@ enum HabitParameterType {
   }
 }
 
-/// Curated life-area categories inspired by FocusPilot's category rings.
+/// Curated life-area categories inspired by category completion rings.
 const List<String> habitCategoryPresets = [
   'Personal',
   'Health',
