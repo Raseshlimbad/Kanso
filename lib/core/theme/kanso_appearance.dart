@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../providers/kanso_providers.dart';
@@ -57,47 +57,54 @@ enum KansoAppearanceMode {
   }
 }
 
-/// Five curated open-source font personalities for Kanso.
+/// Five unmistakably distinct, 100% offline-bundled OFL font styles.
 enum KansoFontStyle {
-  stoicSans(
-    'stoic_sans',
-    'Stoic Sans',
-    'Plus Jakarta Sans · Bold geometric editorial',
+  outfit(
+    'outfit',
+    'Outfit',
+    'Stoic Geometric',
+    'Outfit · Clean modern poise',
     'good morning.',
   ),
-  cleanUi(
-    'clean_ui',
-    'Clean UI',
-    'DM Sans · Crisp HabitKit-style clarity',
+  bricolage(
+    'bricolage',
+    'BricolageGrotesque',
+    'Bricolage',
+    'Bricolage Grotesque · Expressive neo-grotesk',
     'daily rhythm.',
   ),
-  calmReader(
-    'calm_reader',
-    'Calm Reader',
-    'Lexend · Wide-aperture, low visual stress',
-    'quiet focus.',
-  ),
-  journalSerif(
-    'journal_serif',
-    'Journal Serif',
-    'Lora · Classic printed philosophy notebook',
+  fraunces(
+    'fraunces',
+    'Fraunces',
+    'Editorial Serif',
+    'Fraunces · Warm optical-size serif',
     'reflect deeply.',
   ),
-  studioGrotesk(
-    'studio_grotesk',
-    'Studio Grotesk',
-    'Space Grotesk · Sharp architectural numbers',
+  syne(
+    'syne',
+    'Syne',
+    'Studio Avant',
+    'Syne · Wide architectural studio type',
+    'kanso studio.',
+  ),
+  jetbrainsMono(
+    'jetbrains_mono',
+    'JetBrainsMono',
+    'Instrument Mono',
+    'JetBrains Mono · Precision monospace',
     '49 day streak.',
   );
 
   const KansoFontStyle(
     this.storageKey,
+    this.fontFamily,
     this.label,
     this.subtitle,
     this.previewSample,
   );
 
   final String storageKey;
+  final String fontFamily;
   final String label;
   final String subtitle;
   final String previewSample;
@@ -105,7 +112,51 @@ enum KansoFontStyle {
   static KansoFontStyle fromKey(String? raw) {
     return KansoFontStyle.values.firstWhere(
       (e) => e.storageKey == raw,
-      orElse: () => KansoFontStyle.stoicSans,
+      orElse: () => KansoFontStyle.outfit,
+    );
+  }
+}
+
+/// Switchable Android launcher icons (themed monochrome + pastel colors).
+enum KansoAppIcon {
+  defaultIcon(
+    'default',
+    'Kanso Classic',
+    Color(0xFF0D0E11),
+    Color(0xFFA8D5BA),
+    isMultiPastel: true,
+  ),
+  stoicInk('stoic_ink', 'Stoic Ink', Color(0xFF000000), Color(0xFFFFFFFF)),
+  stoicPaper(
+    'stoic_paper',
+    'Stoic Paper',
+    Color(0xFFFFFFFF),
+    Color(0xFF111214),
+  ),
+  matcha('matcha', 'Matcha', Color(0xFFA8D5BA), Color(0xFF111214)),
+  sky('sky', 'Powder Sky', Color(0xFFA5D1F3), Color(0xFF111214)),
+  lavender('lavender', 'Lavender', Color(0xFFC7B8EA), Color(0xFF111214)),
+  peach('peach', 'Warm Peach', Color(0xFFF6C6A5), Color(0xFF111214)),
+  rose('rose', 'Blush Rose', Color(0xFFF2B5C4), Color(0xFF111214));
+
+  const KansoAppIcon(
+    this.aliasKey,
+    this.label,
+    this.backgroundColor,
+    this.foregroundColor, {
+    this.isMultiPastel = false,
+  });
+
+  final String aliasKey;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final bool isMultiPastel;
+
+  static KansoAppIcon fromKey(String? raw) {
+    return KansoAppIcon.values.firstWhere(
+      (e) => e.aliasKey == raw,
+      orElse: () => KansoAppIcon.defaultIcon,
     );
   }
 }
@@ -115,66 +166,41 @@ class KansoAppearanceSettings {
   const KansoAppearanceSettings({
     this.themeStyle = KansoThemeStyle.pastel,
     this.appearanceMode = KansoAppearanceMode.system,
-    this.fontStyle = KansoFontStyle.stoicSans,
+    this.fontStyle = KansoFontStyle.outfit,
+    this.appIcon = KansoAppIcon.defaultIcon,
   });
 
   final KansoThemeStyle themeStyle;
   final KansoAppearanceMode appearanceMode;
   final KansoFontStyle fontStyle;
+  final KansoAppIcon appIcon;
 
   KansoAppearanceSettings copyWith({
     KansoThemeStyle? themeStyle,
     KansoAppearanceMode? appearanceMode,
     KansoFontStyle? fontStyle,
+    KansoAppIcon? appIcon,
   }) {
     return KansoAppearanceSettings(
       themeStyle: themeStyle ?? this.themeStyle,
       appearanceMode: appearanceMode ?? this.appearanceMode,
       fontStyle: fontStyle ?? this.fontStyle,
+      appIcon: appIcon ?? this.appIcon,
     );
   }
 }
 
-/// Applies the selected [KansoFontStyle] across a [TextTheme] or preview style.
-/// Set [useSystemFallback] to `true` in unit/widget tests to prevent network
-/// font fetches under Flutter's test HTTP binding.
+/// Applies the bundled offline [KansoFontStyle] across any [TextTheme] or style.
 abstract final class KansoTypography {
+  /// Kept for backward compatibility with tests; bundled fonts work offline.
   static bool useSystemFallback = false;
 
   static TextTheme applyToTextTheme(KansoFontStyle style, TextTheme base) {
-    if (useSystemFallback) {
-      return switch (style) {
-        KansoFontStyle.journalSerif => base.apply(fontFamily: 'serif'),
-        KansoFontStyle.studioGrotesk => base.apply(fontFamily: 'monospace'),
-        _ => base,
-      };
-    }
-
-    return switch (style) {
-      KansoFontStyle.stoicSans => GoogleFonts.plusJakartaSansTextTheme(base),
-      KansoFontStyle.cleanUi => GoogleFonts.dmSansTextTheme(base),
-      KansoFontStyle.calmReader => GoogleFonts.lexendTextTheme(base),
-      KansoFontStyle.journalSerif => GoogleFonts.loraTextTheme(base),
-      KansoFontStyle.studioGrotesk => GoogleFonts.spaceGroteskTextTheme(base),
-    };
+    return base.apply(fontFamily: style.fontFamily);
   }
 
   static TextStyle previewStyle(KansoFontStyle style, TextStyle base) {
-    if (useSystemFallback) {
-      return switch (style) {
-        KansoFontStyle.journalSerif => base.copyWith(fontFamily: 'serif'),
-        KansoFontStyle.studioGrotesk => base.copyWith(fontFamily: 'monospace'),
-        _ => base,
-      };
-    }
-
-    return switch (style) {
-      KansoFontStyle.stoicSans => GoogleFonts.plusJakartaSans(textStyle: base),
-      KansoFontStyle.cleanUi => GoogleFonts.dmSans(textStyle: base),
-      KansoFontStyle.calmReader => GoogleFonts.lexend(textStyle: base),
-      KansoFontStyle.journalSerif => GoogleFonts.lora(textStyle: base),
-      KansoFontStyle.studioGrotesk => GoogleFonts.spaceGrotesk(textStyle: base),
-    };
+    return base.copyWith(fontFamily: style.fontFamily);
   }
 }
 
@@ -187,6 +213,8 @@ class AppearanceController extends Notifier<KansoAppearanceSettings> {
   static const _keyThemeStyle = 'appearance.theme_style';
   static const _keyAppearanceMode = 'appearance.mode';
   static const _keyFontStyle = 'appearance.font_style';
+  static const _keyAppIcon = 'appearance.app_icon';
+  static const _iconChannel = MethodChannel('com.rasesh.kanso/app_icon');
 
   bool _hydrated = false;
 
@@ -214,6 +242,7 @@ class AppearanceController extends Notifier<KansoAppearanceSettings> {
         themeStyle: KansoThemeStyle.fromKey(map[_keyThemeStyle]),
         appearanceMode: KansoAppearanceMode.fromKey(map[_keyAppearanceMode]),
         fontStyle: KansoFontStyle.fromKey(map[_keyFontStyle]),
+        appIcon: KansoAppIcon.fromKey(map[_keyAppIcon]),
       );
     } catch (_) {
       // Safe fallback in widget tests where kansoDatabaseProvider is not mounted.
@@ -233,6 +262,20 @@ class AppearanceController extends Notifier<KansoAppearanceSettings> {
   Future<void> setFontStyle(KansoFontStyle font) async {
     state = state.copyWith(fontStyle: font);
     await _persist(_keyFontStyle, font.storageKey);
+  }
+
+  Future<bool> setAppIcon(KansoAppIcon icon) async {
+    state = state.copyWith(appIcon: icon);
+    await _persist(_keyAppIcon, icon.aliasKey);
+    try {
+      await _iconChannel.invokeMethod<bool>('setIcon', {
+        'iconKey': icon.aliasKey,
+      });
+      return true;
+    } catch (_) {
+      // MissingPluginException on non-Android or in widget tests.
+      return false;
+    }
   }
 
   Future<void> _persist(String key, String value) async {

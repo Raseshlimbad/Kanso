@@ -13,6 +13,7 @@ class HabitFormResult {
     required this.parameterType,
     required this.targetValue,
     required this.unit,
+    required this.category,
   });
 
   final String name;
@@ -22,6 +23,7 @@ class HabitFormResult {
   final HabitParameterType parameterType;
   final double targetValue;
   final String unit;
+  final String category;
 }
 
 class _ParameterPreset {
@@ -89,6 +91,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   late HabitParameterType _parameterType;
   late String _colorHex;
   late String _iconName;
+  late String _category;
 
   @override
   void initState() {
@@ -103,6 +106,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
     _unitController = TextEditingController(text: h?.unit ?? '');
     _colorHex = h?.colorHex ?? habitPastelHexOptions.first;
     _iconName = h?.iconName ?? 'check_circle';
+    _category = h?.category ?? habitCategoryPresets.first;
   }
 
   @override
@@ -161,6 +165,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
         parameterType: _parameterType,
         targetValue: parsedTarget <= 0 ? 1.0 : parsedTarget,
         unit: _unitController.text.trim(),
+        category: _category,
       ),
     );
   }
@@ -239,6 +244,21 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   ),
                 ),
                 const SizedBox(height: 18),
+                Text('CATEGORY', style: Theme.of(context).textTheme.labelSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final cat in habitCategoryPresets)
+                      ChoiceChip(
+                        label: Text(cat),
+                        selected: _category == cat,
+                        onSelected: (_) => setState(() => _category = cat),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
                 Text(
                   'TRACKING PARAMETER',
                   style: Theme.of(context).textTheme.labelSmall,
@@ -250,7 +270,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                   children: [
                     for (final type in HabitParameterType.values)
                       ChoiceChip(
-                        label: Text(_parameterLabel(type)),
+                        label: Text(type.label),
                         selected: _parameterType == type,
                         onSelected: (_) => _onParameterChanged(type),
                       ),
@@ -349,35 +369,48 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 ],
                 const SizedBox(height: 18),
                 Text(
-                  'PASTEL ACCENT',
+                  'PASTEL ACCENT (18 COLORS)',
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (final hex in habitPastelHexOptions)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 12),
-                        child: GestureDetector(
-                          onTap: () => setState(() => _colorHex = hex),
-                          child: Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: parseHexColor(hex),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color:
-                                    _colorHex == hex
-                                        ? palette.textPrimary
-                                        : Colors.transparent,
-                                width: 2.5,
-                              ),
-                            ),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: habitPastelHexOptions.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 6,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                  ),
+                  itemBuilder: (context, index) {
+                    final hex = habitPastelHexOptions[index];
+                    final selected = _colorHex == hex;
+                    final swatch = parseHexColor(hex);
+                    return GestureDetector(
+                      onTap: () => setState(() => _colorHex = hex),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: swatch,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color:
+                                selected
+                                    ? palette.textPrimary
+                                    : palette.borderHairline,
+                            width: selected ? 2.6 : 1,
                           ),
                         ),
+                        child:
+                            selected
+                                ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 16,
+                                  color: Color(0xFF111214),
+                                )
+                                : null,
                       ),
-                  ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 18),
                 Text('ICON', style: Theme.of(context).textTheme.labelSmall),
@@ -443,14 +476,5 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
         ),
       ),
     );
-  }
-
-  String _parameterLabel(HabitParameterType type) {
-    return switch (type) {
-      HabitParameterType.boolean => 'Yes / No',
-      HabitParameterType.count => 'Count',
-      HabitParameterType.duration => 'Duration',
-      HabitParameterType.scale => '1–5 Scale',
-    };
   }
 }

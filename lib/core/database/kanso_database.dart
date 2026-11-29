@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 class KansoDatabase {
   KansoDatabase._(this._db);
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 3;
   static const String databaseFileName = 'kanso.db';
 
   final Database _db;
@@ -59,6 +59,7 @@ class KansoDatabase {
         target_value REAL NOT NULL DEFAULT 1.0,
         unit TEXT NOT NULL DEFAULT '',
         frequency_days TEXT NOT NULL DEFAULT '1,2,3,4,5,6,7',
+        category TEXT NOT NULL DEFAULT 'Personal',
         is_archived INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -129,6 +130,11 @@ class KansoDatabase {
   ) async {
     if (oldVersion < 2) {
       await _createPreferencesTable(db);
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE habits ADD COLUMN category TEXT NOT NULL DEFAULT 'Personal'",
+      );
     }
   }
 

@@ -420,6 +420,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
             parameterType: result.parameterType,
             targetValue: result.targetValue,
             unit: result.unit,
+            category: result.category,
           ),
         );
   }

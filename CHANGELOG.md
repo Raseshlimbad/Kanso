@@ -5,6 +5,18 @@ All notable changes to **Kanso** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-29
+
+### Added
+- **5 Unique 100% Offline-Bundled Fonts:** Bundled `Outfit` (*Stoic Geometric*), `Bricolage Grotesque` (*Bricolage*), `Fraunces` (*Editorial Serif*), `Syne` (*Studio Avant*), and `JetBrains Mono` (*Instrument Mono*) directly inside `assets/fonts/` and applied via `ThemeData.fontFamily` (removing `google_fonts` so all 5 fonts apply instantaneously offline in release APKs).
+- **Dynamic Android App Icon Switcher (8 Styles):** Select **Kanso Classic**, **Stoic Ink**, **Stoic Paper**, **Matcha**, **Powder Sky**, **Lavender**, **Warm Peach**, or **Blush Rose** in Settings (`<activity-alias>` + Kotlin `MethodChannel`).
+- **18 Curated Pastel Colors (3×6 Grid):** Expanded habit & idea color pickers to 3 full rows of 6 balanced pastel tones.
+- **FocusPilot-Inspired Upgrades:**
+  - Horizontal **7-day week strip**, **Habit Categories** (SQLite v3 migration), thin-stroke **Category Progress Rings**, **Offline "Today's Read" pulse card**, and floating **Undo** toasts on `HabitsScreen`.
+  - Precision watch-style **Radial Tick-Mark Consistency Dial (`0–100`)** on `AnalyticsScreen`.
+  - **Structured Journal Entry Templates** (*Check-in, Sort thoughts, Decision, Reflection, Free writing*) and quick `Aa` font-cycle button in `JournalScreen`.
+  - **Universal `+` Quick-Action Launcher** right inside the floating pill dock.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

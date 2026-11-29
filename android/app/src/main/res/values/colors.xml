@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0D0E11</color>
+    <color name="ic_bg_stoic_ink">#000000</color>
+    <color name="ic_bg_stoic_paper">#FFFFFF</color>
+    <color name="ic_bg_matcha">#A8D5BA</color>
+    <color name="ic_bg_sky">#A5D1F3</color>
+    <color name="ic_bg_lavender">#C7B8EA</color>
+    <color name="ic_bg_peach">#F6C6A5</color>
+    <color name="ic_bg_rose">#F2B5C4</color>
 </resources>

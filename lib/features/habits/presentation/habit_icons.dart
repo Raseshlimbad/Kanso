@@ -22,14 +22,29 @@ IconData habitIconFor(String name) {
   return habitIconCatalog[name] ?? Icons.check_circle_outline_rounded;
 }
 
-/// Curated Kanso Dark Pastel hex options.
+/// 18 curated pastel hex options arranged cleanly in 3 rows of 6 swatches.
 const List<String> habitPastelHexOptions = [
+  // Row 1 — Botanicals & Sky
   '#A8D5BA', // Matcha Sage
-  '#C7B8EA', // Soft Lavender
-  '#F6C6A5', // Warm Peach
+  '#9FE2BF', // Mint Dew
+  '#9AD8D3', // Seafoam
   '#A5D1F3', // Powder Sky
+  '#B4C5F7', // Periwinkle
+  '#C7B8EA', // Soft Lavender
+  // Row 2 — Warm Sunset & Citrus
   '#F2B5C4', // Blush Rose
+  '#F7C5D8', // Sakura Pink
+  '#F5A9A9', // Coral Mist
+  '#F6C6A5', // Warm Peach
+  '#F8D5A3', // Apricot Cream
   '#F4E1A1', // Buttercream
+  // Row 3 — Earth, Lilac & Stone
+  '#CBE2A4', // Pistachio
+  '#DEC0F1', // Pale Lilac
+  '#D7B5C8', // Dusty Mauve
+  '#E5B49D', // Terracotta Clay
+  '#DFD3C3', // Sand Linen
+  '#BFCAD6', // Mist Slate
 ];
 
 Color parseHexColor(String hex, {Color fallback = KansoColors.matchaSage}) {
