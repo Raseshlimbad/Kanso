@@ -75,6 +75,11 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 onPressed: () => _editHabit(habit),
               ),
               IconButton(
+                tooltip: 'Archive habit',
+                icon: const Icon(Icons.archive_outlined),
+                onPressed: () => _archiveHabit(habit),
+              ),
+              IconButton(
                 tooltip: 'Delete habit',
                 icon: const Icon(
                   Icons.delete_outline_rounded,
@@ -295,6 +300,17 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     await ref
         .read(habitsControllerProvider.notifier)
         .saveHabitNote(habit: habit, dateKey: _selectedDateKey, note: note);
+  }
+
+  Future<void> _archiveHabit(Habit habit) async {
+    await ref.read(habitsControllerProvider.notifier).archiveHabit(habit.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Archived "${habit.name}" (restore anytime in Settings)'),
+      ),
+    );
+    Navigator.of(context).pop();
   }
 
   Future<void> _confirmDelete(Habit habit) async {

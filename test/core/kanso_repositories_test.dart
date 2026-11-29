@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kanso/core/backup/backup_service.dart';
 import 'package:kanso/core/database/kanso_database.dart';
 import 'package:kanso/features/analytics/data/analytics_repository.dart';
 import 'package:kanso/features/habits/data/habit_repository.dart';
@@ -9,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late KansoDatabase db;
+  late BackupService backupService;
   late HabitRepository habitRepo;
   late IdeaRepository ideaRepo;
   late JournalRepository journalRepo;
@@ -20,6 +22,7 @@ void main() {
 
   setUp(() async {
     db = await KansoDatabase.openInMemory(factory: databaseFactoryFfi);
+    backupService = BackupService(db);
     habitRepo = HabitRepository(db);
     ideaRepo = IdeaRepository(db);
     journalRepo = JournalRepository(
@@ -164,6 +167,68 @@ void main() {
         month: 11,
       );
       expect(monthly.totalDays, 30);
+    },
+  );
+
+  test(
+    'exports and restores full Kanso JSON backups cleanly in replace and merge modes',
+    () async {
+      final walk = await habitRepo.createHabit(
+        name: 'Evening Walk',
+        parameterType: HabitParameterType.duration,
+        targetValue: 45,
+        unit: 'min',
+      );
+      await habitRepo.upsertLog(
+        habitId: walk.id,
+        dateKey: '2026-11-28',
+        value: 45,
+        note: 'Great sunset walk',
+      );
+      await ideaRepo.createIdea(
+        title: 'Backup test idea',
+        tags: const ['backup'],
+        createdDate: '2026-11-28',
+      );
+      await journalRepo.upsertEntry(
+        dateKey: '2026-11-28',
+        moodScore: 5,
+        bodyMarkdown: 'Feeling organized.',
+      );
+
+      final exportedJson = await backupService.exportToJson();
+      final inspected = backupService.inspectJson(exportedJson);
+      expect(inspected.habitsCount, 1);
+      expect(inspected.habitLogsCount, 1);
+      expect(inspected.ideasCount, 1);
+      expect(inspected.journalsCount, 1);
+
+      // Wipe and restore in Replace mode
+      await backupService.clearAllData();
+      final afterWipe = await backupService.getDataOverview();
+      expect(afterWipe.activeHabits, 0);
+
+      await backupService.importFromJson(exportedJson, replaceExisting: true);
+      final restored = await backupService.getDataOverview();
+      expect(restored.activeHabits, 1);
+      expect(restored.habitLogs, 1);
+      expect(restored.ideas, 1);
+      expect(restored.journals, 1);
+
+      // Add a new idea, then restore in Merge mode — both should coexist
+      await ideaRepo.createIdea(
+        title: 'Second idea kept on merge',
+        createdDate: '2026-11-29',
+      );
+      await backupService.importFromJson(exportedJson, replaceExisting: false);
+      final afterMerge = await backupService.getDataOverview();
+      expect(afterMerge.ideas, 2);
+
+      // Reject malformed or non-Kanso JSON cleanly
+      expect(
+        () => backupService.inspectJson('{"app": "Other"}'),
+        throwsA(isA<FormatException>()),
+      );
     },
   );
 }

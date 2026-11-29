@@ -7,12 +7,17 @@ import '../../features/habits/presentation/habit_detail_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/ideas/presentation/ideas_screen.dart';
 import '../../features/journal/presentation/journal_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../theme/kanso_colors.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/habits',
     routes: [
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _KansoShellScaffold(navigationShell: navigationShell);
