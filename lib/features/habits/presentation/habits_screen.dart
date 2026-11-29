@@ -457,10 +457,12 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             final palette = context.kanso;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: SingleChildScrollView(
+            final maxSheetHeight = MediaQuery.of(context).size.height * 0.85;
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxSheetHeight),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,110 +498,133 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'STATUS',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('All'),
-                            selected: status == HabitStatusFilter.all,
-                            onSelected:
-                                (_) => setSheetState(
-                                  () => status = HabitStatusFilter.all,
-                                ),
+                      const SizedBox(height: 12),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'STATUS',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  ChoiceChip(
+                                    label: const Text('All'),
+                                    selected: status == HabitStatusFilter.all,
+                                    onSelected:
+                                        (_) => setSheetState(
+                                          () => status = HabitStatusFilter.all,
+                                        ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text('Remaining'),
+                                    selected:
+                                        status == HabitStatusFilter.remaining,
+                                    onSelected:
+                                        (_) => setSheetState(
+                                          () =>
+                                              status =
+                                                  HabitStatusFilter.remaining,
+                                        ),
+                                  ),
+                                  ChoiceChip(
+                                    label: const Text('Completed'),
+                                    selected:
+                                        status == HabitStatusFilter.completed,
+                                    onSelected:
+                                        (_) => setSheetState(
+                                          () =>
+                                              status =
+                                                  HabitStatusFilter.completed,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'CATEGORY',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  ChoiceChip(
+                                    label: const Text('All'),
+                                    selected: category == null,
+                                    onSelected:
+                                        (_) => setSheetState(
+                                          () => category = null,
+                                        ),
+                                  ),
+                                  for (final cat in habitCategoryPresets)
+                                    ChoiceChip(
+                                      label: Text(cat),
+                                      selected: category == cat,
+                                      onSelected:
+                                          (_) => setSheetState(
+                                            () => category = cat,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'TYPE',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  ChoiceChip(
+                                    label: const Text('Any'),
+                                    selected: type == null,
+                                    onSelected:
+                                        (_) => setSheetState(() => type = null),
+                                  ),
+                                  for (final pType in HabitParameterType.values)
+                                    ChoiceChip(
+                                      label: Text(pType.label),
+                                      selected: type == pType,
+                                      onSelected:
+                                          (_) =>
+                                              setSheetState(() => type = pType),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'SORT BY',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  for (final option in HabitSortOrder.values)
+                                    ChoiceChip(
+                                      label: Text(_sortLabel(option)),
+                                      selected: sort == option,
+                                      onSelected:
+                                          (_) => setSheetState(
+                                            () => sort = option,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
-                          ChoiceChip(
-                            label: const Text('Remaining'),
-                            selected: status == HabitStatusFilter.remaining,
-                            onSelected:
-                                (_) => setSheetState(
-                                  () => status = HabitStatusFilter.remaining,
-                                ),
-                          ),
-                          ChoiceChip(
-                            label: const Text('Completed'),
-                            selected: status == HabitStatusFilter.completed,
-                            onSelected:
-                                (_) => setSheetState(
-                                  () => status = HabitStatusFilter.completed,
-                                ),
-                          ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'CATEGORY',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('All'),
-                            selected: category == null,
-                            onSelected:
-                                (_) => setSheetState(() => category = null),
-                          ),
-                          for (final cat in habitCategoryPresets)
-                            ChoiceChip(
-                              label: Text(cat),
-                              selected: category == cat,
-                              onSelected:
-                                  (_) => setSheetState(() => category = cat),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'TYPE',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('Any'),
-                            selected: type == null,
-                            onSelected: (_) => setSheetState(() => type = null),
-                          ),
-                          for (final pType in HabitParameterType.values)
-                            ChoiceChip(
-                              label: Text(pType.label),
-                              selected: type == pType,
-                              onSelected:
-                                  (_) => setSheetState(() => type = pType),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'SORT BY',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          for (final option in HabitSortOrder.values)
-                            ChoiceChip(
-                              label: Text(_sortLabel(option)),
-                              selected: sort == option,
-                              onSelected:
-                                  (_) => setSheetState(() => sort = option),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         height: 48,
