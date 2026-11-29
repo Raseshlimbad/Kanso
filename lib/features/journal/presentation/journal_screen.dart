@@ -65,6 +65,43 @@ const List<String> _guidedPrompts = [
   'Grateful for…',
 ];
 
+const List<({String text, String author})> _stoicQuotes = [
+  (
+    text:
+        'Wealth consists not in having great possessions, but in having few wants.',
+    author: 'Epictetus',
+  ),
+  (
+    text:
+        'You have power over your mind — not outside events. Realize this, and you will find strength.',
+    author: 'Marcus Aurelius',
+  ),
+  (
+    text: 'We suffer more often in imagination than in reality.',
+    author: 'Seneca',
+  ),
+  (
+    text:
+        'Waste no more time arguing about what a good person should be. Be one.',
+    author: 'Marcus Aurelius',
+  ),
+  (
+    text:
+        'First say to yourself what you would be; and then do what you have to do.',
+    author: 'Epictetus',
+  ),
+  (
+    text:
+        'It is not that we have a short time to live, but that we waste much of it.',
+    author: 'Seneca',
+  ),
+  (
+    text:
+        'The happiness of your life depends upon the quality of your thoughts.',
+    author: 'Marcus Aurelius',
+  ),
+];
+
 class JournalScreen extends ConsumerStatefulWidget {
   const JournalScreen({super.key});
 
@@ -204,15 +241,17 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final selectedDateKey = ref.watch(selectedJournalDateProvider);
     final asyncState = ref.watch(journalControllerProvider);
     final selectedDate = DateKey.parse(selectedDateKey);
     final todayKey = DateKey.today();
     final isToday = selectedDateKey == todayKey;
+    final quote = _stoicQuotes[selectedDate.day % _stoicQuotes.length];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Journal'),
+        title: const Text('journal.'),
         actions: [
           if (!isToday)
             TextButton(
@@ -271,7 +310,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             final words = _wordCount(_bodyController.text);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
               children: [
                 Row(
                   children: [
@@ -289,10 +328,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                                   ?.copyWith(fontSize: 20),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(
+                            Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 20,
-                              color: KansoColors.textSecondary,
+                              color: palette.textSecondary,
                             ),
                           ],
                         ),
@@ -322,14 +361,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       () => _insertDaySnapshotSummary(viewState.snapshot),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'HOW DID TODAY FEEL?',
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 0.9,
-                    fontWeight: FontWeight.w600,
-                    color: KansoColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -338,8 +372,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
+                          child: _MoodTile(
+                            mood: mood,
+                            selected: _moodScore == mood.score,
                             onTap: () {
                               setState(() {
                                 _moodScore =
@@ -349,50 +384,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                               });
                               unawaited(_persistNow());
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color:
-                                    _moodScore == mood.score
-                                        ? mood.color.withValues(alpha: 0.22)
-                                        : KansoColors.bgCard,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color:
-                                      _moodScore == mood.score
-                                          ? mood.color
-                                          : KansoColors.borderHairline,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    mood.icon,
-                                    size: 20,
-                                    color:
-                                        _moodScore == mood.score
-                                            ? mood.color
-                                            : KansoColors.textSecondary,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    mood.label,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight:
-                                          _moodScore == mood.score
-                                              ? FontWeight.w600
-                                              : FontWeight.w400,
-                                      color:
-                                          _moodScore == mood.score
-                                              ? mood.color
-                                              : KansoColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ),
@@ -412,10 +403,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                           prompt,
                           style: const TextStyle(fontSize: 12),
                         ),
-                        backgroundColor: KansoColors.bgCard,
-                        side: const BorderSide(
-                          color: KansoColors.borderHairline,
-                        ),
+                        backgroundColor: palette.bgCard,
+                        side: BorderSide(color: palette.borderHairline),
                         onPressed: () => _insertPrompt(prompt),
                       );
                     },
@@ -425,7 +414,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 Card(
                   margin: EdgeInsets.zero,
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -433,10 +422,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                           controller: _titleController,
                           textCapitalization: TextCapitalization.sentences,
                           onChanged: (_) => _scheduleAutoSave(),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge,
                           decoration: const InputDecoration(
                             hintText: 'Entry title (optional)',
                             border: InputBorder.none,
@@ -450,7 +436,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                           maxLines: null,
                           textCapitalization: TextCapitalization.sentences,
                           onChanged: (_) => _scheduleAutoSave(),
-                          style: const TextStyle(fontSize: 15, height: 1.55),
+                          style: Theme.of(context).textTheme.bodyLarge,
                           decoration: const InputDecoration(
                             hintText: 'Reflect on your day, habits, or ideas…',
                             border: InputBorder.none,
@@ -461,17 +447,16 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                           children: [
                             Text(
                               '$words ${words == 1 ? 'word' : 'words'}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: KansoColors.textMuted,
+                                color: palette.textMuted,
                               ),
                             ),
                             const Spacer(),
-                            FilledButton.tonalIcon(
+                            FilledButton.icon(
                               style: FilledButton.styleFrom(
-                                backgroundColor: KansoColors.softLavender
-                                    .withValues(alpha: 0.2),
-                                foregroundColor: KansoColors.softLavender,
+                                backgroundColor: palette.primary,
+                                foregroundColor: palette.onPrimary,
                               ),
                               onPressed:
                                   _isSaving
@@ -481,6 +466,41 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                               label: const Text('Save'),
                             ),
                           ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Stoic-inspired editorial daily quote card
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 18,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Q U O T E',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          quote.text,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleMedium?.copyWith(height: 1.45),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          quote.author,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: palette.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -509,11 +529,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   Future<void> _showHistorySheet(List<JournalEntry> entries) async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: KansoColors.bgCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (sheetContext) {
+        final palette = sheetContext.kanso;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -526,7 +543,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: KansoColors.borderHairline,
+                      color: palette.borderHairline,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -541,11 +558,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (entries.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(20),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Text(
                       'No past journal entries yet.',
-                      style: TextStyle(color: KansoColors.textSecondary),
+                      style: TextStyle(color: palette.textSecondary),
                     ),
                   )
                 else
@@ -566,11 +583,14 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                                   orElse: () => _moodOptions[2],
                                 )
                                 : null;
+                        final iconColor = palette.resolveAccent(
+                          mood?.color ?? KansoColors.softLavender,
+                        );
 
                         return ListTile(
                           leading: Icon(
                             mood?.icon ?? Icons.book_outlined,
-                            color: mood?.color ?? KansoColors.softLavender,
+                            color: iconColor,
                           ),
                           title: Text(
                             entry.title.isNotEmpty ? entry.title : dateLabel,
@@ -583,9 +603,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                                 : dateLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: KansoColors.textSecondary,
+                              color: palette.textSecondary,
                             ),
                           ),
                           onTap: () {
@@ -605,6 +625,63 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 }
 
+class _MoodTile extends StatelessWidget {
+  const _MoodTile({
+    required this.mood,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _MoodOption mood;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(mood.color);
+    final bg =
+        selected
+            ? (palette.isMonochrome
+                ? palette.invertedSurface
+                : accent.withValues(alpha: palette.isDark ? 0.22 : 0.14))
+            : palette.bgCard;
+    final fg =
+        selected
+            ? (palette.isMonochrome ? palette.onInvertedSurface : accent)
+            : palette.textSecondary;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: selected ? accent : palette.borderHairline),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(mood.icon, size: 20, color: fg),
+            const SizedBox(height: 4),
+            Text(
+              mood.label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: fg,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _SaveStatusPill extends StatelessWidget {
   const _SaveStatusPill({required this.isSaving, required this.hasUnsaved});
 
@@ -613,11 +690,12 @@ class _SaveStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final label = isSaving ? 'Saving…' : (hasUnsaved ? 'Editing' : 'Saved');
     final color =
         isSaving || hasUnsaved
-            ? KansoColors.buttercream
-            : KansoColors.matchaSage;
+            ? palette.resolveAccent(KansoColors.buttercream)
+            : palette.primary;
 
     return Row(
       mainAxisSize: MainAxisSize.min,

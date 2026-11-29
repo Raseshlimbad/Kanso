@@ -7,12 +7,17 @@ import '../../features/habits/presentation/habit_detail_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/ideas/presentation/ideas_screen.dart';
 import '../../features/journal/presentation/journal_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../theme/kanso_colors.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/habits',
     routes: [
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _KansoShellScaffold(navigationShell: navigationShell);
@@ -83,13 +88,13 @@ class _KansoShellScaffold extends StatelessWidget {
     ),
     (
       label: 'Journal',
-      icon: Icons.book_outlined,
-      selectedIcon: Icons.book_rounded,
+      icon: Icons.auto_stories_outlined,
+      selectedIcon: Icons.auto_stories_rounded,
     ),
     (
       label: 'Analytics',
-      icon: Icons.insights_outlined,
-      selectedIcon: Icons.insights_rounded,
+      icon: Icons.bar_chart_rounded,
+      selectedIcon: Icons.bar_chart_rounded,
     ),
   ];
 
@@ -102,6 +107,8 @@ class _KansoShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 720;
@@ -112,7 +119,29 @@ class _KansoShellScaffold extends StatelessWidget {
               child: Row(
                 children: [
                   NavigationRail(
-                    backgroundColor: KansoColors.bgCard,
+                    backgroundColor: palette.bgCard,
+                    indicatorColor:
+                        palette.isMonochrome
+                            ? palette.invertedSurface
+                            : palette.primary.withValues(alpha: 0.18),
+                    selectedIconTheme: IconThemeData(
+                      color:
+                          palette.isMonochrome
+                              ? palette.onInvertedSurface
+                              : palette.primary,
+                    ),
+                    unselectedIconTheme: IconThemeData(
+                      color: palette.textSecondary,
+                    ),
+                    selectedLabelTextStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                    ),
+                    unselectedLabelTextStyle: TextStyle(
+                      fontSize: 12,
+                      color: palette.textSecondary,
+                    ),
                     selectedIndex: navigationShell.currentIndex,
                     onDestinationSelected: _onSelectTab,
                     labelType: NavigationRailLabelType.all,
@@ -125,7 +154,7 @@ class _KansoShellScaffold extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const VerticalDivider(width: 1),
+                  VerticalDivider(width: 1, color: palette.borderHairline),
                   Expanded(child: navigationShell),
                 ],
               ),
@@ -134,21 +163,137 @@ class _KansoShellScaffold extends StatelessWidget {
         }
 
         return Scaffold(
+          extendBody: true,
           body: navigationShell,
-          bottomNavigationBar: NavigationBar(
+          bottomNavigationBar: _FloatingPillNavBar(
             selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onSelectTab,
-            destinations: [
-              for (final d in _destinations)
-                NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label,
-                ),
-            ],
+            destinations: _destinations,
+            onSelect: _onSelectTab,
           ),
         );
       },
+    );
+  }
+}
+
+/// HabitKit + Stoic inspired floating rounded pill navigation dock.
+class _FloatingPillNavBar extends StatelessWidget {
+  const _FloatingPillNavBar({
+    required this.selectedIndex,
+    required this.destinations,
+    required this.onSelect,
+  });
+
+  final int selectedIndex;
+  final List<({String label, IconData icon, IconData selectedIcon})>
+  destinations;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            color: palette.bgElevated,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: palette.borderHairline, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: palette.cardShadow,
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: _PillNavItem(
+                    label: destinations[i].label,
+                    icon:
+                        i == selectedIndex
+                            ? destinations[i].selectedIcon
+                            : destinations[i].icon,
+                    selected: i == selectedIndex,
+                    onTap: () => onSelect(i),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PillNavItem extends StatelessWidget {
+  const _PillNavItem({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final activeBg =
+        palette.isMonochrome
+            ? palette.invertedSurface
+            : palette.primary.withValues(alpha: palette.isDark ? 0.18 : 0.14);
+    final activeFg =
+        palette.isMonochrome ? palette.onInvertedSurface : palette.primary;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: selected ? activeFg : palette.textSecondary,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? activeFg : palette.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

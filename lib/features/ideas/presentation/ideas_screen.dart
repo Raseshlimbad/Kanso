@@ -38,13 +38,14 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final asyncState = ref.watch(ideasControllerProvider);
     final isGridView = ref.watch(ideaGridViewProvider);
     final searchQuery = ref.watch(ideaSearchQueryProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ideas'),
+        title: const Text('ideas.'),
         actions: [
           IconButton(
             tooltip: isGridView ? 'Switch to list view' : 'Switch to grid view',
@@ -55,18 +56,22 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
               ref.read(ideaGridViewProvider.notifier).state = !isGridView;
             },
           ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              tooltip: 'Quick Idea',
+              style: IconButton.styleFrom(
+                backgroundColor: palette.primary,
+                foregroundColor: palette.onPrimary,
+              ),
+              icon: const Icon(Icons.add_rounded),
+              onPressed:
+                  () => _openCreateSheet(
+                    asyncState.valueOrNull?.allTags ?? const [],
+                  ),
+            ),
+          ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: KansoColors.warmPeach,
-        foregroundColor: KansoColors.bgCanvas,
-        onPressed:
-            () => _openCreateSheet(asyncState.valueOrNull?.allTags ?? const []),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Quick Idea',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
       ),
       body: SafeArea(
         child: asyncState.when(
@@ -120,18 +125,14 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                                 ),
                         isDense: true,
                         filled: true,
-                        fillColor: KansoColors.bgCard,
+                        fillColor: palette.bgCard,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: KansoColors.borderHairline,
-                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: palette.borderHairline),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: KansoColors.borderHairline,
-                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: palette.borderHairline),
                         ),
                       ),
                     ),
@@ -150,9 +151,6 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                             child: ChoiceChip(
                               label: const Text('All'),
                               selected: viewState.selectedTag == null,
-                              selectedColor: KansoColors.warmPeach.withValues(
-                                alpha: 0.24,
-                              ),
                               onSelected: (_) {
                                 ref
                                     .read(selectedIdeaTagProvider.notifier)
@@ -166,9 +164,6 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                               child: ChoiceChip(
                                 label: Text('#$tag'),
                                 selected: viewState.selectedTag == tag,
-                                selectedColor: KansoColors.warmPeach.withValues(
-                                  alpha: 0.24,
-                                ),
                                 onSelected: (_) {
                                   ref
                                       .read(selectedIdeaTagProvider.notifier)
@@ -217,7 +212,7 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                       onLongPressCard: _openQuickActionsSheet,
                     ),
                   ],
-                  const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                  const SliverToBoxAdapter(child: SizedBox(height: 112)),
                 ],
               ],
             );
@@ -271,17 +266,13 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
   }
 
   Future<void> _openQuickActionsSheet(IdeaCard card) async {
-    final accent = parseHexColor(
-      card.colorHex,
-      fallback: KansoColors.warmPeach,
-    );
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: KansoColors.bgCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (sheetContext) {
+        final palette = sheetContext.kanso;
+        final accent = palette.resolveAccent(
+          parseHexColor(card.colorHex, fallback: KansoColors.warmPeach),
+        );
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -294,7 +285,7 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: KansoColors.borderHairline,
+                      color: palette.borderHairline,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -373,7 +364,7 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                                 border: Border.all(
                                   color:
                                       card.colorHex == hex
-                                          ? KansoColors.textPrimary
+                                          ? palette.textPrimary
                                           : Colors.transparent,
                                   width: 2,
                                 ),
@@ -385,13 +376,13 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.delete_outline_rounded,
-                    color: KansoColors.blushRose,
+                    color: palette.danger,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Delete idea',
-                    style: TextStyle(color: KansoColors.blushRose),
+                    style: TextStyle(color: palette.danger),
                   ),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -439,12 +430,7 @@ class _SectionHeaderSliver extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 12, 16, 6),
         child: Text(
           label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 11,
-            letterSpacing: 1.0,
-            fontWeight: FontWeight.w600,
-            color: KansoColors.textSecondary,
-          ),
+          style: Theme.of(context).textTheme.labelSmall,
         ),
       ),
     );
@@ -528,25 +514,32 @@ class _IdeaCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = parseHexColor(
+    final palette = context.kanso;
+    final rawAccent = parseHexColor(
       card.colorHex,
       fallback: KansoColors.warmPeach,
     );
+    final accent = palette.resolveAccent(rawAccent);
     final shortDate = DateFormat(
       'MMM d',
     ).format(DateKey.parse(card.createdDate));
 
     return Material(
-      color: KansoColors.bgCard,
-      borderRadius: BorderRadius.circular(16),
+      color: palette.cardTint(rawAccent),
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: accent.withValues(alpha: 0.32)),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color:
+                  palette.isMonochrome
+                      ? palette.borderHairline
+                      : accent.withValues(alpha: palette.isDark ? 0.30 : 0.25),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,12 +557,12 @@ class _IdeaCardTile extends StatelessWidget {
                           Expanded(
                             child: Text(
                               card.title,
-                              maxLines: compact ? 2 : 2,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: KansoColors.textPrimary,
+                                color: palette.textPrimary,
                               ),
                             ),
                           ),
@@ -590,10 +583,10 @@ class _IdeaCardTile extends StatelessWidget {
                           card.content,
                           maxLines: compact ? 3 : 5,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 1.35,
-                            color: KansoColors.textSecondary,
+                            color: palette.textSecondary,
                           ),
                         ),
                       ],
@@ -616,16 +609,16 @@ class _IdeaCardTile extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w600,
                                         color: accent,
                                       ),
                                     ),
                           ),
                           Text(
                             shortDate,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: KansoColors.textMuted,
+                              color: palette.textMuted,
                             ),
                           ),
                         ],
@@ -649,6 +642,7 @@ class _EmptyIdeasState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -656,39 +650,49 @@ class _EmptyIdeasState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 68,
+              height: 68,
               decoration: BoxDecoration(
-                color: KansoColors.warmPeach.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
+                color: palette.invertedSurface,
+                borderRadius: BorderRadius.circular(22),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.lightbulb_rounded,
                 size: 32,
-                color: KansoColors.warmPeach,
+                color: palette.onInvertedSurface,
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Capture thoughts before they fade',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Drop quick ideas as pastel cards with tags and pins—every card automatically links into that day’s journal.',
+            Text(
+              'Drop quick ideas as cards with tags and pins—every card automatically links into that day’s journal.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: KansoColors.textSecondary),
+              style: TextStyle(color: palette.textSecondary),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: KansoColors.warmPeach,
-                foregroundColor: KansoColors.bgCanvas,
+                backgroundColor: palette.primary,
+                foregroundColor: palette.onPrimary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
               ),
               onPressed: onCreatePressed,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Dump your first idea'),
+              label: const Text(
+                'Dump your first idea',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
@@ -704,21 +708,18 @@ class _NoMatchingIdeasState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.search_off_rounded,
-              size: 40,
-              color: KansoColors.textMuted,
-            ),
+            Icon(Icons.search_off_rounded, size: 40, color: palette.textMuted),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No matching ideas',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             TextButton(

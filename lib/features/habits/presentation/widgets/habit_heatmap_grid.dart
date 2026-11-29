@@ -1,63 +1,155 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../habit_icons.dart';
 
-/// GitHub-style contribution heatmap rendered with Kanso Dark Pastel shading.
-/// Automatically adapts its visible weeks to fill available card width when
-/// [weeks] is omitted.
+/// Custom-painted contribution heatmap inspired by HabitKit's crisp dot grid.
+/// Automatically adapts to Kanso Pastel (Light/Dark) and Stoic Monochrome
+/// (pure black/white inverted ramps).
 class HabitHeatmapGrid extends StatelessWidget {
   const HabitHeatmapGrid({
     super.key,
     required this.habit,
     required this.logsByDate,
     this.weeks,
-    this.tileSize = 11,
-    this.tileSpacing = 3,
-    this.referenceDate,
+    this.tileSize = 10.5,
+    this.tileSpacing = 3.0,
+    this.showLabels = false,
   });
 
   final Habit habit;
   final Map<String, HabitLog> logsByDate;
+
+  /// Fixed week count (e.g. 26 on Detail screen). When null, auto-fills the
+  /// available horizontal width cleanly without overflow.
   final int? weeks;
   final double tileSize;
   final double tileSpacing;
-  final DateTime? referenceDate;
+  final bool showLabels;
 
   @override
   Widget build(BuildContext context) {
-    final now = referenceDate ?? DateTime.now();
+    final palette = context.kanso;
+    final rawAccent = parseHexColor(habit.colorHex);
+    final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final baseColor = parseHexColor(habit.colorHex);
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final weekdayColumnWidth = showLabels ? 28.0 : 0.0;
+        final availableWidth = (constraints.maxWidth - weekdayColumnWidth)
+            .clamp(80.0, 2000.0);
+        final step = tileSize + tileSpacing;
         final computedWeeks =
             weeks ??
-            ((constraints.maxWidth + tileSpacing) / (tileSize + tileSpacing))
-                .floor()
-                .clamp(12, 52);
+            ((availableWidth + tileSpacing) / step).floor().clamp(10, 32);
 
-        final totalWidth =
-            computedWeeks * (tileSize + tileSpacing) - tileSpacing;
-        final totalHeight = 7 * (tileSize + tileSpacing) - tileSpacing;
+        final daysSinceMonday = today.weekday - DateTime.monday;
+        final currentWeekMonday = today.subtract(
+          Duration(days: daysSinceMonday),
+        );
+        final firstMonday = currentWeekMonday.subtract(
+          Duration(days: (computedWeeks - 1) * 7),
+        );
+
+        final levels = <List<int>>[];
+        final monthHeaders = <int, String>{};
+        int? lastMonth;
+
+        for (var w = 0; w < computedWeeks; w++) {
+          final weekStart = firstMonday.add(Duration(days: w * 7));
+          if (showLabels && weekStart.month != lastMonth) {
+            monthHeaders[w] = DateFormat('MMM').format(weekStart);
+            lastMonth = weekStart.month;
+          }
+          final col = <int>[];
+          for (var d = 0; d < 7; d++) {
+            final date = weekStart.add(Duration(days: d));
+            if (date.isAfter(today)) {
+              col.add(-1);
+            } else {
+              final log = logsByDate[DateKey.fromDate(date)];
+              col.add(log == null ? 0 : habit.heatmapLevelFor(log.value));
+            }
+          }
+          levels.add(col);
+        }
+
+        final gridWidth =
+            computedWeeks * tileSize + (computedWeeks - 1) * tileSpacing;
+        final gridHeight = 7 * tileSize + 6 * tileSpacing;
+
+        final painter = CustomPaint(
+          size: Size(gridWidth, gridHeight),
+          painter: _HeatmapPainter(
+            levels: levels,
+            tileSize: tileSize,
+            tileSpacing: tileSpacing,
+            colorForLevel: (level) => palette.heatmapTile(rawAccent, level),
+          ),
+        );
+
+        if (!showLabels) {
+          return Align(alignment: Alignment.centerLeft, child: painter);
+        }
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           reverse: true,
-          child: CustomPaint(
-            size: Size(totalWidth, totalHeight),
-            painter: _HeatmapPainter(
-              habit: habit,
-              logsByDate: logsByDate,
-              baseColor: baseColor,
-              today: today,
-              weeks: computedWeeks,
-              tileSize: tileSize,
-              tileSpacing: tileSpacing,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(left: weekdayColumnWidth, bottom: 5),
+                child: SizedBox(
+                  width: gridWidth,
+                  height: 14,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final entry in monthHeaders.entries)
+                        Positioned(
+                          left: entry.key * step,
+                          child: Text(
+                            entry.value,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: palette.textMuted,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: weekdayColumnWidth,
+                    height: gridHeight,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _WeekdayLabel('', palette.textMuted),
+                        _WeekdayLabel('Tue', palette.textMuted),
+                        _WeekdayLabel('', palette.textMuted),
+                        _WeekdayLabel('Thu', palette.textMuted),
+                        _WeekdayLabel('', palette.textMuted),
+                        _WeekdayLabel('Sat', palette.textMuted),
+                        _WeekdayLabel('', palette.textMuted),
+                      ],
+                    ),
+                  ),
+                  painter,
+                ],
+              ),
+            ],
           ),
         );
       },
@@ -65,76 +157,55 @@ class HabitHeatmapGrid extends StatelessWidget {
   }
 }
 
+class _WeekdayLabel extends StatelessWidget {
+  const _WeekdayLabel(this.text, this.color);
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(fontSize: 9.5, color: color, height: 1.0),
+    );
+  }
+}
+
 class _HeatmapPainter extends CustomPainter {
   _HeatmapPainter({
-    required this.habit,
-    required this.logsByDate,
-    required this.baseColor,
-    required this.today,
-    required this.weeks,
+    required this.levels,
     required this.tileSize,
     required this.tileSpacing,
+    required this.colorForLevel,
   });
 
-  final Habit habit;
-  final Map<String, HabitLog> logsByDate;
-  final Color baseColor;
-  final DateTime today;
-  final int weeks;
+  final List<List<int>> levels;
   final double tileSize;
   final double tileSpacing;
+  final Color Function(int level) colorForLevel;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final daysFromMonday = today.weekday - DateTime.monday;
-    final currentWeekMonday = today.subtract(Duration(days: daysFromMonday));
-    final startMonday = currentWeekMonday.subtract(
-      Duration(days: (weeks - 1) * 7),
-    );
+    final radius = Radius.circular(tileSize * 0.36);
+    final step = tileSize + tileSpacing;
 
-    final todayKey = DateKey.fromDate(today);
-    final fillPaint = Paint()..style = PaintingStyle.fill;
-    final todayRingPaint =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = KansoColors.textPrimary;
-
-    for (var col = 0; col < weeks; col++) {
-      for (var row = 0; row < 7; row++) {
-        final cellDate = startMonday.add(Duration(days: col * 7 + row));
-        final left = col * (tileSize + tileSpacing);
-        final top = row * (tileSize + tileSpacing);
-        final rect = RRect.fromRectAndRadius(
-          Rect.fromLTWH(left, top, tileSize, tileSize),
-          const Radius.circular(3),
-        );
-
-        if (cellDate.isAfter(today)) {
-          fillPaint.color = KansoColors.bgSubtle.withValues(alpha: 0.45);
-          canvas.drawRRect(rect, fillPaint);
-          continue;
-        }
-
-        final key = DateKey.fromDate(cellDate);
-        final log = logsByDate[key];
-        final level = log == null ? 0 : habit.heatmapLevelFor(log.value);
-
-        fillPaint.color = KansoColors.heatmapTile(baseColor, level);
-        canvas.drawRRect(rect, fillPaint);
-
-        if (key == todayKey) {
-          canvas.drawRRect(rect.deflate(0.7), todayRingPaint);
-        }
+    for (var w = 0; w < levels.length; w++) {
+      final col = levels[w];
+      for (var d = 0; d < col.length; d++) {
+        final level = col[d];
+        if (level < 0) continue;
+        final rect = Rect.fromLTWH(w * step, d * step, tileSize, tileSize);
+        final paint = Paint()..color = colorForLevel(level);
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), paint);
       }
     }
   }
 
   @override
   bool shouldRepaint(covariant _HeatmapPainter oldDelegate) {
-    return oldDelegate.logsByDate != logsByDate ||
-        oldDelegate.habit != habit ||
-        oldDelegate.today != today ||
-        oldDelegate.weeks != weeks;
+    return oldDelegate.levels != levels ||
+        oldDelegate.tileSize != tileSize ||
+        oldDelegate.tileSpacing != tileSpacing;
   }
 }

@@ -5,7 +5,22 @@ All notable changes to **Kanso** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-11-29
+
+### Added
+- **Phase 7 — Impeccable UI/UX Redesign (HabitKit + Stoic Fusion, Themes, Monochrome, 5 Fonts, Filter & Settings):**
+  - Documented full design system in `DESIGN.md`.
+  - Dual-world theming (`KansoPalette` `ThemeExtension` + SQLite v2 `app_preferences` persistence): **Kanso Pastel** (airy Light + calm Dark) and **Stoic Monochrome** (pure Black & White Light + full inverted OLED Dark), each with **Auto (Device)**, **Light**, and **Dark** brightness modes.
+  - **5 Curated Font Styles** (`google_fonts`): **Stoic Sans** (`Plus Jakarta Sans`), **Clean UI** (`DM Sans`), **Calm Reader** (`Lexend`), **Journal Serif** (`Lora`), and **Studio Grotesk** (`Space Grotesk`) with live preview swatches in Settings.
+  - Floating pill bottom navigation dock (`_FloatingPillNavBar`) on phones and theme-aware `NavigationRail` on wide screens.
+  - Redesigned `HabitsScreen` with circular top-bar **Settings**, **Filter & Sort** sheet (status, tracking type, sort order), compact/heatmap layout toggle, Stoic lowercase editorial greeting, HabitKit pastel-wash cards, and segmented circular `+` progress buttons opening the rich `showHabitLogSheet`.
+  - Upgraded `HabitDetailScreen`, `HabitHeatmapGrid` (month/weekday labels + monochrome ramp), and `HabitMonthlyCalendar` (inline counts, progress underlines, 3-line note badges, long-press notes, Today/month control bar, and chronological Notes feed).
+  - Added offline **Daily Stoic Wisdom** quote card in `JournalScreen` and Stoic numbered privacy principles in `SettingsScreen`.
+- **Phase 6 — Local JSON Backup/Restore, Settings & v1.0 Polish:**
+  - Offline `BackupService` with schema-versioned JSON export, local timestamped `.json` snapshots, clipboard export, and atomic SQLite Merge/Replace restore with validation.
+  - `SettingsScreen` (`/settings`) featuring Data Archive overview, Backup & Restore controls, Saved Backups manager, Archived Habits restore list, About Kanso v1.0.0, and double-confirmed Reset All Data.
+  - Archive action in `HabitDetailScreen` to pause habits without losing historical analytics.
+  - Round-trip JSON backup/restore unit tests (`kanso_repositories_test.dart`) and `SettingsScreen` widget test coverage.
 
 ## [0.6.0] - 2026-11-29
 

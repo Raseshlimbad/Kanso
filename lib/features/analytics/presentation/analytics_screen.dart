@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/kanso_colors.dart';
@@ -39,15 +40,25 @@ class AnalyticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.kanso;
     final filter = ref.watch(analyticsFilterProvider);
     final filterNotifier = ref.read(analyticsFilterProvider.notifier);
     final asyncAnalytics = ref.watch(analyticsControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Analytics')),
+      appBar: AppBar(
+        title: const Text('trends.'),
+        actions: [
+          IconButton(
+            tooltip: 'Settings & backup',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
           children: [
             SegmentedButton<AnalyticsFilterMode>(
               showSelectedIcon: false,
@@ -119,32 +130,32 @@ class AnalyticsScreen extends ConsumerWidget {
                     ),
                     if (!hasAnyActivity) ...[
                       const SizedBox(height: 14),
-                      const Card(
+                      Card(
                         margin: EdgeInsets.zero,
                         child: Padding(
-                          padding: EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(20),
                           child: Column(
                             children: [
                               Icon(
                                 Icons.insights_rounded,
                                 size: 36,
-                                color: KansoColors.powderSky,
+                                color: palette.primary,
                               ),
-                              SizedBox(height: 10),
-                              Text(
+                              const SizedBox(height: 10),
+                              const Text(
                                 'No activity logged in this window yet',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               Text(
                                 'Log habits, capture ideas, or write a journal entry—or pick another month/date range above.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: KansoColors.textSecondary,
+                                  color: palette.textSecondary,
                                 ),
                               ),
                             ],
@@ -212,14 +223,9 @@ class AnalyticsScreen extends ConsumerWidget {
                       ),
                       if (summary.habitStats.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        const Text(
+                        Text(
                           'HABIT BREAKDOWN',
-                          style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 1.0,
-                            fontWeight: FontWeight.w600,
-                            color: KansoColors.textSecondary,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
                         const SizedBox(height: 10),
                         for (final stat in summary.habitStats)
@@ -252,12 +258,9 @@ class AnalyticsScreen extends ConsumerWidget {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final palette = context.kanso;
+            final accent = palette.resolveAccent(KansoColors.powderSky);
             return AlertDialog(
-              backgroundColor: KansoColors.bgCard,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: KansoColors.borderHairline),
-              ),
               title: Row(
                 children: [
                   IconButton(
@@ -316,16 +319,11 @@ class AnalyticsScreen extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color:
                               isSelected
-                                  ? KansoColors.powderSky.withValues(
-                                    alpha: 0.24,
-                                  )
-                                  : KansoColors.bgSubtle,
+                                  ? accent.withValues(alpha: 0.18)
+                                  : palette.bgSubtle,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color:
-                                isSelected
-                                    ? KansoColors.powderSky
-                                    : KansoColors.borderHairline,
+                            color: isSelected ? accent : palette.borderHairline,
                           ),
                         ),
                         child: Text(
@@ -335,10 +333,10 @@ class AnalyticsScreen extends ConsumerWidget {
                                 isSelected ? FontWeight.w700 : FontWeight.w500,
                             color:
                                 isFuture
-                                    ? KansoColors.textMuted
+                                    ? palette.textMuted
                                     : (isSelected
-                                        ? KansoColors.powderSky
-                                        : KansoColors.textPrimary),
+                                        ? accent
+                                        : palette.textPrimary),
                           ),
                         ),
                       ),
@@ -392,6 +390,7 @@ class _MonthlyPickerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final now = DateTime.now();
     final isCurrentMonth = year == now.year && month >= now.month;
     final label = DateFormat('MMMM yyyy').format(DateTime(year, month, 1));
@@ -421,10 +420,10 @@ class _MonthlyPickerBar extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 20,
-                        color: KansoColors.textSecondary,
+                        color: palette.textSecondary,
                       ),
                     ],
                   ),
@@ -458,6 +457,8 @@ class _CustomRangeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(KansoColors.powderSky);
     final rangeLabel =
         '${DateFormat('MMM d, y').format(filter.customStart)} – ${DateFormat('MMM d, y').format(filter.customEnd)}';
 
@@ -479,16 +480,12 @@ class _CustomRangeBar extends StatelessWidget {
                   child: ChoiceChip(
                     label: Text(preset.$2),
                     selected: filter.activePreset == preset.$2,
-                    selectedColor: KansoColors.powderSky.withValues(
-                      alpha: 0.24,
-                    ),
                     onSelected: (_) => onSelectPreset(preset.$1, preset.$2),
                   ),
                 ),
               ChoiceChip(
                 label: const Text('YTD'),
                 selected: filter.activePreset == 'YTD',
-                selectedColor: KansoColors.powderSky.withValues(alpha: 0.24),
                 onSelected: (_) => onSelectYtd(),
               ),
             ],
@@ -498,17 +495,13 @@ class _CustomRangeBar extends StatelessWidget {
         Card(
           margin: EdgeInsets.zero,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             onTap: onOpenRangePicker,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.date_range_rounded,
-                    size: 18,
-                    color: KansoColors.powderSky,
-                  ),
+                  Icon(Icons.date_range_rounded, size: 18, color: accent),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -519,11 +512,11 @@ class _CustomRangeBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Change',
                     style: TextStyle(
                       fontSize: 12,
-                      color: KansoColors.powderSky,
+                      color: accent,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -569,7 +562,7 @@ class _HeroSummaryCard extends StatelessWidget {
                       _KpiMiniTile(
                         label: 'Avg Mood',
                         value: moodText,
-                        accent: KansoColors.powderSky,
+                        rawAccent: KansoColors.powderSky,
                       ),
                       const SizedBox(width: 8),
                       _KpiMiniTile(
@@ -578,7 +571,7 @@ class _HeroSummaryCard extends StatelessWidget {
                             bestWeekdayName.length > 3
                                 ? bestWeekdayName.substring(0, 3)
                                 : bestWeekdayName,
-                        accent: KansoColors.buttercream,
+                        rawAccent: KansoColors.buttercream,
                       ),
                     ],
                   ),
@@ -588,13 +581,13 @@ class _HeroSummaryCard extends StatelessWidget {
                       _KpiMiniTile(
                         label: 'Journals',
                         value: '${summary.journalEntriesCount}',
-                        accent: KansoColors.softLavender,
+                        rawAccent: KansoColors.softLavender,
                       ),
                       const SizedBox(width: 8),
                       _KpiMiniTile(
                         label: 'Ideas',
                         value: '${summary.ideasCapturedCount}',
-                        accent: KansoColors.warmPeach,
+                        rawAccent: KansoColors.warmPeach,
                       ),
                     ],
                   ),
@@ -612,20 +605,22 @@ class _KpiMiniTile extends StatelessWidget {
   const _KpiMiniTile({
     required this.label,
     required this.value,
-    required this.accent,
+    required this.rawAccent,
   });
 
   final String label;
   final String value;
-  final Color accent;
+  final Color rawAccent;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(rawAccent);
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: KansoColors.bgSubtle,
+          color: palette.bgSubtle,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -642,10 +637,7 @@ class _KpiMiniTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: KansoColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: palette.textSecondary),
             ),
           ],
         ),
@@ -665,6 +657,8 @@ class _SmartInsightBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final accent = palette.resolveAccent(KansoColors.softLavender);
     final moodInsight = summary.topMoodInsight;
     final String message;
 
@@ -686,28 +680,30 @@ class _SmartInsightBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: KansoColors.softLavender.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
+        color:
+            palette.isMonochrome
+                ? palette.bgCard
+                : accent.withValues(alpha: palette.isDark ? 0.12 : 0.08),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: KansoColors.softLavender.withValues(alpha: 0.35),
+          color:
+              palette.isMonochrome
+                  ? palette.borderHairline
+                  : accent.withValues(alpha: 0.30),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.auto_awesome_rounded,
-            size: 18,
-            color: KansoColors.softLavender,
-          ),
+          Icon(Icons.auto_awesome_rounded, size: 18, color: accent),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: KansoColors.textPrimary,
+                color: palette.textPrimary,
               ),
             ),
           ),
@@ -727,8 +723,9 @@ class _HabitBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final habit = stat.habit;
-    final accent = parseHexColor(habit.colorHex);
+    final accent = palette.resolveAccent(parseHexColor(habit.colorHex));
     final percent = (stat.completionRate * 100).round();
     final isNumeric = habit.parameterType != HabitParameterType.boolean;
     final unitSuffix = habit.unit.isEmpty ? '' : ' ${habit.unit}';
@@ -766,7 +763,7 @@ class _HabitBreakdownCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: stat.completionRate.clamp(0.0, 1.0),
                 minHeight: 7,
-                backgroundColor: KansoColors.bgSubtle,
+                backgroundColor: palette.bgSubtle,
                 valueColor: AlwaysStoppedAnimation<Color>(accent),
               ),
             ),
@@ -777,17 +774,11 @@ class _HabitBreakdownCard extends StatelessWidget {
               children: [
                 Text(
                   '${stat.completedDays}/${stat.totalDaysInRange} days',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: KansoColors.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
                 ),
                 Text(
                   'Best streak: ${stat.longestStreakInRange}d',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: KansoColors.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
                 ),
                 if (isNumeric && stat.totalLoggedValue > 0)
                   Text(
@@ -797,9 +788,9 @@ class _HabitBreakdownCard extends StatelessWidget {
                 if (stat.notesCount > 0)
                   Text(
                     '${stat.notesCount} ${stat.notesCount == 1 ? 'note' : 'notes'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: KansoColors.textSecondary,
+                      color: palette.textSecondary,
                     ),
                   ),
               ],

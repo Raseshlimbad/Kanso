@@ -1,7 +1,10 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
+import 'package:kanso/core/backup/backup_service.dart';
+import 'package:kanso/core/theme/kanso_appearance.dart';
+import 'package:kanso/core/theme/kanso_colors.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
@@ -11,6 +14,7 @@ import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
+import 'package:kanso/features/settings/presentation/settings_controller.dart';
 
 class _FakeHabitsController extends HabitsController {
   @override
@@ -138,9 +142,30 @@ class _FakeAnalyticsController extends AnalyticsController {
   }
 }
 
+class _FakeSettingsController extends SettingsController {
+  @override
+  Future<SettingsViewState> build() async {
+    return const SettingsViewState(
+      overview: DataOverviewCounts(
+        activeHabits: 3,
+        archivedHabits: 0,
+        habitLogs: 24,
+        ideas: 7,
+        journals: 10,
+      ),
+      archivedHabits: [],
+      savedBackups: [],
+    );
+  }
+}
+
 void main() {
+  setUpAll(() {
+    KansoTypography.useSystemFallback = true;
+  });
+
   testWidgets(
-    'KansoApp navigates across Habits, Ideas, Journal, and Analytics',
+    'KansoApp navigates across Habits, Filter, Ideas, Journal, Analytics, and Settings themes/fonts',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -151,6 +176,9 @@ void main() {
             analyticsControllerProvider.overrideWith(
               _FakeAnalyticsController.new,
             ),
+            settingsControllerProvider.overrideWith(
+              _FakeSettingsController.new,
+            ),
           ],
           child: const KansoApp(),
         ),
@@ -160,11 +188,20 @@ void main() {
       expect(find.text('Habits'), findsWidgets);
       expect(find.text('Start your daily rhythm'), findsOneWidget);
 
+      // Open Filter & Sort bottom sheet on Habits
+      await tester.tap(find.byTooltip('Filter & sort habits'));
+      await tester.pumpAndSettle();
+      expect(find.text('filter & sort.'), findsOneWidget);
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      // Navigate to Ideas
       await tester.tap(find.text('Ideas'));
       await tester.pumpAndSettle();
       expect(find.text('Kanso Pastel Widget'), findsOneWidget);
       expect(find.text('PINNED'), findsOneWidget);
 
+      // Navigate to Journal
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
       expect(find.text('Day Snapshot'), findsOneWidget);
@@ -175,6 +212,7 @@ void main() {
       );
       expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
 
+      // Navigate to Analytics
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
       expect(find.text('Monthly Analysis'), findsOneWidget);
@@ -186,6 +224,48 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Daily Consistency Trend'), findsOneWidget);
+
+      // Navigate to Settings and verify Theme Style, Brightness, and 5 Fonts
+      await tester.tap(find.byTooltip('Settings & backup').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Settings & Backup'), findsOneWidget);
+      expect(find.text('Stoic Monochrome'), findsOneWidget);
+      expect(find.text('Auto (Device)'), findsOneWidget);
+
+      // Toggle Stoic Monochrome + Dark mode
+      await tester.tap(find.text('Stoic Monochrome'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+
+      // Verify all 5 font options exist and backup section is reachable
+      expect(find.text('Stoic Sans'), findsOneWidget);
+      expect(find.text('Clean UI'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Save Local Backup Snapshot'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
+    },
+  );
+
+  test(
+    'Stoic Monochrome Light and Dark invert black/white cleanly without chromatic accents',
+    () {
+      expect(KansoPalette.monochromeLight.isMonochrome, isTrue);
+      expect(KansoPalette.monochromeDark.isMonochrome, isTrue);
+      expect(KansoPalette.monochromeLight.primary, const Color(0xFF000000));
+      expect(KansoPalette.monochromeDark.primary, const Color(0xFFFFFFFF));
+      expect(
+        KansoPalette.monochromeLight.resolveAccent(KansoColors.matchaSage),
+        const Color(0xFF000000),
+      );
+      expect(
+        KansoPalette.monochromeDark.resolveAccent(KansoColors.matchaSage),
+        const Color(0xFFFFFFFF),
+      );
+      expect(KansoFontStyle.values.length, 5);
     },
   );
 

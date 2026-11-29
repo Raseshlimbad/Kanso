@@ -15,10 +15,6 @@ Future<String?> showHabitNoteSheet(
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: KansoColors.bgCard,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder:
         (context) => _HabitNoteSheet(
           habit: habit,
@@ -60,11 +56,12 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.kanso;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final formattedDate = DateFormat(
       'EEE, MMM d, yyyy',
     ).format(DateKey.parse(widget.dateKey));
-    final accent = parseHexColor(widget.habit.colorHex);
+    final accent = palette.resolveAccent(parseHexColor(widget.habit.colorHex));
 
     return SafeArea(
       child: Padding(
@@ -78,7 +75,7 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: KansoColors.borderHairline,
+                  color: palette.borderHairline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -98,9 +95,9 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
                       ),
                       Text(
                         formattedDate,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: KansoColors.textSecondary,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -114,11 +111,11 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
               maxLines: 4,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Add a quick note for this day...',
                 filled: true,
-                fillColor: KansoColors.bgSubtle,
-                border: OutlineInputBorder(
+                fillColor: palette.bgSubtle,
+                border: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(14)),
                   borderSide: BorderSide.none,
                 ),
@@ -127,19 +124,19 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              height: 46,
+              height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: accent,
-                  foregroundColor: KansoColors.bgCanvas,
+                  foregroundColor: palette.inkOnAccent(accent),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
                 onPressed: () => Navigator.of(context).pop(_controller.text),
                 child: const Text(
                   'Save Day Note',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ),

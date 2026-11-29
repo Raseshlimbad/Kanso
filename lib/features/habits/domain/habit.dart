@@ -4,6 +4,13 @@ enum HabitParameterType {
   duration,
   scale;
 
+  String get label => switch (this) {
+    HabitParameterType.boolean => 'Yes / No',
+    HabitParameterType.count => 'Count',
+    HabitParameterType.duration => 'Duration',
+    HabitParameterType.scale => '1–5 Scale',
+  };
+
   static HabitParameterType fromName(String raw) {
     return HabitParameterType.values.firstWhere(
       (e) => e.name == raw,

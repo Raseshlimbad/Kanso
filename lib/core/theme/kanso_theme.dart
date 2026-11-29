@@ -1,72 +1,162 @@
 import 'package:flutter/material.dart';
 
+import 'kanso_appearance.dart';
 import 'kanso_colors.dart';
 
 abstract final class KansoTheme {
-  static ThemeData dark() {
-    const colorScheme = ColorScheme.dark(
-      primary: KansoColors.matchaSage,
-      onPrimary: KansoColors.bgCanvas,
-      secondary: KansoColors.softLavender,
-      onSecondary: KansoColors.bgCanvas,
-      tertiary: KansoColors.warmPeach,
-      onTertiary: KansoColors.bgCanvas,
-      surface: KansoColors.bgCard,
-      onSurface: KansoColors.textPrimary,
-      error: KansoColors.blushRose,
-      onError: KansoColors.bgCanvas,
-      outline: KansoColors.borderHairline,
+  static ThemeData build({
+    required KansoThemeStyle style,
+    required Brightness brightness,
+    required KansoFontStyle fontStyle,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final palette = switch ((style, isDark)) {
+      (KansoThemeStyle.pastel, false) => KansoPalette.pastelLight,
+      (KansoThemeStyle.pastel, true) => KansoPalette.pastelDark,
+      (KansoThemeStyle.monochrome, false) => KansoPalette.monochromeLight,
+      (KansoThemeStyle.monochrome, true) => KansoPalette.monochromeDark,
+    };
+
+    final colorScheme =
+        isDark
+            ? ColorScheme.dark(
+              primary: palette.primary,
+              onPrimary: palette.onPrimary,
+              secondary: palette.secondary,
+              onSecondary: palette.onPrimary,
+              tertiary: palette.tertiary,
+              onTertiary: palette.onPrimary,
+              surface: palette.bgCard,
+              onSurface: palette.textPrimary,
+              error: palette.danger,
+              onError: palette.onPrimary,
+              outline: palette.borderHairline,
+            )
+            : ColorScheme.light(
+              primary: palette.primary,
+              onPrimary: palette.onPrimary,
+              secondary: palette.secondary,
+              onSecondary: palette.onPrimary,
+              tertiary: palette.tertiary,
+              onTertiary: palette.onPrimary,
+              surface: palette.bgCard,
+              onSurface: palette.textPrimary,
+              error: palette.danger,
+              onError: palette.onPrimary,
+              outline: palette.borderHairline,
+            );
+
+    final baseTextTheme = TextTheme(
+      displaySmall: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 30,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.9,
+        height: 1.12,
+      ),
+      headlineMedium: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 23,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+      ),
+      titleLarge: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
+      ),
+      titleMedium: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 15.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.15,
+      ),
+      bodyLarge: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 15,
+        height: 1.55,
+      ),
+      bodyMedium: TextStyle(
+        color: palette.textPrimary,
+        fontSize: 14,
+        height: 1.5,
+      ),
+      bodySmall: TextStyle(
+        color: palette.textSecondary,
+        fontSize: 12.5,
+        height: 1.4,
+      ),
+      labelSmall: TextStyle(
+        color: palette.textSecondary,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.2,
+      ),
+    );
+
+    final textTheme = KansoTypography.applyToTextTheme(
+      fontStyle,
+      baseTextTheme,
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: KansoColors.bgCanvas,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: KansoColors.bgCanvas,
-        foregroundColor: KansoColors.textPrimary,
+      scaffoldBackgroundColor: palette.bgCanvas,
+      extensions: [palette],
+      appBarTheme: AppBarTheme(
+        backgroundColor: palette.bgCanvas,
+        foregroundColor: palette.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        titleTextStyle: textTheme.titleLarge,
       ),
       cardTheme: CardThemeData(
-        color: KansoColors.bgCard,
+        color: palette.bgCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: KansoColors.borderHairline),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: palette.borderHairline, width: 1),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: KansoColors.bgCard,
-        indicatorColor: KansoColors.matchaSage.withValues(alpha: 0.18),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color:
-                isSelected
-                    ? KansoColors.textPrimary
-                    : KansoColors.textSecondary,
-          );
-        }),
-      ),
-      dividerColor: KansoColors.borderHairline,
-      textTheme: const TextTheme(
-        headlineMedium: TextStyle(
-          color: KansoColors.textPrimary,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.4,
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.bgCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: palette.borderHairline),
         ),
-        titleMedium: TextStyle(
-          color: KansoColors.textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-        bodyMedium: TextStyle(color: KansoColors.textPrimary, height: 1.5),
-        bodySmall: TextStyle(color: KansoColors.textSecondary),
       ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.bgCard,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: palette.borderHairline,
+        thickness: 1,
+      ),
+      dividerColor: palette.borderHairline,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: palette.invertedSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: palette.onInvertedSurface,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      textTheme: textTheme,
     );
   }
+
+  /// Convenience dark theme default.
+  static ThemeData dark() => build(
+    style: KansoThemeStyle.pastel,
+    brightness: Brightness.dark,
+    fontStyle: KansoFontStyle.stoicSans,
+  );
 }
