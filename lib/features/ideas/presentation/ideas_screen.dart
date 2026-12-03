@@ -268,127 +268,134 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
   Future<void> _openQuickActionsSheet(IdeaCard card) async {
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (sheetContext) {
         final palette = sheetContext.kanso;
+        final maxSheetHeight = MediaQuery.sizeOf(sheetContext).height * 0.85;
         final accent = palette.resolveAccent(
           parseHexColor(card.colorHex, fallback: KansoColors.warmPeach),
         );
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: palette.borderHairline,
-                      borderRadius: BorderRadius.circular(2),
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: palette.borderHairline,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    card.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      card.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: Icon(
-                    card.isPinned
-                        ? Icons.push_pin_outlined
-                        : Icons.push_pin_rounded,
-                    color: accent,
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: Icon(
+                      card.isPinned
+                          ? Icons.push_pin_outlined
+                          : Icons.push_pin_rounded,
+                      color: accent,
+                    ),
+                    title: Text(card.isPinned ? 'Unpin idea' : 'Pin to top'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        ref
+                            .read(ideasControllerProvider.notifier)
+                            .togglePin(card),
+                      );
+                    },
                   ),
-                  title: Text(card.isPinned ? 'Unpin idea' : 'Pin to top'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    unawaited(
-                      ref
-                          .read(ideasControllerProvider.notifier)
-                          .togglePin(card),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.copy_rounded),
-                  title: const Text('Copy text'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    final fullText =
-                        card.content.isEmpty
-                            ? card.title
-                            : '${card.title}\n\n${card.content}';
-                    unawaited(Clipboard.setData(ClipboardData(text: fullText)));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Idea copied to clipboard'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                  ListTile(
+                    leading: const Icon(Icons.copy_rounded),
+                    title: const Text('Copy text'),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      final fullText =
+                          card.content.isEmpty
+                              ? card.title
+                              : '${card.title}\n\n${card.content}';
+                      unawaited(
+                        Clipboard.setData(ClipboardData(text: fullText)),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Idea copied to clipboard'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
                   ),
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final hex in habitPastelHexOptions)
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(sheetContext).pop();
-                            unawaited(
-                              ref
-                                  .read(ideasControllerProvider.notifier)
-                                  .updateIdea(card.copyWith(colorHex: hex)),
-                            );
-                          },
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: parseHexColor(hex),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color:
-                                    card.colorHex == hex
-                                        ? palette.textPrimary
-                                        : palette.borderHairline,
-                                width: card.colorHex == hex ? 2.2 : 0.8,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final hex in habitPastelHexOptions)
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              unawaited(
+                                ref
+                                    .read(ideasControllerProvider.notifier)
+                                    .updateIdea(card.copyWith(colorHex: hex)),
+                              );
+                            },
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: parseHexColor(hex),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color:
+                                      card.colorHex == hex
+                                          ? palette.textPrimary
+                                          : palette.borderHairline,
+                                  width: card.colorHex == hex ? 2.2 : 0.8,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.delete_outline_rounded,
-                    color: palette.danger,
+                  ListTile(
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      color: palette.danger,
+                    ),
+                    title: Text(
+                      'Delete idea',
+                      style: TextStyle(color: palette.danger),
+                    ),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(_deleteWithUndo(card));
+                    },
                   ),
-                  title: Text(
-                    'Delete idea',
-                    style: TextStyle(color: palette.danger),
-                  ),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    unawaited(_deleteWithUndo(card));
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -473,14 +480,13 @@ class _IdeaCardsSliver extends StatelessWidget {
             );
           }
 
-          final columns = constraints.crossAxisExtent >= 720 ? 3 : 2;
           return SliverGrid.builder(
             itemCount: cards.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 260,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              mainAxisExtent: 176,
+              mainAxisExtent: 188,
             ),
             itemBuilder: (context, index) {
               final card = cards[index];

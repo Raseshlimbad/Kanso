@@ -365,237 +365,258 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             ).format(selectedDate);
             final words = _wordCount(_bodyController.text);
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 118),
-              children: [
-                Row(
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 118),
                   children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => unawaited(_pickDate(selectedDate)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              headerDate,
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(fontSize: 20),
+                    Row(
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => unawaited(_pickDate(selectedDate)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  headerDate,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(fontSize: 20),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 20,
+                                  color: palette.textSecondary,
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 20,
-                              color: palette.textSecondary,
+                          ),
+                        ),
+                        const Spacer(),
+                        _SaveStatusPill(
+                          isSaving: _isSaving,
+                          hasUnsaved: _hasUnsavedChanges,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    DaySnapshotCard(
+                      snapshot: viewState.snapshot,
+                      showHabits: _showHabitsSnapshot,
+                      showIdeas: _showIdeasSnapshot,
+                      onToggleShowHabits: () {
+                        setState(
+                          () => _showHabitsSnapshot = !_showHabitsSnapshot,
+                        );
+                        unawaited(_persistNow());
+                      },
+                      onToggleShowIdeas: () {
+                        setState(
+                          () => _showIdeasSnapshot = !_showIdeasSnapshot,
+                        );
+                        unawaited(_persistNow());
+                      },
+                      onInsertSummaryIntoJournal:
+                          () => _insertDaySnapshotSummary(viewState.snapshot),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'HOW DID TODAY FEEL?',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        for (final mood in _moodOptions)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                              ),
+                              child: _MoodTile(
+                                mood: mood,
+                                selected: _moodScore == mood.score,
+                                onTap: () {
+                                  setState(() {
+                                    _moodScore =
+                                        _moodScore == mood.score
+                                            ? null
+                                            : mood.score;
+                                  });
+                                  unawaited(_persistNow());
+                                },
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 36,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _guidedPrompts.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final prompt = _guidedPrompts[index];
+                          return ActionChip(
+                            label: Text(
+                              prompt,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            backgroundColor: palette.bgCard,
+                            side: BorderSide(color: palette.borderHairline),
+                            onPressed: () => _insertPrompt(prompt),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextField(
+                              controller: _titleController,
+                              textCapitalization: TextCapitalization.sentences,
+                              onChanged: (_) => _scheduleAutoSave(),
+                              style: Theme.of(context).textTheme.titleLarge,
+                              decoration: const InputDecoration(
+                                hintText: 'Entry title (optional)',
+                                border: InputBorder.none,
+                                isDense: true,
+                              ),
+                            ),
+                            const Divider(height: 20),
+                            TextField(
+                              controller: _bodyController,
+                              minLines: 8,
+                              maxLines: null,
+                              textCapitalization: TextCapitalization.sentences,
+                              onChanged: (_) => _scheduleAutoSave(),
+                              style: Theme.of(context).textTheme.bodyLarge,
+                              decoration: const InputDecoration(
+                                hintText:
+                                    'Reflect on your day, habits, or ideas…',
+                                border: InputBorder.none,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Text(
+                                  '$words ${words == 1 ? 'word' : 'words'}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: palette.textMuted,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
+                                    side: BorderSide(
+                                      color: palette.borderHairline,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    final current =
+                                        ref
+                                            .read(appearanceControllerProvider)
+                                            .fontStyle;
+                                    final next =
+                                        KansoFontStyle.values[(current.index +
+                                                1) %
+                                            KansoFontStyle.values.length];
+                                    unawaited(
+                                      ref
+                                          .read(
+                                            appearanceControllerProvider
+                                                .notifier,
+                                          )
+                                          .setFontStyle(next),
+                                    );
+                                  },
+                                  child: const Text(
+                                    'Aa',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(),
+                                FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: palette.primary,
+                                    foregroundColor: palette.onPrimary,
+                                  ),
+                                  onPressed:
+                                      _isSaving
+                                          ? null
+                                          : () => unawaited(_persistNow()),
+                                  icon: const Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Save'),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    _SaveStatusPill(
-                      isSaving: _isSaving,
-                      hasUnsaved: _hasUnsavedChanges,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                DaySnapshotCard(
-                  snapshot: viewState.snapshot,
-                  showHabits: _showHabitsSnapshot,
-                  showIdeas: _showIdeasSnapshot,
-                  onToggleShowHabits: () {
-                    setState(() => _showHabitsSnapshot = !_showHabitsSnapshot);
-                    unawaited(_persistNow());
-                  },
-                  onToggleShowIdeas: () {
-                    setState(() => _showIdeasSnapshot = !_showIdeasSnapshot);
-                    unawaited(_persistNow());
-                  },
-                  onInsertSummaryIntoJournal:
-                      () => _insertDaySnapshotSummary(viewState.snapshot),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'HOW DID TODAY FEEL?',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    for (final mood in _moodOptions)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: _MoodTile(
-                            mood: mood,
-                            selected: _moodScore == mood.score,
-                            onTap: () {
-                              setState(() {
-                                _moodScore =
-                                    _moodScore == mood.score
-                                        ? null
-                                        : mood.score;
-                              });
-                              unawaited(_persistNow());
-                            },
-                          ),
+                    const SizedBox(height: 16),
+                    // Editorial editorial daily quote card
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 18,
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 36,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _guidedPrompts.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final prompt = _guidedPrompts[index];
-                      return ActionChip(
-                        label: Text(
-                          prompt,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        backgroundColor: palette.bgCard,
-                        side: BorderSide(color: palette.borderHairline),
-                        onPressed: () => _insertPrompt(prompt),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          controller: _titleController,
-                          textCapitalization: TextCapitalization.sentences,
-                          onChanged: (_) => _scheduleAutoSave(),
-                          style: Theme.of(context).textTheme.titleLarge,
-                          decoration: const InputDecoration(
-                            hintText: 'Entry title (optional)',
-                            border: InputBorder.none,
-                            isDense: true,
-                          ),
-                        ),
-                        const Divider(height: 20),
-                        TextField(
-                          controller: _bodyController,
-                          minLines: 8,
-                          maxLines: null,
-                          textCapitalization: TextCapitalization.sentences,
-                          onChanged: (_) => _scheduleAutoSave(),
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          decoration: const InputDecoration(
-                            hintText: 'Reflect on your day, habits, or ideas…',
-                            border: InputBorder.none,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
+                        child: Column(
                           children: [
                             Text(
-                              '$words ${words == 1 ? 'word' : 'words'}',
+                              'Q U O T E',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              quote.text,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleMedium?.copyWith(height: 1.45),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              quote.author,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: palette.textMuted,
+                                color: palette.textSecondary,
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                side: BorderSide(color: palette.borderHairline),
-                              ),
-                              onPressed: () {
-                                final current =
-                                    ref
-                                        .read(appearanceControllerProvider)
-                                        .fontStyle;
-                                final next =
-                                    KansoFontStyle.values[(current.index + 1) %
-                                        KansoFontStyle.values.length];
-                                unawaited(
-                                  ref
-                                      .read(
-                                        appearanceControllerProvider.notifier,
-                                      )
-                                      .setFontStyle(next),
-                                );
-                              },
-                              child: const Text(
-                                'Aa',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: palette.primary,
-                                foregroundColor: palette.onPrimary,
-                              ),
-                              onPressed:
-                                  _isSaving
-                                      ? null
-                                      : () => unawaited(_persistNow()),
-                              icon: const Icon(Icons.check_rounded, size: 16),
-                              label: const Text('Save'),
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                // Editorial editorial daily quote card
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 18,
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          'Q U O T E',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          quote.text,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleMedium?.copyWith(height: 1.45),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          quote.author,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+              ),
             );
           },
         ),
@@ -609,7 +630,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       isScrollControlled: true,
       builder: (sheetContext) {
         final palette = sheetContext.kanso;
-        final maxSheetHeight = MediaQuery.of(sheetContext).size.height * 0.85;
+        final maxSheetHeight = MediaQuery.sizeOf(sheetContext).height * 0.85;
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxSheetHeight),
           child: SafeArea(

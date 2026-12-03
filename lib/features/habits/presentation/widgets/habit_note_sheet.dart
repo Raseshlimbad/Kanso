@@ -57,7 +57,7 @@ class _HabitNoteSheetState extends State<_HabitNoteSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final formattedDate = DateFormat(
       'EEE, MMM d, yyyy',
     ).format(DateKey.parse(widget.dateKey));

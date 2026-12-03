@@ -98,6 +98,123 @@ HabitStreakSummary computeHabitStreaks(
   );
 }
 
+enum HabitStatusFilter { all, remaining, completed }
+
+enum HabitSortOrder { defaultOrder, nameAsc, longestStreak, remainingFirst }
+
+class HabitFilterState {
+  const HabitFilterState({
+    this.status = HabitStatusFilter.all,
+    this.type,
+    this.category,
+    this.sortOrder = HabitSortOrder.defaultOrder,
+  });
+
+  final HabitStatusFilter status;
+  final HabitParameterType? type;
+  final String? category;
+  final HabitSortOrder sortOrder;
+
+  bool get hasActiveFilter =>
+      status != HabitStatusFilter.all ||
+      type != null ||
+      category != null ||
+      sortOrder != HabitSortOrder.defaultOrder;
+
+  HabitFilterState copyWith({
+    HabitStatusFilter? status,
+    HabitParameterType? type,
+    bool clearType = false,
+    String? category,
+    bool clearCategory = false,
+    HabitSortOrder? sortOrder,
+  }) {
+    return HabitFilterState(
+      status: status ?? this.status,
+      type: clearType ? null : (type ?? this.type),
+      category: clearCategory ? null : (category ?? this.category),
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+}
+
+/// Applies status, category, type filters and sort order to [viewState].
+List<Habit> filterAndSortHabits(
+  HabitsViewState viewState,
+  String selectedDateKey,
+  HabitFilterState filter,
+) {
+  final filtered =
+      viewState.habits.where((habit) {
+        final isDone =
+            viewState.logFor(habit.id, selectedDateKey)?.completed ?? false;
+        if (filter.status == HabitStatusFilter.completed && !isDone) {
+          return false;
+        }
+        if (filter.status == HabitStatusFilter.remaining && isDone) {
+          return false;
+        }
+        if (filter.type != null && habit.parameterType != filter.type) {
+          return false;
+        }
+        if (filter.category != null && habit.category != filter.category) {
+          return false;
+        }
+        return true;
+      }).toList();
+
+  switch (filter.sortOrder) {
+    case HabitSortOrder.defaultOrder:
+      break;
+    case HabitSortOrder.nameAsc:
+      filtered.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+    case HabitSortOrder.longestStreak:
+      filtered.sort((a, b) {
+        final sa =
+            computeHabitStreaks(
+              viewState.logsByHabit[a.id] ?? const {},
+            ).currentStreak;
+        final sb =
+            computeHabitStreaks(
+              viewState.logsByHabit[b.id] ?? const {},
+            ).currentStreak;
+        return sb.compareTo(sa);
+      });
+    case HabitSortOrder.remainingFirst:
+      filtered.sort((a, b) {
+        final da =
+            (viewState.logFor(a.id, selectedDateKey)?.completed ?? false)
+                ? 1
+                : 0;
+        final db =
+            (viewState.logFor(b.id, selectedDateKey)?.completed ?? false)
+                ? 1
+                : 0;
+        return da.compareTo(db);
+      });
+  }
+  return filtered;
+}
+
+/// Returns the highest active streak across all habits in [viewState].
+int computeTopActiveStreak(HabitsViewState viewState) {
+  var best = 0;
+  for (final habit in viewState.habits) {
+    final s =
+        computeHabitStreaks(
+          viewState.logsByHabit[habit.id] ?? const {},
+        ).currentStreak;
+    if (s > best) best = s;
+  }
+  return best;
+}
+
+final habitFilterProvider = StateProvider<HabitFilterState>(
+  (ref) => const HabitFilterState(),
+);
+
 final selectedHabitDateProvider = StateProvider<String>(
   (ref) => DateKey.today(),
 );

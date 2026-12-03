@@ -5,6 +5,13 @@ All notable changes to **Kanso** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-03
+
+### Changed & Improved
+- **Architecture Hardening:** Extracted `PreferencesRepository` for `AppearanceController`, moved universal quick-capture out of `app_router.dart` into `lib/core/widgets/quick_capture_sheet.dart`, and moved habit filter/sort state and helpers into `habits_controller.dart` with unit test coverage.
+- **Responsive Layout & Overflow Resilience:** Added `ConstrainedBox(maxWidth: 760)` to `JournalScreen`, `AnalyticsScreen`, and `HabitDetailScreen`; replaced all `MediaQuery.of(context)` calls with granular `MediaQuery.sizeOf` / `MediaQuery.viewInsetsOf`; upgraded grids to `SliverGridDelegateWithMaxCrossAxisExtent`; and made quick-action bottom sheets `isScrollControlled: true` with bounded scrolling.
+- **Static Analysis & Engineering Docs:** Added `await_only_futures`, `use_super_parameters`, `avoid_catching_errors`, `analyzer: exclude`, and `formatter: page_width: 80` to `analysis_options.yaml`; added `AGENTS.md` and `Audit.md`; and upgraded GitHub Actions workflows to `actions/checkout@v5`.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

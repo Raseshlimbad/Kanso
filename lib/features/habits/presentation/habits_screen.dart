@@ -16,10 +16,6 @@ import 'widgets/habit_heatmap_grid.dart';
 import 'widgets/habit_note_sheet.dart';
 import 'widgets/habit_value_controls.dart';
 
-enum HabitStatusFilter { all, remaining, completed }
-
-enum HabitSortOrder { defaultOrder, nameAsc, longestStreak, remainingFirst }
-
 enum HabitLayoutMode { heatmap, compact }
 
 class HabitsScreen extends ConsumerStatefulWidget {
@@ -30,25 +26,10 @@ class HabitsScreen extends ConsumerStatefulWidget {
 }
 
 class _HabitsScreenState extends ConsumerState<HabitsScreen> {
-  HabitStatusFilter _statusFilter = HabitStatusFilter.all;
-  HabitParameterType? _typeFilter;
-  String? _categoryFilter;
-  HabitSortOrder _sortOrder = HabitSortOrder.defaultOrder;
   HabitLayoutMode _layoutMode = HabitLayoutMode.heatmap;
 
-  bool get _hasActiveFilter =>
-      _statusFilter != HabitStatusFilter.all ||
-      _typeFilter != null ||
-      _categoryFilter != null ||
-      _sortOrder != HabitSortOrder.defaultOrder;
-
   void _clearFilters() {
-    setState(() {
-      _statusFilter = HabitStatusFilter.all;
-      _typeFilter = null;
-      _categoryFilter = null;
-      _sortOrder = HabitSortOrder.defaultOrder;
-    });
+    ref.read(habitFilterProvider.notifier).state = const HabitFilterState();
   }
 
   String _editorialGreeting() {
@@ -58,68 +39,11 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     return 'good evening.';
   }
 
-  List<Habit> _applyFilterAndSort(
-    HabitsViewState viewState,
-    String selectedDateKey,
-  ) {
-    final filtered =
-        viewState.habits.where((habit) {
-          final isDone =
-              viewState.logFor(habit.id, selectedDateKey)?.completed ?? false;
-          if (_statusFilter == HabitStatusFilter.completed && !isDone) {
-            return false;
-          }
-          if (_statusFilter == HabitStatusFilter.remaining && isDone) {
-            return false;
-          }
-          if (_typeFilter != null && habit.parameterType != _typeFilter) {
-            return false;
-          }
-          if (_categoryFilter != null && habit.category != _categoryFilter) {
-            return false;
-          }
-          return true;
-        }).toList();
-
-    switch (_sortOrder) {
-      case HabitSortOrder.defaultOrder:
-        break;
-      case HabitSortOrder.nameAsc:
-        filtered.sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-        );
-      case HabitSortOrder.longestStreak:
-        filtered.sort((a, b) {
-          final sa =
-              computeHabitStreaks(
-                viewState.logsByHabit[a.id] ?? const {},
-              ).currentStreak;
-          final sb =
-              computeHabitStreaks(
-                viewState.logsByHabit[b.id] ?? const {},
-              ).currentStreak;
-          return sb.compareTo(sa);
-        });
-      case HabitSortOrder.remainingFirst:
-        filtered.sort((a, b) {
-          final da =
-              (viewState.logFor(a.id, selectedDateKey)?.completed ?? false)
-                  ? 1
-                  : 0;
-          final db =
-              (viewState.logFor(b.id, selectedDateKey)?.completed ?? false)
-                  ? 1
-                  : 0;
-          return da.compareTo(db);
-        });
-    }
-    return filtered;
-  }
-
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
     final selectedDateKey = ref.watch(selectedHabitDateProvider);
+    final filter = ref.watch(habitFilterProvider);
     final asyncState = ref.watch(habitsControllerProvider);
     final selectedDate = DateKey.parse(selectedDateKey);
     final todayKey = DateKey.today();
@@ -137,9 +61,10 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                 ),
               ),
           data: (viewState) {
-            final visibleHabits = _applyFilterAndSort(
+            final visibleHabits = filterAndSortHabits(
               viewState,
               selectedDateKey,
+              filter,
             );
             final headerDate = DateFormat('EEE, MMM d').format(selectedDate);
             final total = viewState.habits.length;
@@ -166,7 +91,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             _TopCircleButton(
                               tooltip: 'Filter & sort habits',
                               icon: Icons.tune_rounded,
-                              badgeActive: _hasActiveFilter,
+                              badgeActive: filter.hasActiveFilter,
                               onTap: _openFilterSheet,
                             ),
                             const SizedBox(width: 8),
@@ -249,12 +174,12 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                           _CategoryRingsRow(
                             viewState: viewState,
                             selectedDateKey: selectedDateKey,
-                            activeCategory: _categoryFilter,
+                            activeCategory: filter.category,
                             onSelectCategory: (cat) {
-                              setState(() {
-                                _categoryFilter =
-                                    _categoryFilter == cat ? null : cat;
-                              });
+                              ref.read(habitFilterProvider.notifier).state =
+                                  filter.category == cat
+                                      ? filter.copyWith(clearCategory: true)
+                                      : filter.copyWith(category: cat);
                             },
                           ),
                           const SizedBox(height: 12),
@@ -263,52 +188,63 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             completed: completed,
                             total: total,
                             pct: pct,
-                            bestStreak: _topActiveStreak(viewState),
+                            bestStreak: computeTopActiveStreak(viewState),
                           ),
                         ],
-                        if (_hasActiveFilter) ...[
+                        if (filter.hasActiveFilter) ...[
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
                             children: [
-                              if (_statusFilter != HabitStatusFilter.all)
+                              if (filter.status != HabitStatusFilter.all)
                                 _ActiveFilterChip(
                                   label:
-                                      _statusFilter ==
+                                      filter.status ==
                                               HabitStatusFilter.completed
                                           ? 'Completed'
                                           : 'Remaining',
-                                  onClear:
-                                      () => setState(
-                                        () =>
-                                            _statusFilter =
-                                                HabitStatusFilter.all,
-                                      ),
+                                  onClear: () {
+                                    ref
+                                        .read(habitFilterProvider.notifier)
+                                        .state = filter.copyWith(
+                                      status: HabitStatusFilter.all,
+                                    );
+                                  },
                                 ),
-                              if (_categoryFilter != null)
+                              if (filter.category != null)
                                 _ActiveFilterChip(
-                                  label: _categoryFilter!,
-                                  onClear:
-                                      () => setState(
-                                        () => _categoryFilter = null,
-                                      ),
+                                  label: filter.category!,
+                                  onClear: () {
+                                    ref
+                                        .read(habitFilterProvider.notifier)
+                                        .state = filter.copyWith(
+                                      clearCategory: true,
+                                    );
+                                  },
                                 ),
-                              if (_typeFilter != null)
+                              if (filter.type != null)
                                 _ActiveFilterChip(
-                                  label: _typeFilter!.label,
-                                  onClear:
-                                      () => setState(() => _typeFilter = null),
+                                  label: filter.type!.label,
+                                  onClear: () {
+                                    ref
+                                        .read(habitFilterProvider.notifier)
+                                        .state = filter.copyWith(
+                                      clearType: true,
+                                    );
+                                  },
                                 ),
-                              if (_sortOrder != HabitSortOrder.defaultOrder)
+                              if (filter.sortOrder !=
+                                  HabitSortOrder.defaultOrder)
                                 _ActiveFilterChip(
-                                  label: _sortLabel(_sortOrder),
-                                  onClear:
-                                      () => setState(
-                                        () =>
-                                            _sortOrder =
-                                                HabitSortOrder.defaultOrder,
-                                      ),
+                                  label: _sortLabel(filter.sortOrder),
+                                  onClear: () {
+                                    ref
+                                        .read(habitFilterProvider.notifier)
+                                        .state = filter.copyWith(
+                                      sortOrder: HabitSortOrder.defaultOrder,
+                                    );
+                                  },
                                 ),
                               ActionChip(
                                 label: const Text('Clear all'),
@@ -390,14 +326,14 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                         return SliverGrid.builder(
                           itemCount: visibleHabits.length,
                           gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
+                              SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 420,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
                                 mainAxisExtent:
                                     _layoutMode == HabitLayoutMode.compact
-                                        ? 92
-                                        : 205,
+                                        ? 104
+                                        : 218,
                               ),
                           itemBuilder: (context, index) {
                             final habit = visibleHabits[index];
@@ -423,18 +359,6 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     );
   }
 
-  int _topActiveStreak(HabitsViewState viewState) {
-    var best = 0;
-    for (final habit in viewState.habits) {
-      final s =
-          computeHabitStreaks(
-            viewState.logsByHabit[habit.id] ?? const {},
-          ).currentStreak;
-      if (s > best) best = s;
-    }
-    return best;
-  }
-
   String _sortLabel(HabitSortOrder order) {
     return switch (order) {
       HabitSortOrder.defaultOrder => 'Default',
@@ -445,10 +369,11 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   }
 
   Future<void> _openFilterSheet() async {
-    var status = _statusFilter;
-    var type = _typeFilter;
-    var category = _categoryFilter;
-    var sort = _sortOrder;
+    final current = ref.read(habitFilterProvider);
+    var status = current.status;
+    var type = current.type;
+    var category = current.category;
+    var sort = current.sortOrder;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -457,7 +382,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             final palette = context.kanso;
-            final maxSheetHeight = MediaQuery.of(context).size.height * 0.85;
+            final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.85;
             return ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxSheetHeight),
               child: SafeArea(
@@ -637,12 +562,14 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             ),
                           ),
                           onPressed: () {
-                            setState(() {
-                              _statusFilter = status;
-                              _typeFilter = type;
-                              _categoryFilter = category;
-                              _sortOrder = sort;
-                            });
+                            ref
+                                .read(habitFilterProvider.notifier)
+                                .state = HabitFilterState(
+                              status: status,
+                              type: type,
+                              category: category,
+                              sortOrder: sort,
+                            );
                             Navigator.of(sheetContext).pop();
                           },
                           child: const Text(

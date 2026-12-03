@@ -141,7 +141,7 @@ class _IdeaFormSheetState extends State<_IdeaFormSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isEditing = widget.initialCard != null;
     final rawAccent = parseHexColor(_colorHex, fallback: KansoColors.warmPeach);
     final accent = palette.resolveAccent(rawAccent);

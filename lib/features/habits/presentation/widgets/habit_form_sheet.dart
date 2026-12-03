@@ -173,7 +173,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final isEditing = widget.initialHabit != null;
     final rawAccent = parseHexColor(_colorHex);
     final accent = palette.resolveAccent(rawAccent);

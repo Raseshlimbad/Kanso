@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../providers/kanso_providers.dart';
 
@@ -234,14 +233,8 @@ class AppearanceController extends Notifier<KansoAppearanceSettings> {
 
   Future<void> _hydrateFromDatabase() async {
     try {
-      final db = ref.read(kansoDatabaseProvider).raw;
-      final rows = await db.query('app_preferences');
-      if (rows.isEmpty) return;
-
-      final map = <String, String>{
-        for (final row in rows)
-          row['pref_key'] as String: row['pref_value'] as String,
-      };
+      final map = await ref.read(preferencesRepositoryProvider).getAll();
+      if (map.isEmpty) return;
 
       state = KansoAppearanceSettings(
         themeStyle: KansoThemeStyle.fromKey(map[_keyThemeStyle]),
@@ -285,11 +278,7 @@ class AppearanceController extends Notifier<KansoAppearanceSettings> {
 
   Future<void> _persist(String key, String value) async {
     try {
-      final db = ref.read(kansoDatabaseProvider).raw;
-      await db.insert('app_preferences', {
-        'pref_key': key,
-        'pref_value': value,
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await ref.read(preferencesRepositoryProvider).setValue(key, value);
     } catch (_) {
       // Ignore persistence failures when running without a mounted DB (tests).
     }
