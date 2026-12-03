@@ -6,12 +6,17 @@ import '../../features/ideas/data/idea_repository.dart';
 import '../../features/journal/data/journal_repository.dart';
 import '../backup/backup_service.dart';
 import '../database/kanso_database.dart';
+import '../database/preferences_repository.dart';
 
 /// Must be overridden at app startup in [main] with the opened [KansoDatabase].
 final kansoDatabaseProvider = Provider<KansoDatabase>((ref) {
   throw UnimplementedError(
     'kansoDatabaseProvider must be overridden in ProviderScope.',
   );
+});
+
+final preferencesRepositoryProvider = Provider<PreferencesRepository>((ref) {
+  return PreferencesRepository(ref.watch(kansoDatabaseProvider));
 });
 
 final backupServiceProvider = Provider<BackupService>((ref) {

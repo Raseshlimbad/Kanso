@@ -195,11 +195,11 @@ class SettingsScreen extends ConsumerWidget {
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: KansoAppIcon.values.length,
                               gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 4,
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 96,
                                     mainAxisSpacing: 10,
                                     crossAxisSpacing: 10,
-                                    childAspectRatio: 0.84,
+                                    childAspectRatio: 0.82,
                                   ),
                               itemBuilder: (context, index) {
                                 final icon = KansoAppIcon.values[index];
@@ -442,7 +442,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              'Kanso v1.1.0 · com.rasesh.kanso · Android 17 (API 37)',
+                              'Kanso v1.1.1 · com.rasesh.kanso · Android 17 (API 37)',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: palette.textMuted,
@@ -562,7 +562,7 @@ class SettingsScreen extends ConsumerWidget {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             final palette = context.kanso;
-            final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
             return SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset + 20),
