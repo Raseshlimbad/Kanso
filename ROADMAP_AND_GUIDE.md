@@ -234,7 +234,7 @@ tests catch breakage before it reaches your phone.
    `core/router/shell/` in step 4 instead, because it imports features.)
 4. [x] **Routes as constants.** Add `kanso_routes.dart`; move the shell scaffold,
    pill dock and quick-capture sheet into `core/router/shell/`.
-5. [ ] **Split big files, one feature per branch** (largest first): Habits
+5. [x] **Split big files, one feature per branch** (largest first): Habits
    (`habits_screen.dart` 1,452 lines, `habit_value_controls.dart` 1,038),
    Settings (1,324), Journal (912), Analytics (817), Ideas (739). Move each
    `_PrivateWidget` into `presentation/widgets/`, controllers into
@@ -247,7 +247,7 @@ tests catch breakage before it reaches your phone.
    - [x] Journal (screen 912 → 375 lines; mood picker, editor, prompts, quote,
      templates and history sheets in `widgets/`). `day_snapshot_card.dart` (408) still over ~300.
    - [x] Analytics (screen 818 → 287 lines; charts split into 3 files; cards,
-     range bars and month picker in `widgets/`). Charts still need `Semantics` labels (step 7).
+     range bars and month picker in `widgets/`). Charts still need `Semantics` labels (Phase 9 accessibility).
    - [x] Ideas (screen 739 → 244 lines; card tile, slivers and sheet actions in
      `widgets/`; empty states use `KansoEmptyState`). `idea_form_sheet.dart` (389) still over ~300.
 6. [ ] **Database migrations in files.** Move the v1→v2→v3 steps from
