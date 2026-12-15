@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-15
+
+Quick capture release (build plan phase 7, the last one).
+
+### Added
+- **Share to Kanso:** share text or a link from any app and pick Kanso. Dump it here opens with the text already filled in.
+- **App-icon shortcuts:** long-press the Kanso icon for Dump an idea, Journal and Stamp book.
+- **Home-screen widget "Kanso today":** shows how many of today's rituals are stamped and the seed of the day, with a red "+ Dump an idea" button. Tap the widget to open Today.
+
+### Notes
+- All three are built into the app itself: no new packages and still no internet permission.
+
+### Tests
+- 172 tests (up from 165): reading launch addresses, splitting shared text, today's ritual count for the widget, and opening Dump it here and the Journal tab from a launch.
+
 ## [1.7.0] - 2026-12-15
 
 Journal and insights release (build plan phase 6).

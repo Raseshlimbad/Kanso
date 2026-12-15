@@ -24,6 +24,7 @@
 - **Today:** habits grouped into morning, day and night; tap to stamp a red seal, swipe for a rest day that keeps your streak, a seed of the day from your ideas, and a small nature note for the week.
 - **Idea tickets:** dump an idea in seconds, then grow it in Thinking time from seed to sprout to bloom, or turn it into a ritual or a journal entry.
 - **Journal and insights:** note the weather inside you, see the day as a ticket, flip through a monthly stamp book, and read your month as a Kanso score and a few plain sentences.
+- **Quick capture:** share text from any app into Kanso, long-press the app icon for shortcuts, and add the "Kanso today" home-screen widget.
 - **Reminders:** a gentle daily nudge per habit (skipped once it is stamped) and a weekly Thinking time reminder, all offline.
 - **Sound & feel:** four soft offline sounds with matching vibration; on a silent phone Kanso vibrates instead.
 - **Five bundled fonts** (work offline) and **eight switchable launcher icons**.

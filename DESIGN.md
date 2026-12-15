@@ -311,3 +311,12 @@ stays plain English. **No Japanese words or characters anywhere in the UI.**
   existing hero card, "What your days say" sentences with dye dots, "Your ideas
   this month" stage pills, and weekday bars with one dye per day in Ink.
 
+## 17. Quick capture (v1.8.0)
+- **Share target:** shared text opens Dump it here; a short single line fills
+  the title, longer text keeps its first line as the title and all of it as
+  the note.
+- **Shortcuts:** Dump an idea (green ticket), Journal (indigo book), Stamp book
+  (red seal), on a paper-coloured circle.
+- **Home widget "Kanso today"** (3×2, resizable): paper card `#F2EDE3`, mono
+  `TODAY` label, "4 / 6 rituals stamped" in ink, "Seed of the day: …", and a
+  seal-red "+ Dump an idea" pill. Tapping the card opens Today.

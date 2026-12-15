@@ -44,6 +44,13 @@ abstract final class KansoRoutes {
   /// Stamp book: one month of journal days with their weather.
   static const String stampBook = '$journal/$stampBookPath';
 
+  /// Opens the ideas tab with the Dump it here sheet (app shortcut, home
+  /// widget, or text shared from another app via [captureTextParam]).
+  static const String captureIdea = '/capture/idea';
+
+  /// Query parameter carrying shared text for [captureIdea].
+  static const String captureTextParam = 'text';
+
   /// Path parameter name for [habitDetail].
   static const String habitIdParam = 'habitId';
 
