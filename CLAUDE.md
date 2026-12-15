@@ -78,7 +78,9 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Steps 1–4 squash-merged into local `develop` (a1b8c12, not pushed).
 - Phase 8 step 5 done for all 5 features (controllers/ screens/ widgets/).
 - develop pushed to GitHub on 2026-12-15 up to the Analytics split (7469aa1).
-- Next up: Phase 8 steps 6–8.
+- Done: Phase 8 step 6 (schema + one file per upgrade step in `core/database/migrations/`;
+  to change the DB, follow the 4 steps at the top of `kanso_migrations.dart`).
+- Next up: Phase 8 steps 7–8.
 - Git flow Rasesh wants: branch from develop → implement → squash-merge into develop (one clean commit per chunk).
 - Local Flutter 3.50 reports ~24 `material.dart is deprecated` infos (pre-existing,
   Audit S2); CI runs with `--no-fatal-infos`, so they do not fail the build.

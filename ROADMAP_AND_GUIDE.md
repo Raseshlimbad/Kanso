@@ -250,7 +250,7 @@ tests catch breakage before it reaches your phone.
      range bars and month picker in `widgets/`). Charts still need `Semantics` labels (Phase 9 accessibility).
    - [x] Ideas (screen 739 → 244 lines; card tile, slivers and sheet actions in
      `widgets/`; empty states use `KansoEmptyState`). `idea_form_sheet.dart` (389) still over ~300.
-6. [ ] **Database migrations in files.** Move the v1→v2→v3 steps from
+6. [x] **Database migrations in files.** Move the v1→v2→v3 steps from
    `kanso_database.dart` into `core/database/migrations/`, with a test that
    upgrades a v1 database to the latest version without data loss.
 7. [ ] **Domain unit tests.** Streaks, analytics date ranges (leap years,
