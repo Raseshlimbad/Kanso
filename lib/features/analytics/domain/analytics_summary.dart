@@ -58,6 +58,7 @@ class DateRangeAnalytics {
     required this.ideasCapturedCount,
     required this.bestWeekday,
     this.topMoodInsight,
+    this.ideaStageCounts = const {},
   });
 
   final String startDate;
@@ -84,4 +85,8 @@ class DateRangeAnalytics {
   final int? bestWeekday;
 
   final HabitMoodInsight? topMoodInsight;
+
+  /// Ideas dumped in this window, counted by their stage today
+  /// (`IdeaStage.name` -> count).
+  final Map<String, int> ideaStageCounts;
 }

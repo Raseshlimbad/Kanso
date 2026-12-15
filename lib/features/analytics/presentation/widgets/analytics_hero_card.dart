@@ -35,7 +35,7 @@ class AnalyticsHeroCard extends StatelessWidget {
                   Row(
                     children: [
                       _KpiMiniTile(
-                        label: 'Avg Mood',
+                        label: 'Avg Weather',
                         value: moodText,
                         rawAccent: KansoColors.powderSky,
                       ),

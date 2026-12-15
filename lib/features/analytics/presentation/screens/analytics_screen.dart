@@ -6,10 +6,13 @@ import '../../../../core/router/kanso_routes.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/ui/kanso_ui.dart';
 import '../../domain/analytics_chart_summaries.dart';
+import '../../domain/analytics_insights.dart';
 import '../controllers/analytics_controller.dart';
 import '../widgets/analytics_habit_breakdown_card.dart';
 import '../widgets/analytics_hero_card.dart';
-import '../widgets/analytics_insight_banner.dart';
+import '../widgets/analytics_ideas_moved_card.dart';
+import '../widgets/analytics_insights_card.dart';
+import '../widgets/analytics_score_card.dart';
 import '../widgets/analytics_range_bars.dart';
 import '../widgets/month_year_picker_dialog.dart';
 import '../widgets/daily_trend_chart.dart';
@@ -116,9 +119,21 @@ class AnalyticsScreen extends ConsumerWidget {
                         summary.journalEntriesCount > 0 ||
                         summary.ideasCapturedCount > 0;
 
+                    final score = kansoScore(summary);
+                    final previous =
+                        ref.watch(previousAnalyticsProvider).valueOrNull;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        AnalyticsScoreCard(
+                          score: score,
+                          previousScore:
+                              previous == null
+                                  ? null
+                                  : kansoScore(previous.summary),
+                          previousLabel: previous?.label,
+                        ),
+                        const SizedBox(height: 14),
                         AnalyticsHeroCard(
                           summary: summary,
                           bestWeekdayName:
@@ -161,15 +176,20 @@ class AnalyticsScreen extends ConsumerWidget {
                             ),
                           ),
                         ] else ...[
-                          if (summary.topMoodInsight != null ||
-                              summary.bestWeekday != null) ...[
+                          if (insightSentences(summary).isNotEmpty) ...[
                             const SizedBox(height: 14),
-                            AnalyticsInsightBanner(
-                              summary: summary,
-                              bestWeekdayName:
-                                  summary.bestWeekday != null
-                                      ? _weekdayNames[summary.bestWeekday!]!
-                                      : null,
+                            AnalyticsInsightsCard(
+                              sentences: insightSentences(summary),
+                            ),
+                          ],
+                          if (summary.ideaStageCounts.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            AnalyticsIdeasMovedCard(
+                              stageCounts: summary.ideaStageCounts,
+                              title:
+                                  filter.mode == AnalyticsFilterMode.monthly
+                                      ? 'Your ideas this month'
+                                      : 'Your ideas in this window',
                             ),
                           ],
                           const SizedBox(height: 14),

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-15
+
+Journal and insights release (build plan phase 6).
+
+### Added
+- **Inner weather:** the journal asks "What was the weather inside you?" with Stormy, Rainy, Cloudy, Sunny and Rainbow, each in its own colour. Older moods carry over (Rough is now Stormy, Great is now Rainbow).
+- **Day ticket:** a small ticket at the top of the journal shows how many rituals you stamped and ideas you dumped that day, with the day's weather.
+- **Stamp book:** a month of journal days, each with its weather. See your stamps, your usual weather and your longest run in a row; tap a day to read a line from it and open it. Open it from the day ticket or the ⋮ menu.
+- **Kanso score:** one number for the month (70% rituals done, 30% inner weather), a nature line like "Steady, like a slow river." and how it moved since last month.
+- **What your days say:** plain sentences, such as which habit brings sunnier weather, your strongest and weakest weekday, and how many days you wrote.
+- **Your ideas this month:** seeds, sprouts and blooms from the ideas you dumped.
+
+### Changed
+- The weekday rhythm bars use a natural dye per day in Kanso Ink. "Avg Mood" is now "Avg Weather".
+- No database change: the weather is the same 1 to 5 score as before.
+
+### Tests
+- 165 tests (up from 150): stamp book month maths, score and sentences, the stamp book screen, the day ticket, and 200% text checks.
+
 ## [1.6.0] - 2026-12-15
 
 Idea tickets release (build plan phase 5).

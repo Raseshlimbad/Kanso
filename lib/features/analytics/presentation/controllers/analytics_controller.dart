@@ -142,3 +142,57 @@ class AnalyticsController extends AsyncNotifier<DateRangeAnalytics> {
     ref.invalidateSelf();
   }
 }
+
+/// The window just before the one on screen, for "+9 since November".
+class PreviousAnalytics {
+  const PreviousAnalytics({required this.summary, required this.label});
+
+  final DateRangeAnalytics summary;
+
+  /// "November", or "the 30 days before" for a custom range.
+  final String label;
+}
+
+/// Analytics for the window before the current filter.
+final previousAnalyticsProvider = FutureProvider.autoDispose<PreviousAnalytics>(
+  (ref) async {
+    final filter = ref.watch(analyticsFilterProvider);
+    final repo = ref.read(analyticsRepositoryProvider);
+    if (filter.mode == AnalyticsFilterMode.monthly) {
+      final prev = DateTime(filter.year, filter.month - 1);
+      final summary = await repo.getMonthlyAnalytics(
+        year: prev.year,
+        month: prev.month,
+      );
+      return PreviousAnalytics(
+        summary: summary,
+        label: monthNames[prev.month - 1],
+      );
+    }
+    final days =
+        DateKey.rangeInclusive(filter.customStart, filter.customEnd).length;
+    final end = DateKey.addDays(filter.customStart, -1);
+    final start = DateKey.addDays(end, 1 - days);
+    final summary = await repo.getRangeAnalytics(start: start, end: end);
+    return PreviousAnalytics(
+      summary: summary,
+      label: 'the $days ${days == 1 ? 'day' : 'days'} before',
+    );
+  },
+);
+
+/// English month names, January first.
+const List<String> monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];

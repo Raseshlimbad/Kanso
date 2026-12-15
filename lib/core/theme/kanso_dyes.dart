@@ -14,6 +14,9 @@ abstract final class KansoDyes {
   static const Color celadon = Color(0xFF3E9C8F);
   static const Color vermilion = Color(0xFFC23B22);
 
+  /// Grey-brown of a cloudy day (journal weather only).
+  static const Color stone = Color(0xFF6E6A5E);
+
   /// Stored hex values offered in the habit builder, with their names.
   static const List<(String, String)> named = [
     ('#2E5AA7', 'Indigo'),

@@ -66,7 +66,7 @@ class _MoodTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Mood: ${mood.label}',
+      label: 'Weather: ${mood.label}',
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),

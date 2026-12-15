@@ -19,6 +19,7 @@ List<Override> fakeControllerOverrides() => [
   analyticsControllerProvider.overrideWith(FakeAnalyticsController.new),
   settingsControllerProvider.overrideWith(FakeSettingsController.new),
   seedOfTheDayProvider.overrideWith((ref) async => null),
+  previousAnalyticsProvider.overrideWith(fakePreviousAnalytics),
 ];
 
 /// Starts the whole Kanso app inside a widget test and waits until it is idle.

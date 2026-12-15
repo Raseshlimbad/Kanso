@@ -21,14 +21,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Rough'), findsOneWidget);
-    expect(find.text('Great'), findsOneWidget);
+    expect(find.text('Stormy'), findsOneWidget);
+    expect(find.text('Rainbow'), findsOneWidget);
 
-    await tester.tap(find.text('Good'));
+    await tester.tap(find.text('Sunny'));
     await tester.pumpAndSettle();
     expect(selected, 4);
 
-    await tester.tap(find.text('Good'));
+    await tester.tap(find.text('Sunny'));
     await tester.pumpAndSettle();
     expect(selected, isNull);
   });
