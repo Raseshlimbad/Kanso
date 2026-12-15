@@ -73,6 +73,7 @@ class Habit {
     this.category = 'Personal',
     this.timeOfDay = HabitTimeOfDay.anytime,
     this.restDaysPerMonth = defaultRestDaysPerMonth,
+    this.reminderMinute,
     this.isArchived = false,
     required this.createdAt,
     required this.updatedAt,
@@ -90,6 +91,10 @@ class Habit {
   final String category;
   final HabitTimeOfDay timeOfDay;
   final int restDaysPerMonth;
+
+  /// Daily reminder time as minutes after midnight (7:30 is 450), or null
+  /// when the habit has no reminder.
+  final int? reminderMinute;
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -106,6 +111,8 @@ class Habit {
     String? category,
     HabitTimeOfDay? timeOfDay,
     int? restDaysPerMonth,
+    int? reminderMinute,
+    bool clearReminder = false,
     bool? isArchived,
     DateTime? updatedAt,
   }) {
@@ -122,6 +129,8 @@ class Habit {
       category: category ?? this.category,
       timeOfDay: timeOfDay ?? this.timeOfDay,
       restDaysPerMonth: restDaysPerMonth ?? this.restDaysPerMonth,
+      reminderMinute:
+          clearReminder ? null : (reminderMinute ?? this.reminderMinute),
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -153,6 +162,7 @@ class Habit {
       'category': category,
       'time_of_day': timeOfDay.name,
       'rest_days_per_month': restDaysPerMonth,
+      'reminder_minute': reminderMinute,
       'is_archived': isArchived ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -186,6 +196,7 @@ class Habit {
       timeOfDay: HabitTimeOfDay.fromName(map['time_of_day'] as String?),
       restDaysPerMonth:
           (map['rest_days_per_month'] as int?) ?? defaultRestDaysPerMonth,
+      reminderMinute: map['reminder_minute'] as int?,
       isArchived: (map['is_archived'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at']! as String),
       updatedAt: DateTime.parse(map['updated_at']! as String),

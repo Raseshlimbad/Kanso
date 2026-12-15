@@ -7,7 +7,7 @@ import '../../../../helpers/pump_kanso_app.dart';
 
 void main() {
   testWidgets(
-    'Settings lists five sub-pages; Appearance shows all three styles',
+    'Settings lists six sub-pages; Appearance shows all three styles',
     (tester) async {
       await pumpKansoApp(tester);
       await tester.tap(
@@ -23,6 +23,7 @@ void main() {
       for (final title in [
         'Appearance',
         'Sound & feel',
+        'Reminders',
         'Data & backup',
         'Archived habits',
         'About & privacy',
@@ -63,6 +64,30 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bell'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Reminders shows Thinking time and its day and time', (
+    tester,
+  ) async {
+    await pumpKansoApp(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HabitsScreen),
+        matching: find.byTooltip('Settings & backup'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Weekly Thinking time'), findsOneWidget);
+    expect(find.text('Sun'), findsNothing);
+    await tester.tap(find.text('Weekly Thinking time'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sun'), findsOneWidget);
+    expect(find.text('10:00'), findsOneWidget);
+    expect(find.textContaining('No habit has a reminder yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

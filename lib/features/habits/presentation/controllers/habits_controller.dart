@@ -204,6 +204,7 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     String category = 'Personal',
     HabitTimeOfDay timeOfDay = HabitTimeOfDay.anytime,
     int restDaysPerMonth = defaultRestDaysPerMonth,
+    int? reminderMinute,
   }) async {
     final repo = ref.read(habitRepositoryProvider);
     await repo.createHabit(
@@ -217,6 +218,7 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
       category: category,
       timeOfDay: timeOfDay,
       restDaysPerMonth: restDaysPerMonth,
+      reminderMinute: reminderMinute,
     );
     await refresh();
   }

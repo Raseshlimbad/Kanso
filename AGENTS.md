@@ -22,9 +22,10 @@ Use the right model tier for each phase of work:
 - **Zero-Android-Studio Workflow:** All `.apk` and `.aab` builds run in **GitHub Actions CI/CD** (`.github/workflows/ci.yml` and `.github/workflows/android-build.yml`). Do not assume Android Studio or a USB-connected device is available locally.
 - **100% Offline-First:**
   - `AndroidManifest.xml` must **never** add `android.permission.INTERNET`.
-  - All persistence is local SQLite (`sqflite` + `sqflite_common_ffi` for tests, currently `schemaVersion = 4`).
+  - All persistence is local SQLite (`sqflite` + `sqflite_common_ffi` for tests, currently `schemaVersion = 5`).
   - All typography families are bundled offline in `assets/fonts/`: the 5 user-selectable fonts (`Outfit`, `BricolageGrotesque`, `Fraunces`, `Syne`, `JetBrainsMono`) plus `ShipporiMincho` (Kanso Ink headings, subset to English letters). Never re-introduce runtime font downloads.
   - Sounds are 4 bundled `.ogg` files in `assets/sounds/`, played natively through the `com.rasesh.kanso/feel` `MethodChannel` (SoundPool + Vibrator, `VIBRATE` permission only).
+  - Reminders are native too: `com.rasesh.kanso/reminders` `MethodChannel` → `KansoReminders.kt` (AlarmManager inexact `setAndAllowWhileIdle`, no exact-alarm permission; `POST_NOTIFICATIONS` + `RECEIVE_BOOT_COMPLETED`). Flutter sends the full list via `reminderSyncProvider` whenever habits or Thinking time change.
   - All 8 switchable Android adaptive launcher icons run natively via `<activity-alias>` in `AndroidManifest.xml` and the `com.rasesh.kanso/app_icon` Kotlin `MethodChannel`.
 
 ---

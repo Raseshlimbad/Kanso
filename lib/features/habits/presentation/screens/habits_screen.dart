@@ -378,6 +378,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           category: result.category,
           timeOfDay: result.timeOfDay,
           restDaysPerMonth: result.restDaysPerMonth,
+          reminderMinute: result.reminderMinute,
         );
   }
 }

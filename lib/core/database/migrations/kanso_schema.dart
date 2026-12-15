@@ -20,6 +20,7 @@ Future<void> createLatestSchema(Database db) async {
       category TEXT NOT NULL DEFAULT 'Personal',
       time_of_day TEXT NOT NULL DEFAULT 'anytime',
       rest_days_per_month INTEGER NOT NULL DEFAULT 2,
+      reminder_minute INTEGER,
       is_archived INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL

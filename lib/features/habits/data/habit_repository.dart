@@ -44,6 +44,7 @@ class HabitRepository {
     String category = 'Personal',
     HabitTimeOfDay timeOfDay = HabitTimeOfDay.anytime,
     int restDaysPerMonth = defaultRestDaysPerMonth,
+    int? reminderMinute,
   }) async {
     final now = DateTime.now().toUtc();
     final habit = Habit(
@@ -59,6 +60,7 @@ class HabitRepository {
       category: category.trim().isEmpty ? 'Personal' : category.trim(),
       timeOfDay: timeOfDay,
       restDaysPerMonth: restDaysPerMonth,
+      reminderMinute: reminderMinute,
       createdAt: now,
       updatedAt: now,
     );

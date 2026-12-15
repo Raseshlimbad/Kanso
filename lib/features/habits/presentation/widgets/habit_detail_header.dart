@@ -1,3 +1,4 @@
+import '../../../../core/reminders/reminder_spec.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,7 +55,12 @@ class HabitDetailHeader extends StatelessWidget {
               const SizedBox(width: KansoSpace.xxs),
               Flexible(
                 child: Text(
-                  '${time.label} · ${habit.parameterType.label}'.toUpperCase(),
+                  [
+                    time.label,
+                    habit.parameterType.label,
+                    if (habit.reminderMinute != null)
+                      'Reminder ${formatReminderMinute(habit.reminderMinute!)}',
+                  ].join(' · ').toUpperCase(),
                   style: textTheme.labelSmall?.copyWith(
                     fontFamily: KansoTypography.inkMonoFamily,
                   ),
