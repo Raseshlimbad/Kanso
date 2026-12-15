@@ -69,7 +69,7 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.1.1+12 (pubspec). Last changelog entry: 2026-12-03.
+- Version: 1.2.0+13 (pubspec), released 2026-12-15 as GitHub release v1.2.0.
 - Now working on: plan for v1.2 restructure + v1.3 UX redesign (docs only so far).
 - Done: Phase 8 step 1 (test helpers in `test/helpers/`, tests mirror `lib/`, 13 tests).
 - Done: Phase 8 step 2 (`lib/core/theme/kanso_tokens.dart`; not used by screens yet).

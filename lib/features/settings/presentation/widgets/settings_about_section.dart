@@ -37,7 +37,7 @@ class SettingsAboutSection extends ConsumerWidget {
             const _PrivacyLine('03.', 'Only you have access to it'),
             const SizedBox(height: 14),
             Text(
-              'Kanso v1.1.1 · com.rasesh.kanso · Android 17 (API 37)',
+              'Kanso v1.2.0 · com.rasesh.kanso · Android 17 (API 37)',
               style: TextStyle(fontSize: 11, color: palette.textMuted),
             ),
           ],

@@ -1,7 +1,7 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v1.1.1` released. Next: **v1.2 restructure** (cleaner code, same app) then **v1.3 UX redesign**. See [ROADMAP_AND_GUIDE.md](./ROADMAP_AND_GUIDE.md) Phases 8–9.  
+> **Status:** `v1.2.0` released (restructure: cleaner code, same app). Next: **v1.3 UX redesign**. See [ROADMAP_AND_GUIDE.md](./ROADMAP_AND_GUIDE.md) Phase 9.  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
 **Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with two original theme styles, **Kanso Pastel** and **Pure Monochrome**, to help you stay organized, motivated, and reflective.
@@ -89,4 +89,5 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | 2026-11-29 | Phase 6 (Backup & Polish) | Added offline JSON `BackupService` (local snapshots, clipboard export, validated Merge/Replace import), `SettingsScreen` (data overview, saved backups, archived habits manager, reset), Archive action in `HabitDetailScreen`, and round-trip backup tests. |
 | 2026-11-29 | v1.0.0 – v1.1.0 | Two theme styles (Kanso Pastel, Pure Monochrome), 5 bundled fonts, 8 launcher icons, 18 pastels. |
 | 2026-12-03 | v1.1.1 | Architecture, static analysis and responsive layout fixes from the first audit. |
+| 2026-12-15 | v1.2.0 | Phase 8 restructure: feature folders, shared UI kit, migrations in files, 83 tests, Merge-restore and daylight-saving date fixes, `material_ui`, strict CI. |
 | 2026-12-15 | Planning | Audit #2 and plan for the v1.2 restructure and v1.3 UX redesign (`Audit.md`, `DESIGN.md` Part II, roadmap Phases 8–9). |
