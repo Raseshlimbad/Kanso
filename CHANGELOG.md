@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Habits tab is now "Today"** (calendar icon). Today's habits come first; the category rings and Today's Read moved into a **Summary** section below the list, closed by default and remembered between visits.
 - **Easier-to-read grey text:** the faint "muted" text color is darker in every theme and now meets the 4.5 : 1 contrast guideline.
 
+- **Habit detail has three tabs:** Overview (that day's log and note, streaks, heatmap), Calendar (month view to fill in past days) and Notes (with a count). Edit, Archive and Delete moved into a ⋮ menu in the top bar.
+
 ### Fixed
 - Category rings and Today's Read no longer overflow at very large text sizes.
 
