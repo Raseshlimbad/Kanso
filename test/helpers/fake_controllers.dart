@@ -8,7 +8,7 @@ import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
-import 'package:kanso/features/settings/presentation/settings_controller.dart';
+import 'package:kanso/features/settings/presentation/controllers/settings_controller.dart';
 
 // Fake controllers that return fixed sample data, so widget tests run
 // without a real database and always show the same content.
@@ -214,4 +214,52 @@ class FakeHabitsWithDataController extends HabitsController {
       },
     );
   }
+}
+
+/// Settings controller with one archived habit and one saved backup.
+/// Records which actions were called so tests can check them.
+class FakeSettingsWithDataController extends SettingsController {
+  final List<String> unarchived = [];
+  final List<String> deletedBackups = [];
+  int resetCalls = 0;
+
+  static final Habit archivedHabit = Habit(
+    id: 'h-old',
+    name: 'Cold showers',
+    isArchived: true,
+    createdAt: DateTime(2026, 11, 1),
+    updatedAt: DateTime(2026, 11, 1),
+  );
+
+  @override
+  Future<SettingsViewState> build() async {
+    return SettingsViewState(
+      overview: const DataOverviewCounts(
+        activeHabits: 3,
+        archivedHabits: 1,
+        habitLogs: 24,
+        ideas: 7,
+        journals: 10,
+      ),
+      archivedHabits: [archivedHabit],
+      savedBackups: [
+        LocalBackupFile(
+          filePath: '/tmp/kanso-backup-1.json',
+          fileName: 'kanso-backup-1.json',
+          modifiedAt: DateTime(2026, 12, 14, 9, 30),
+          sizeBytes: 2048,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> unarchiveHabit(String habitId) async => unarchived.add(habitId);
+
+  @override
+  Future<void> deleteLocalBackup(String filePath) async =>
+      deletedBackups.add(filePath);
+
+  @override
+  Future<void> resetAllData() async => resetCalls++;
 }

@@ -8,7 +8,7 @@ import 'package:kanso/core/router/app_router.dart';
 import 'package:kanso/core/router/kanso_routes.dart';
 import 'package:kanso/core/router/shell/floating_pill_nav_bar.dart';
 import 'package:kanso/features/journal/presentation/journal_screen.dart';
-import 'package:kanso/features/settings/presentation/settings_screen.dart';
+import 'package:kanso/features/settings/presentation/screens/settings_screen.dart';
 
 import '../../helpers/pump_kanso_app.dart';
 

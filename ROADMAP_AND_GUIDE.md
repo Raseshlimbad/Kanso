@@ -243,7 +243,8 @@ tests catch breakage before it reaches your phone.
    - [x] Habits (screen 1,452 → 340 lines; detail 550 → 419; value controls
      split into 4 files). Still over ~300: `habit_calendar_view.dart` (508),
      `habit_form_sheet.dart` (480), `habit_log_sheet.dart` (478).
-   - [ ] Settings · [ ] Journal · [ ] Analytics · [ ] Ideas
+   - [x] Settings (screen 1,324 → 106 lines; 6 section files + `settings_actions.dart`)
+   - [ ] Journal · [ ] Analytics · [ ] Ideas
 6. [ ] **Database migrations in files.** Move the v1→v2→v3 steps from
    `kanso_database.dart` into `core/database/migrations/`, with a test that
    upgrades a v1 database to the latest version without data loss.

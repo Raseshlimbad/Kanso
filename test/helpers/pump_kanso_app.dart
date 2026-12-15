@@ -5,7 +5,7 @@ import 'package:kanso/features/analytics/presentation/analytics_controller.dart'
 import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/presentation/journal_controller.dart';
-import 'package:kanso/features/settings/presentation/settings_controller.dart';
+import 'package:kanso/features/settings/presentation/controllers/settings_controller.dart';
 
 import 'fake_controllers.dart';
 
