@@ -10,6 +10,17 @@ abstract final class KansoRoutes {
   static const String analytics = '/analytics';
   static const String settings = '/settings';
 
+  /// Settings sub-pages (relative child paths of [settings]).
+  static const String settingsAppearancePath = 'appearance';
+  static const String settingsDataPath = 'data';
+  static const String settingsArchivedPath = 'archived';
+  static const String settingsAboutPath = 'about';
+
+  static const String settingsAppearance = '$settings/$settingsAppearancePath';
+  static const String settingsData = '$settings/$settingsDataPath';
+  static const String settingsArchived = '$settings/$settingsArchivedPath';
+  static const String settingsAbout = '$settings/$settingsAboutPath';
+
   /// Path parameter name for [habitDetail].
   static const String habitIdParam = 'habitId';
 

@@ -6,6 +6,7 @@ import '../../features/habits/presentation/screens/habit_detail_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/ideas/presentation/screens/ideas_screen.dart';
 import '../../features/journal/presentation/screens/journal_screen.dart';
+import '../../features/settings/presentation/screens/settings_page_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import 'kanso_routes.dart';
 import 'shell/kanso_shell_scaffold.dart';
@@ -17,6 +18,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: KansoRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+        routes: [
+          for (final page in SettingsPage.values)
+            GoRoute(
+              path: page.path,
+              builder: (context, state) => SettingsPageScreen(page: page),
+            ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

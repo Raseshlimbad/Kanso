@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:kanso/features/journal/presentation/screens/journal_screen.dart';
-import 'package:kanso/features/settings/presentation/screens/settings_screen.dart';
+import 'package:kanso/features/settings/presentation/screens/settings_page_screen.dart';
 
 import '../helpers/pump_kanso_app.dart';
 
@@ -86,6 +86,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
+      await tester.tap(find.text('Appearance'));
+      await tester.pumpAndSettle();
       expect(find.text('Pure Monochrome'), findsOneWidget);
       expect(find.text('Auto (Device)'), findsOneWidget);
 
@@ -97,7 +99,7 @@ void main() {
       final settingsScroll =
           find
               .descendant(
-                of: find.byType(SettingsScreen),
+                of: find.byType(SettingsPageScreen),
                 matching: find.byType(Scrollable),
               )
               .first;
@@ -109,15 +111,27 @@ void main() {
       expect(find.text('Kanso Geometric'), findsOneWidget);
       expect(find.text('Bricolage'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('APP ICON · LAUNCHER STYLE'),
+        find.text('APP ICON'),
         250,
         scrollable: settingsScroll,
       );
-      expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
+      expect(find.text('APP ICON'), findsOneWidget);
+
+      // Back to the main list, then into Data & backup.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Data & backup'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
-        scrollable: settingsScroll,
+        scrollable:
+            find
+                .descendant(
+                  of: find.byType(SettingsPageScreen),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
       );
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
