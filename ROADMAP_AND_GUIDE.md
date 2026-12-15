@@ -275,7 +275,7 @@ Rasesh's decision before work starts.
    Summary card (§8.2).
 4. [x] **Habit detail:** Overview / Calendar / Notes tabs, overflow menu (§8.3).
 5. [x] **Journal:** editor first, collapsible Day Snapshot (§8.5).
-6. [ ] **Ideas:** pinned search, discoverable card actions (§8.4).
+6. [x] **Ideas:** pinned search, discoverable card actions (§8.4).
 7. [ ] **Analytics:** new reading order and text summaries per chart (§8.6).
 8. [ ] **Settings:** split into sub-pages (§8.7).
 9. [ ] **Quality gate:** run the `DESIGN.md` §9 checklist on every screen in all

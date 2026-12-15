@@ -95,143 +95,144 @@ class _IdeasScreenState extends ConsumerState<IdeasScreen> {
             final pinned = viewState.pinnedIdeas;
             final others = viewState.unpinnedIdeas;
 
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) {
-                        ref.read(ideaSearchQueryProvider.notifier).state =
-                            value;
-                      },
-                      decoration: InputDecoration(
-                        hintText: 'Search ideas, thoughts, or tags…',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                        suffixIcon:
-                            searchQuery.isEmpty
-                                ? null
-                                : IconButton(
-                                  tooltip: 'Clear search',
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    ref
-                                        .read(ideaSearchQueryProvider.notifier)
-                                        .state = '';
-                                  },
-                                ),
-                        isDense: true,
-                        filled: true,
-                        fillColor: palette.bgCard,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: palette.borderHairline),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: palette.borderHairline),
-                        ),
+            // Search and tag chips stay put above the scrolling cards.
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      ref.read(ideaSearchQueryProvider.notifier).state = value;
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search ideas, thoughts, or tags…',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      suffixIcon:
+                          searchQuery.isEmpty
+                              ? null
+                              : IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  ref
+                                      .read(ideaSearchQueryProvider.notifier)
+                                      .state = '';
+                                },
+                              ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: palette.bgCard,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: palette.borderHairline),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: palette.borderHairline),
                       ),
                     ),
                   ),
                 ),
                 if (viewState.allTags.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 44,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        children: [
+                  SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: const Text('All'),
+                            selected: viewState.selectedTag == null,
+                            onSelected: (_) {
+                              ref.read(selectedIdeaTagProvider.notifier).state =
+                                  null;
+                            },
+                          ),
+                        ),
+                        for (final tag in viewState.allTags)
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
-                              label: const Text('All'),
-                              selected: viewState.selectedTag == null,
+                              label: Text('#$tag'),
+                              selected: viewState.selectedTag == tag,
                               onSelected: (_) {
                                 ref
-                                    .read(selectedIdeaTagProvider.notifier)
-                                    .state = null;
+                                        .read(selectedIdeaTagProvider.notifier)
+                                        .state =
+                                    viewState.selectedTag == tag ? null : tag;
                               },
                             ),
                           ),
-                          for (final tag in viewState.allTags)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text('#$tag'),
-                                selected: viewState.selectedTag == tag,
-                                onSelected: (_) {
-                                  ref
-                                      .read(selectedIdeaTagProvider.notifier)
-                                      .state = viewState.selectedTag == tag
-                                          ? null
-                                          : tag;
-                                },
-                              ),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
-                if (viewState.filteredIdeas.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: KansoEmptyState(
-                      icon: Icons.search_off_rounded,
-                      title: 'No matching ideas',
-                      actionLabel: 'Clear filters',
-                      actionIcon: Icons.restart_alt_rounded,
-                      onAction: () {
-                        _searchController.clear();
-                        ref.read(ideaSearchQueryProvider.notifier).state = '';
-                        ref.read(selectedIdeaTagProvider.notifier).state = null;
-                      },
-                    ),
-                  )
-                else ...[
-                  if (pinned.isNotEmpty) ...[
-                    const IdeaSectionHeaderSliver(label: 'Pinned'),
-                    IdeaCardsSliver(
-                      cards: pinned,
-                      isGridView: isGridView,
-                      allTags: viewState.allTags,
-                      onTapCard:
-                          (card) => openEditIdeaSheet(
-                            context,
-                            ref,
-                            card,
-                            viewState.allTags,
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      if (viewState.filteredIdeas.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: KansoEmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: 'No matching ideas',
+                            actionLabel: 'Clear filters',
+                            actionIcon: Icons.restart_alt_rounded,
+                            onAction: () {
+                              _searchController.clear();
+                              ref.read(ideaSearchQueryProvider.notifier).state =
+                                  '';
+                              ref.read(selectedIdeaTagProvider.notifier).state =
+                                  null;
+                            },
                           ),
-                      onLongPressCard:
-                          (card) => showIdeaQuickActions(context, ref, card),
-                    ),
-                  ],
-                  if (others.isNotEmpty) ...[
-                    if (pinned.isNotEmpty)
-                      const IdeaSectionHeaderSliver(label: 'Others'),
-                    IdeaCardsSliver(
-                      cards: others,
-                      isGridView: isGridView,
-                      allTags: viewState.allTags,
-                      onTapCard:
-                          (card) => openEditIdeaSheet(
-                            context,
-                            ref,
-                            card,
-                            viewState.allTags,
+                        )
+                      else ...[
+                        if (pinned.isNotEmpty) ...[
+                          const IdeaSectionHeaderSliver(label: 'Pinned'),
+                          IdeaCardsSliver(
+                            cards: pinned,
+                            isGridView: isGridView,
+                            allTags: viewState.allTags,
+                            onTapCard:
+                                (card) => openEditIdeaSheet(
+                                  context,
+                                  ref,
+                                  card,
+                                  viewState.allTags,
+                                ),
+                            onLongPressCard:
+                                (card) =>
+                                    showIdeaQuickActions(context, ref, card),
                           ),
-                      onLongPressCard:
-                          (card) => showIdeaQuickActions(context, ref, card),
-                    ),
-                  ],
-                  const SliverToBoxAdapter(child: SizedBox(height: 112)),
-                ],
+                        ],
+                        if (others.isNotEmpty) ...[
+                          if (pinned.isNotEmpty)
+                            const IdeaSectionHeaderSliver(label: 'Others'),
+                          IdeaCardsSliver(
+                            cards: others,
+                            isGridView: isGridView,
+                            allTags: viewState.allTags,
+                            onTapCard:
+                                (card) => openEditIdeaSheet(
+                                  context,
+                                  ref,
+                                  card,
+                                  viewState.allTags,
+                                ),
+                            onLongPressCard:
+                                (card) =>
+                                    showIdeaQuickActions(context, ref, card),
+                          ),
+                        ],
+                        const SliverToBoxAdapter(child: SizedBox(height: 112)),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             );
           },

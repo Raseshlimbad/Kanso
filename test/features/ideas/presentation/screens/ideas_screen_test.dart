@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kanso/core/ui/kanso_ui.dart';
 import 'package:kanso/features/ideas/presentation/controllers/ideas_controller.dart';
 import 'package:kanso/features/ideas/presentation/screens/ideas_screen.dart';
@@ -54,6 +55,44 @@ void main() {
 
     expect(find.text('Unpin idea'), findsOneWidget);
     expect(find.text('Copy text'), findsOneWidget);
+  });
+
+  testWidgets('the ⋮ button on a card opens the same quick actions', (
+    tester,
+  ) async {
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Ideas');
+
+    await tester.tap(find.byTooltip('Idea actions').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Copy text'), findsOneWidget);
+  });
+
+  testWidgets('search stays visible while the cards scroll', (tester) async {
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Ideas');
+
+    final searchTop = tester.getTopLeft(find.byType(TextField)).dy;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(TextField)).dy, searchTop);
+  });
+
+  testWidgets('Ideas fit a phone at 200% text in grid and list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Ideas');
+    final grid = find.byTooltip('Switch to list view');
+    final list = find.byTooltip('Switch to grid view');
+    await tester.tap(grid.evaluate().isNotEmpty ? grid : list);
+    await tester.pumpAndSettle();
+    // Any overflow is reported by the framework and fails the test.
   });
 
   testWidgets('layout toggle switches between grid and list', (tester) async {
