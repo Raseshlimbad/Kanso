@@ -28,47 +28,38 @@ class SettingsAppearanceSection extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Choose soft Kanso pastels or pure black & white Pure Monochrome.',
+              'Kanso Ink (paper and a red seal), soft Kanso Pastel, or pure black & white.',
               style: TextStyle(fontSize: 12.5, color: palette.textSecondary),
             ),
             const SizedBox(height: 12),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _ThemeStyleTile(
-                    style: KansoThemeStyle.pastel,
-                    selected: appearance.themeStyle == KansoThemeStyle.pastel,
-                    onTap:
-                        () => unawaited(
-                          appearanceCtrl.setThemeStyle(KansoThemeStyle.pastel),
-                        ),
+                for (final style in KansoThemeStyle.values) ...[
+                  Expanded(
+                    child: _ThemeStyleTile(
+                      style: style,
+                      selected: appearance.themeStyle == style,
+                      onTap:
+                          () => unawaited(appearanceCtrl.setThemeStyle(style)),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _ThemeStyleTile(
-                    style: KansoThemeStyle.monochrome,
-                    selected:
-                        appearance.themeStyle == KansoThemeStyle.monochrome,
-                    onTap:
-                        () => unawaited(
-                          appearanceCtrl.setThemeStyle(
-                            KansoThemeStyle.monochrome,
-                          ),
-                        ),
-                  ),
-                ),
+                  if (style != KansoThemeStyle.values.last)
+                    const SizedBox(width: 8),
+                ],
               ],
             ),
             const SizedBox(height: 18),
             Text('Brightness', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text(
-              appearance.themeStyle == KansoThemeStyle.monochrome
-                  ? 'Inverts pure white and black automatically across Light, Dark, or your device setting.'
-                  : 'Switch between airy Light mode, calm Dark Pastel, or follow your device.',
-              style: TextStyle(fontSize: 12.5, color: palette.textSecondary),
-            ),
+            Text(switch (appearance.themeStyle) {
+              KansoThemeStyle.monochrome =>
+                'Inverts pure white and black automatically across Light, Dark, or your device setting.',
+              KansoThemeStyle.ink =>
+                'Light is Paper, Dark is Ink night. Or follow your device.',
+              KansoThemeStyle.pastel =>
+                'Switch between airy Light mode, calm Dark Pastel, or follow your device.',
+            }, style: TextStyle(fontSize: 12.5, color: palette.textSecondary)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -108,20 +99,26 @@ class _ThemeStyleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
-    final swatches =
-        style == KansoThemeStyle.pastel
-            ? const [
-              KansoColors.matchaSage,
-              KansoColors.powderSky,
-              KansoColors.warmPeach,
-              KansoColors.softLavender,
-            ]
-            : const [
-              Color(0xFF000000),
-              Color(0xFF555555),
-              Color(0xFFB5B5B5),
-              Color(0xFFFFFFFF),
-            ];
+    final swatches = switch (style) {
+      KansoThemeStyle.ink => const [
+        Color(0xFFF2EDE3),
+        Color(0xFF1B1A17),
+        Color(0xFFC23B22),
+        Color(0xFF2E5AA7),
+      ],
+      KansoThemeStyle.pastel => const [
+        KansoColors.matchaSage,
+        KansoColors.powderSky,
+        KansoColors.warmPeach,
+        KansoColors.softLavender,
+      ],
+      KansoThemeStyle.monochrome => const [
+        Color(0xFF000000),
+        Color(0xFF555555),
+        Color(0xFFB5B5B5),
+        Color(0xFFFFFFFF),
+      ],
+    };
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -149,8 +146,8 @@ class _ThemeStyleTile extends StatelessWidget {
               children: [
                 for (final c in swatches) ...[
                   Container(
-                    width: 14,
-                    height: 14,
+                    width: 12,
+                    height: 12,
                     decoration: BoxDecoration(
                       color: c,
                       shape: BoxShape.circle,
@@ -160,7 +157,7 @@ class _ThemeStyleTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 3),
                 ],
                 const Spacer(),
                 if (selected)
@@ -183,7 +180,7 @@ class _ThemeStyleTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               style.tagline,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),

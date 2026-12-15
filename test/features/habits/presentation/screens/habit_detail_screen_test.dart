@@ -84,6 +84,9 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await openMeditate(tester);
+    // At 200% text the header is tall: scroll it away to reach the tabs.
+    await tester.drag(find.byType(NestedScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
     for (final tab in ['Calendar', 'Notes (1)', 'Overview']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();

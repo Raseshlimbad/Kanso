@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/feel/kanso_feel.dart';
 import '../../../../core/router/kanso_routes.dart';
-import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../../../../core/theme/kanso_tokens.dart';
@@ -19,9 +19,10 @@ import '../widgets/habit_week_strip.dart';
 import '../widgets/habit_category_rings.dart';
 import '../widgets/today_summary_section.dart';
 import '../widgets/todays_read_card.dart';
-import '../widgets/habit_overview_card.dart';
-
-enum HabitLayoutMode { heatmap, compact }
+import '../widgets/habit_time_group_header.dart';
+import '../widgets/ink_habit_card.dart';
+import '../widgets/today_ink_header.dart';
+import '../../../ideas/presentation/widgets/seed_of_the_day_strip.dart';
 
 class HabitsScreen extends ConsumerStatefulWidget {
   const HabitsScreen({super.key});
@@ -31,28 +32,60 @@ class HabitsScreen extends ConsumerStatefulWidget {
 }
 
 class _HabitsScreenState extends ConsumerState<HabitsScreen> {
-  HabitLayoutMode _layoutMode = HabitLayoutMode.heatmap;
+  /// Parts of the day the person opened or folded by hand, per date.
+  final Map<HabitTimeOfDay, bool> _foldOverrides = {};
+  String? _foldDateKey;
 
   void _clearFilters() {
     ref.read(habitFilterProvider.notifier).state = const HabitFilterState();
   }
 
-  String _editorialGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'good morning.';
-    if (hour < 17) return 'good afternoon.';
-    return 'good evening.';
+  bool _isOpen(HabitTimeOfDay time, {required bool isToday}) {
+    final override = _foldOverrides[time];
+    if (override != null) return override;
+    if (!isToday) return true;
+    final now = HabitTimeOfDay.current(DateTime.now());
+    return time == now || time == HabitTimeOfDay.anytime;
+  }
+
+  void _toggleGroup(HabitTimeOfDay time, {required bool isToday}) {
+    unawaited(ref.read(kansoFeelProvider.notifier).play(KansoSound.paper));
+    setState(() => _foldOverrides[time] = !_isOpen(time, isToday: isToday));
+  }
+
+  /// Rings the small bell the moment the last habit of today is stamped.
+  void _listenForAllDone() {
+    ref.listen<AsyncValue<HabitsViewState>>(habitsControllerProvider, (
+      previous,
+      next,
+    ) {
+      final before = previous?.valueOrNull;
+      final after = next.valueOrNull;
+      if (before == null || after == null) return;
+      final todayKey = DateKey.today();
+      if (after.selectedDateKey != todayKey) return;
+      final total = after.habits.length;
+      if (total == 0) return;
+      if (before.completedOnSelectedDate < total &&
+          after.completedOnSelectedDate == total) {
+        unawaited(ref.read(kansoFeelProvider.notifier).ringDailyBell(todayKey));
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.kanso;
     final selectedDateKey = ref.watch(selectedHabitDateProvider);
     final filter = ref.watch(habitFilterProvider);
     final asyncState = ref.watch(habitsControllerProvider);
     final selectedDate = DateKey.parse(selectedDateKey);
     final todayKey = DateKey.today();
     final isToday = selectedDateKey == todayKey;
+    _listenForAllDone();
+    if (_foldDateKey != selectedDateKey) {
+      _foldDateKey = selectedDateKey;
+      _foldOverrides.clear();
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -105,22 +138,12 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             ),
                             const SizedBox(width: KansoSpace.xxs),
                             KansoIconButton(
-                              tooltip:
-                                  _layoutMode == HabitLayoutMode.heatmap
-                                      ? 'Switch to compact list'
-                                      : 'Switch to heatmap cards',
-                              icon:
-                                  _layoutMode == HabitLayoutMode.heatmap
-                                      ? Icons.view_agenda_outlined
-                                      : Icons.grid_view_rounded,
-                              onPressed: () {
-                                setState(() {
-                                  _layoutMode =
-                                      _layoutMode == HabitLayoutMode.heatmap
-                                          ? HabitLayoutMode.compact
-                                          : HabitLayoutMode.heatmap;
-                                });
-                              },
+                              tooltip: 'Pick date ($headerDate)',
+                              icon: Icons.calendar_month_outlined,
+                              onPressed:
+                                  () => unawaited(
+                                    _pickDate(context, ref, selectedDate),
+                                  ),
                             ),
                             const SizedBox(width: KansoSpace.xxs),
                             KansoIconButton(
@@ -131,43 +154,28 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-                        // Editorial greeting + calendar trigger
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _editorialGreeting(),
-                                style: Theme.of(context).textTheme.displaySmall,
-                              ),
-                            ),
-                            if (!isToday)
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                                onPressed: () {
-                                  ref
-                                      .read(selectedHabitDateProvider.notifier)
-                                      .state = todayKey;
-                                },
-                                child: const Text('Today'),
-                              ),
-                            IconButton(
-                              tooltip: 'Pick date ($headerDate)',
-                              visualDensity: VisualDensity.compact,
-                              onPressed:
-                                  () => _pickDate(context, ref, selectedDate),
-                              icon: Icon(
-                                Icons.calendar_month_outlined,
-                                size: 20,
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: KansoSpace.md),
+                        TodayInkHeader(
+                          date: selectedDate,
+                          isToday: isToday,
+                          done: completed,
+                          total: total,
                         ),
-                        const SizedBox(height: 10),
+                        if (!isToday)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () {
+                                ref
+                                    .read(selectedHabitDateProvider.notifier)
+                                    .state = todayKey;
+                              },
+                              icon: const Icon(Icons.undo_rounded),
+                              label: const Text('Back to today'),
+                            ),
+                          ),
+                        if (isToday) const SeedOfTheDayStrip(),
+                        const SizedBox(height: KansoSpace.sm),
                         // Precision horizontal 7-day week strip
                         HabitWeekStrip(
                           selectedDate: selectedDate,
@@ -221,56 +229,29 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-                    sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) {
-                        final isWide = constraints.crossAxisExtent >= 680;
-                        if (!isWide) {
-                          return SliverList.separated(
-                            itemCount: visibleHabits.length,
-                            separatorBuilder:
-                                (_, _) => const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final habit = visibleHabits[index];
-                              return HabitOverviewCard(
-                                habit: habit,
-                                selectedDateKey: selectedDateKey,
-                                logsByDate:
-                                    viewState.logsByHabit[habit.id] ??
-                                    const <String, HabitLog>{},
-                                compactMode:
-                                    _layoutMode == HabitLayoutMode.compact,
-                              );
-                            },
-                          );
-                        }
-
-                        return SliverGrid.builder(
-                          itemCount: visibleHabits.length,
-                          gridDelegate:
-                              SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 420,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                mainAxisExtent:
-                                    _layoutMode == HabitLayoutMode.compact
-                                        ? 104
-                                        : 218,
-                              ),
-                          itemBuilder: (context, index) {
-                            final habit = visibleHabits[index];
-                            return HabitOverviewCard(
-                              habit: habit,
-                              selectedDateKey: selectedDateKey,
-                              logsByDate:
-                                  viewState.logsByHabit[habit.id] ??
-                                  const <String, HabitLog>{},
-                              compactMode:
-                                  _layoutMode == HabitLayoutMode.compact,
-                            );
-                          },
-                        );
-                      },
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    sliver: SliverList.list(
+                      children: [
+                        for (final time in HabitTimeOfDay.values)
+                          ..._groupChildren(
+                            time,
+                            visibleHabits
+                                .where((h) => h.timeOfDay == time)
+                                .toList(),
+                            viewState,
+                            selectedDateKey,
+                            isToday: isToday,
+                          ),
+                        if (isToday && total > 0 && completed == total)
+                          Padding(
+                            padding: const EdgeInsets.only(top: KansoSpace.md),
+                            child: Text(
+                              'Beautifully done. Every habit stamped.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 if (total > 0)
@@ -315,6 +296,54 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     );
   }
 
+  List<Widget> _groupChildren(
+    HabitTimeOfDay time,
+    List<Habit> habits,
+    HabitsViewState viewState,
+    String dateKey, {
+    required bool isToday,
+  }) {
+    if (habits.isEmpty) return const [];
+    final open = _isOpen(time, isToday: isToday);
+    final done =
+        habits
+            .where((h) => viewState.logFor(h.id, dateKey)?.completed ?? false)
+            .length;
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: KansoSpace.sm),
+        child: HabitTimeGroupHeader(
+          time: time,
+          done: done,
+          total: habits.length,
+          isNow:
+              isToday &&
+              time != HabitTimeOfDay.anytime &&
+              time == HabitTimeOfDay.current(DateTime.now()),
+          open: open,
+          onToggle: () => _toggleGroup(time, isToday: isToday),
+        ),
+      ),
+      if (open)
+        for (final habit in habits)
+          Padding(
+            padding: const EdgeInsets.only(top: KansoSpace.xs),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: InkHabitCard(
+                  habit: habit,
+                  dateKey: dateKey,
+                  logsByDate:
+                      viewState.logsByHabit[habit.id] ??
+                      const <String, HabitLog>{},
+                ),
+              ),
+            ),
+          ),
+    ];
+  }
+
   Future<void> _pickDate(
     BuildContext context,
     WidgetRef ref,
@@ -347,6 +376,8 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           targetValue: result.targetValue,
           unit: result.unit,
           category: result.category,
+          timeOfDay: result.timeOfDay,
+          restDaysPerMonth: result.restDaysPerMonth,
         );
   }
 }

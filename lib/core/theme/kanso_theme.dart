@@ -15,6 +15,8 @@ abstract final class KansoTheme {
       (KansoThemeStyle.pastel, true) => KansoPalette.pastelDark,
       (KansoThemeStyle.monochrome, false) => KansoPalette.monochromeLight,
       (KansoThemeStyle.monochrome, true) => KansoPalette.monochromeDark,
+      (KansoThemeStyle.ink, false) => KansoPalette.inkLight,
+      (KansoThemeStyle.ink, true) => KansoPalette.inkDark,
     };
 
     final colorScheme =
@@ -95,10 +97,11 @@ abstract final class KansoTheme {
       ),
     );
 
-    final textTheme = KansoTypography.applyToTextTheme(
+    final fontTheme = KansoTypography.applyToTextTheme(
       fontStyle,
       baseTextTheme,
     );
+    final textTheme = palette.isInk ? _inkHeadings(fontTheme) : fontTheme;
 
     return ThemeData(
       useMaterial3: true,
@@ -151,6 +154,22 @@ abstract final class KansoTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       textTheme: textTheme,
+    );
+  }
+
+  /// Kanso Ink keeps the chosen font for reading text and sets large
+  /// headings in the brush-like serif.
+  static TextTheme _inkHeadings(TextTheme t) {
+    TextStyle? serif(TextStyle? s, {FontWeight weight = FontWeight.w800}) =>
+        s?.copyWith(
+          fontFamily: KansoTypography.inkDisplayFamily,
+          fontWeight: weight,
+          letterSpacing: -0.2,
+        );
+    return t.copyWith(
+      displaySmall: serif(t.displaySmall)?.copyWith(fontSize: 34, height: 1.1),
+      headlineMedium: serif(t.headlineMedium),
+      titleLarge: serif(t.titleLarge, weight: FontWeight.w600),
     );
   }
 

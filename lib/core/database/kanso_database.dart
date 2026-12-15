@@ -9,7 +9,7 @@ import 'migrations/kanso_schema.dart';
 class KansoDatabase {
   KansoDatabase._(this._db);
 
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
   static const String databaseFileName = 'kanso.db';
 
   final Database _db;

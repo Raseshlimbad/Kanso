@@ -109,6 +109,8 @@ Future<void> showUniversalQuickCaptureSheet(
             targetValue: result.targetValue,
             unit: result.unit,
             category: result.category,
+            timeOfDay: result.timeOfDay,
+            restDaysPerMonth: result.restDaysPerMonth,
           );
     case 'idea':
       final tags =

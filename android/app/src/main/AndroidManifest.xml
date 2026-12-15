@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Short taps for Sound & feel; a normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="Kanso"
         android:name="${applicationName}"

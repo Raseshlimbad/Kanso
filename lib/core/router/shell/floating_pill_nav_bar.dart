@@ -71,13 +71,19 @@ class FloatingPillNavBar extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: palette.invertedSurface,
+                        color:
+                            palette.isInk
+                                ? palette.seal
+                                : palette.invertedSurface,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.add_rounded,
                         size: 22,
-                        color: palette.onInvertedSurface,
+                        color:
+                            palette.isInk
+                                ? palette.onPrimary
+                                : palette.onInvertedSurface,
                       ),
                     ),
                   ),

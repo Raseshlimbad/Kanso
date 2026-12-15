@@ -29,16 +29,28 @@ HabitStreakSummary computeHabitStreaks(
           .where((e) => e.value.completed)
           .map((e) => e.key)
           .toSet();
+  // Rest days bridge a streak: they don't add to it and don't break it.
+  final restKeys =
+      logsByDate.entries
+          .where((e) => e.value.isRest && !e.value.completed)
+          .map((e) => e.key)
+          .toSet();
 
   final totalCompletions = completedKeys.length;
 
   var currentStreak = 0;
   var cursor = normalizedToday;
-  if (!completedKeys.contains(DateKey.fromDate(cursor))) {
+  final todayKey = DateKey.fromDate(cursor);
+  if (!completedKeys.contains(todayKey) && !restKeys.contains(todayKey)) {
     cursor = DateKey.addDays(cursor, -1);
   }
-  while (completedKeys.contains(DateKey.fromDate(cursor))) {
-    currentStreak++;
+  while (true) {
+    final key = DateKey.fromDate(cursor);
+    if (completedKeys.contains(key)) {
+      currentStreak++;
+    } else if (!restKeys.contains(key)) {
+      break;
+    }
     cursor = DateKey.addDays(cursor, -1);
   }
 
@@ -47,7 +59,7 @@ HabitStreakSummary computeHabitStreaks(
   var run = 0;
   DateTime? previous;
   for (final date in sortedDates) {
-    if (previous != null && DateKey.addDays(previous, 1) == date) {
+    if (previous != null && _onlyRestBetween(previous, date, restKeys)) {
       run++;
     } else {
       run = 1;
@@ -66,4 +78,33 @@ HabitStreakSummary computeHabitStreaks(
     totalCompletions: totalCompletions,
     completionRate30d: range30.isEmpty ? 0.0 : done30 / range30.length,
   );
+}
+
+/// True when every day strictly between [from] and [to] is a rest day
+/// (also true when [to] is the day after [from]).
+bool _onlyRestBetween(DateTime from, DateTime to, Set<String> restKeys) {
+  var day = DateKey.addDays(from, 1);
+  while (day.isBefore(to)) {
+    if (!restKeys.contains(DateKey.fromDate(day))) return false;
+    day = DateKey.addDays(day, 1);
+  }
+  return day == to;
+}
+
+/// Rest days [habit] may still take in the month of [reference].
+int restDaysLeftInMonth(
+  Habit habit,
+  Map<String, HabitLog> logsByDate, {
+  DateTime? reference,
+}) {
+  final now = reference ?? DateTime.now();
+  final prefix =
+      '${now.year.toString().padLeft(4, '0')}-'
+      '${now.month.toString().padLeft(2, '0')}-';
+  final used =
+      logsByDate.entries
+          .where((e) => e.key.startsWith(prefix) && e.value.isRest)
+          .length;
+  final left = habit.restDaysPerMonth - used;
+  return left < 0 ? 0 : left;
 }

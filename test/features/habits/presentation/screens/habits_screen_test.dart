@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/habits/presentation/screens/habits_screen.dart';
-import 'package:kanso/features/habits/presentation/widgets/habit_overview_card.dart';
+import 'package:kanso/features/habits/presentation/widgets/ink_habit_card.dart';
+import 'package:kanso/features/ideas/domain/idea_card.dart';
+import 'package:kanso/features/ideas/presentation/controllers/seed_of_the_day_controller.dart';
+import 'package:kanso/core/ui/kanso_ui.dart';
 import 'package:kanso/features/habits/presentation/widgets/todays_read_card.dart';
 
 import '../../../../helpers/fake_controllers.dart';
@@ -35,7 +38,7 @@ void main() {
       ],
     );
 
-    expect(find.byType(HabitOverviewCard), findsNWidgets(2));
+    expect(find.byType(InkHabitCard), findsNWidgets(2));
     expect(find.text('Meditate'), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
     // Summary (category rings + Today's Read) is closed by default and
@@ -58,18 +61,22 @@ void main() {
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HabitOverviewCard), findsOneWidget);
+    expect(find.byType(InkHabitCard), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
 
     // Clearing the filter brings both back.
     await tester.tap(find.text('Clear all'));
     await tester.pumpAndSettle();
-    expect(find.byType(HabitOverviewCard), findsNWidgets(2));
+    expect(find.byType(InkHabitCard), findsNWidgets(2));
   });
 
-  testWidgets('layout toggle switches between heatmap and compact cards', (
+  testWidgets('done habits show the seal and the day meter counts them', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     await pumpKansoApp(
       tester,
       overrides: [
@@ -77,9 +84,57 @@ void main() {
       ],
     );
 
-    await tester.tap(find.byTooltip('Switch to compact list'));
+    // Meditate is done today: one seal, and the meter reads 1 of 2.
+    expect(find.byType(KansoSealStamp), findsOneWidget);
+    expect(find.bySemanticsLabel('1 of 2 habits stamped'), findsOneWidget);
+    expect(find.byTooltip('Stamp Reading done'), findsOneWidget);
+    expect(find.text('0 / 30 min'), findsOneWidget);
+  });
+
+  testWidgets('a part of the day folds and opens from its header', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpKansoApp(
+      tester,
+      overrides: [
+        habitsControllerProvider.overrideWith(FakeHabitsWithDataController.new),
+      ],
+    );
+
+    final header = find.bySemanticsLabel(RegExp(r'^Anytime, 1 of 2 done'));
+    expect(header, findsOneWidget);
+    expect(find.byType(InkHabitCard), findsNWidgets(2));
+    await tester.tap(header);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Switch to heatmap cards'), findsOneWidget);
+    expect(find.byType(InkHabitCard), findsNothing);
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.byType(InkHabitCard), findsNWidgets(2));
+  });
+
+  testWidgets('seed of the day brings back an older idea', (tester) async {
+    final old = DateTime(2026, 1, 2);
+    await pumpKansoApp(
+      tester,
+      overrides: [
+        seedOfTheDayProvider.overrideWith(
+          (ref) async => IdeaCard(
+            id: 'seed',
+            title: 'Weekend market stall',
+            createdDate: '2026-01-02',
+            createdAt: old,
+            updatedAt: old,
+          ),
+        ),
+      ],
+    );
+
+    expect(find.text('Weekend market stall'), findsOneWidget);
+    expect(find.textContaining('SEED OF THE DAY'), findsOneWidget);
   });
 
   testWidgets('Today fits a phone at 200% text with Summary open', (

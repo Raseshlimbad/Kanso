@@ -22,8 +22,9 @@ Use the right model tier for each phase of work:
 - **Zero-Android-Studio Workflow:** All `.apk` and `.aab` builds run in **GitHub Actions CI/CD** (`.github/workflows/ci.yml` and `.github/workflows/android-build.yml`). Do not assume Android Studio or a USB-connected device is available locally.
 - **100% Offline-First:**
   - `AndroidManifest.xml` must **never** add `android.permission.INTERNET`.
-  - All persistence is local SQLite (`sqflite` + `sqflite_common_ffi` for tests, currently `schemaVersion = 3`).
-  - All 5 typography families are bundled offline in `assets/fonts/` (`Outfit`, `BricolageGrotesque`, `Fraunces`, `Syne`, `JetBrainsMono`). Never re-introduce runtime font downloads.
+  - All persistence is local SQLite (`sqflite` + `sqflite_common_ffi` for tests, currently `schemaVersion = 4`).
+  - All typography families are bundled offline in `assets/fonts/`: the 5 user-selectable fonts (`Outfit`, `BricolageGrotesque`, `Fraunces`, `Syne`, `JetBrainsMono`) plus `ShipporiMincho` (Kanso Ink headings, subset to English letters). Never re-introduce runtime font downloads.
+  - Sounds are 4 bundled `.ogg` files in `assets/sounds/`, played natively through the `com.rasesh.kanso/feel` `MethodChannel` (SoundPool + Vibrator, `VIBRATE` permission only).
   - All 8 switchable Android adaptive launcher icons run natively via `<activity-alias>` in `AndroidManifest.xml` and the `com.rasesh.kanso/app_icon` Kotlin `MethodChannel`.
 
 ---
@@ -35,8 +36,9 @@ Use the right model tier for each phase of work:
    - Always use Kanso's original naming and terminology.
 2. **UX-First Engineering:**
    - Design every flow to be simple, direct, logical, thumb-friendly, and free of friction before writing code.
-3. **Dual Theme Fidelity:**
-   - Every screen, card, dialog, and bottom sheet must work cleanly in both **Kanso Pastel** (airy Light & dark ink `#0D0E11` Dark, 18 pastel accents) and **Pure Monochrome** (`#FFFFFF`/`#000000` with full Light, Dark, and System inversion).
+3. **Theme Fidelity (three styles):**
+   - Every screen, card, dialog, and bottom sheet must work cleanly in **Kanso Ink** (Paper light `#F2EDE3` & Ink night dark `#15130F`, red seal, natural dyes; the default), **Kanso Pastel** (airy Light & dark ink `#0D0E11` Dark, 18 pastel accents) and **Pure Monochrome** (`#FFFFFF`/`#000000` with full Light, Dark, and System inversion).
+   - **English only:** no Japanese words or characters anywhere in the UI, even in Kanso Ink.
    - Always read semantic tokens from `context.kanso` (`KansoPalette`) — never hardcode raw colors in widgets.
 4. **Mandatory Dart 3.7 Formatting Before Every Commit:**
    - Always format before committing so GitHub Actions `dart format --output=none --set-exit-if-changed` passes:

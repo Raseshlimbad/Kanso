@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/core/theme/kanso_appearance.dart';
 import 'package:kanso/core/theme/kanso_theme.dart';
 
-/// Every theme combination a widget must work in (2 styles × light/dark).
+/// Every theme combination a widget must work in (3 styles × light/dark).
 const kansoThemeCombos = [
+  (KansoThemeStyle.ink, Brightness.light),
+  (KansoThemeStyle.ink, Brightness.dark),
   (KansoThemeStyle.pastel, Brightness.light),
   (KansoThemeStyle.pastel, Brightness.dark),
   (KansoThemeStyle.monochrome, Brightness.light),

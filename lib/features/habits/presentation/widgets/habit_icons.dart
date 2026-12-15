@@ -47,6 +47,21 @@ const List<String> habitPastelHexOptions = [
   '#BFCAD6', // Mist Slate
 ];
 
+/// Every colour the habit builder offers: Kanso Ink's 9 natural dyes
+/// first, then the 18 pastels.
+const List<String> habitColorHexOptions = [
+  '#2E5AA7',
+  '#5E8F32',
+  '#E0702A',
+  '#D99A1E',
+  '#8A4FA0',
+  '#D4688A',
+  '#3E9C8F',
+  '#C23B22',
+  '#3B4A8C',
+  ...habitPastelHexOptions,
+];
+
 Color parseHexColor(String hex, {Color fallback = KansoColors.matchaSage}) {
   final cleaned = hex.replaceFirst('#', '').trim();
   if (cleaned.length == 6) {

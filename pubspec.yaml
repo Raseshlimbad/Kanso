@@ -1,7 +1,7 @@
 name: kanso
 description: "Kanso — Offline-first Habit Tracker, Quick Idea Dumps, Smart Daily Journal, and Self-Analytics Dashboard."
 publish_to: 'none'
-version: 1.3.0+14
+version: 1.4.0+15
 
 environment:
   sdk: '^3.7.0'
@@ -29,6 +29,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sounds/
+    - assets/textures/
   fonts:
     - family: Outfit
       fonts:
@@ -45,3 +48,9 @@ flutter:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono.ttf
+    - family: ShipporiMincho
+      fonts:
+        - asset: assets/fonts/ShipporiMincho-600.ttf
+          weight: 600
+        - asset: assets/fonts/ShipporiMincho-800.ttf
+          weight: 800

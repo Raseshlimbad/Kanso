@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+Kanso Ink release: a new look built on paper, ink and a red seal, soft sounds, and a new Today screen (build plan phases 1 to 3).
+
+### Added
+- **Kanso Ink theme** (new default for fresh installs): Paper in light mode, Ink night in dark mode, one red seal colour, faint paper grain and brush-style serif headings. Kanso Pastel and Pure Monochrome are still there in Settings → Appearance.
+- **Sound & feel** (Settings): four soft sounds (Tap, Stamp, Paper, Bell) with matching vibration, a switch for each, and buttons to hear them. When your phone is on silent or vibrate, Kanso vibrates instead of playing sound. Works offline.
+- **New Today screen:** habits grouped into Morning, Day, Night and Anytime (the current part is open, the rest fold); a brush-circle day meter; a weekly nature note; **Seed of the day**, an older idea brought back so it isn't forgotten; a small bell when everything is stamped.
+- **Stamp a habit done** with the square on its card (a red seal lands with a soft thud). Number habits get a `+1` / `+10` button; hold a card to open the log sheet or a note.
+- **Rest days:** swipe a habit left to take a planned day off that keeps your streak (2 a month by default, adjustable per habit).
+- **Habit builder:** start from 10 templates, choose when in the day it belongs, rest days a month, and 9 new natural colours (plus the 18 pastels).
+- **Habit detail:** your "why" shown as a quote, the last 12 days as stamps, and rest days left this month.
+- **Log sheet:** the number sits inside a brush-circle dial that fills toward your goal.
+
+### Changed
+- Bottom dock: Ideas uses a ticket icon, Journal a book; in Kanso Ink the `+` button is seal red.
+- Today no longer shows a heatmap on each card (it is still on the habit detail screen). The layout switch button is gone.
+- Database version 4: existing habits become "Anytime" with 2 rest days a month. Nothing is lost; old backups still restore.
+
+### Tests
+- 128 tests (up from 104): Kanso Ink contrast, rest-day streaks, the database upgrade, nature notes, seed of the day, sound rules for silent phones, and the new Today and Sound & feel screens.
+
 ## [1.3.0] - 2026-12-15
 
 UX redesign release (roadmap Phase 9): calmer screens, the important thing first on each one, and better support for large text and TalkBack.

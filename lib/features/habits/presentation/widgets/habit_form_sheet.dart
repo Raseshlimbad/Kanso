@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/theme/kanso_dyes.dart';
 import '../../domain/habit.dart';
 import 'habit_icons.dart';
+import 'habit_templates.dart';
+import 'habit_time_style.dart';
 
 class HabitFormResult {
   const HabitFormResult({
@@ -14,6 +17,8 @@ class HabitFormResult {
     required this.targetValue,
     required this.unit,
     required this.category,
+    this.timeOfDay = HabitTimeOfDay.anytime,
+    this.restDaysPerMonth = defaultRestDaysPerMonth,
   });
 
   final String name;
@@ -24,6 +29,8 @@ class HabitFormResult {
   final double targetValue;
   final String unit;
   final String category;
+  final HabitTimeOfDay timeOfDay;
+  final int restDaysPerMonth;
 }
 
 class _ParameterPreset {
@@ -92,6 +99,8 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   late String _colorHex;
   late String _iconName;
   late String _category;
+  late HabitTimeOfDay _timeOfDay;
+  late int _restDays;
 
   @override
   void initState() {
@@ -104,9 +113,25 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
       text: h != null ? _formatNumber(h.targetValue) : '1',
     );
     _unitController = TextEditingController(text: h?.unit ?? '');
-    _colorHex = h?.colorHex ?? habitPastelHexOptions.first;
+    _colorHex = h?.colorHex ?? KansoDyes.named.first.$1;
     _iconName = h?.iconName ?? 'check_circle';
     _category = h?.category ?? habitCategoryPresets.first;
+    _timeOfDay = h?.timeOfDay ?? HabitTimeOfDay.anytime;
+    _restDays = h?.restDaysPerMonth ?? defaultRestDaysPerMonth;
+  }
+
+  void _applyTemplate(HabitTemplate t) {
+    setState(() {
+      _nameController.text = t.name;
+      _descController.text = t.why;
+      _parameterType = t.type;
+      _targetController.text = _formatNumber(t.target);
+      _unitController.text = t.unit;
+      _iconName = t.iconName;
+      _colorHex = t.colorHex;
+      _timeOfDay = t.timeOfDay;
+      _category = t.category;
+    });
   }
 
   @override
@@ -166,6 +191,8 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
         targetValue: parsedTarget <= 0 ? 1.0 : parsedTarget,
         unit: _unitController.text.trim(),
         category: _category,
+        timeOfDay: _timeOfDay,
+        restDaysPerMonth: _restDays,
       ),
     );
   }
@@ -202,11 +229,39 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  isEditing ? 'Edit Habit' : 'New Habit',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineMedium?.copyWith(fontSize: 22),
+                  isEditing ? 'Edit habit' : 'New habit',
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
+                if (!isEditing) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    'START FROM',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: habitTemplates.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final t = habitTemplates[i];
+                        return ActionChip(
+                          avatar: Icon(
+                            habitIconFor(t.iconName),
+                            size: 18,
+                            color: palette.resolveAccent(
+                              parseHexColor(t.colorHex),
+                            ),
+                          ),
+                          label: Text(t.name),
+                          onPressed: () => _applyTemplate(t),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _nameController,
@@ -242,6 +297,67 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                       borderSide: BorderSide.none,
                     ),
                   ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'WHEN IN THE DAY?',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (final time in HabitTimeOfDay.values) ...[
+                      Expanded(
+                        child: _TimeOfDayTile(
+                          time: time,
+                          selected: _timeOfDay == time,
+                          onTap: () => setState(() => _timeOfDay = time),
+                        ),
+                      ),
+                      if (time != HabitTimeOfDay.values.last)
+                        const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Rest days a month',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            'Days off that keep your streak',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Fewer rest days',
+                      onPressed:
+                          _restDays > 0
+                              ? () => setState(() => _restDays--)
+                              : null,
+                      icon: const Icon(Icons.remove_rounded),
+                    ),
+                    Text(
+                      '$_restDays',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    IconButton(
+                      tooltip: 'More rest days',
+                      onPressed:
+                          _restDays < 8
+                              ? () => setState(() => _restDays++)
+                              : null,
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 18),
                 Text('CATEGORY', style: Theme.of(context).textTheme.labelSmall),
@@ -369,45 +485,50 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                 ],
                 const SizedBox(height: 18),
                 Text(
-                  'PASTEL ACCENT (18 COLORS)',
+                  'COLOUR · ${_colorName(_colorHex)}',
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 10),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: habitPastelHexOptions.length,
+                  itemCount: habitColorHexOptions.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 6,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
                   ),
                   itemBuilder: (context, index) {
-                    final hex = habitPastelHexOptions[index];
+                    final hex = habitColorHexOptions[index];
                     final selected = _colorHex == hex;
                     final swatch = parseHexColor(hex);
                     return GestureDetector(
                       onTap: () => setState(() => _colorHex = hex),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: swatch,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color:
-                                selected
-                                    ? palette.textPrimary
-                                    : palette.borderHairline,
-                            width: selected ? 2.6 : 1,
+                      child: Semantics(
+                        button: true,
+                        selected: selected,
+                        label: _colorName(hex),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: swatch,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color:
+                                  selected
+                                      ? palette.textPrimary
+                                      : palette.borderHairline,
+                              width: selected ? 2.6 : 1,
+                            ),
                           ),
+                          child:
+                              selected
+                                  ? Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: palette.inkOnAccent(swatch),
+                                  )
+                                  : null,
                         ),
-                        child:
-                            selected
-                                ? const Icon(
-                                  Icons.check_rounded,
-                                  size: 16,
-                                  color: Color(0xFF111214),
-                                )
-                                : null,
                       ),
                     );
                   },
@@ -465,13 +586,80 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                     ),
                     onPressed: _submit,
                     child: Text(
-                      isEditing ? 'Save Changes' : 'Create Habit',
+                      isEditing ? 'Save changes' : 'Begin this habit',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _colorName(String hex) {
+  for (final (value, name) in KansoDyes.named) {
+    if (value.toUpperCase() == hex.toUpperCase()) return name;
+  }
+  return 'Pastel';
+}
+
+class _TimeOfDayTile extends StatelessWidget {
+  const _TimeOfDayTile({
+    required this.time,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final HabitTimeOfDay time;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final dye = palette.resolveAccent(time.dye);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(
+            color: selected ? palette.invertedSurface : palette.bgSubtle,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color:
+                  selected ? palette.invertedSurface : palette.borderHairline,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                time.icon,
+                size: 20,
+                color: selected ? palette.onInvertedSurface : dye,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                time.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color:
+                      selected
+                          ? palette.onInvertedSurface
+                          : palette.textPrimary,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -43,8 +43,11 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
   `dart format lib test integration_test` · `flutter analyze` · `flutter test`
 
 ## Design rules
-- Two theme styles only: **Kanso Pastel** and **Pure Monochrome**, each in Light,
-  Dark and Auto. Every screen must work in all of them.
+- Three theme styles: **Kanso Ink** (default: Paper / Ink night), **Kanso Pastel**
+  and **Pure Monochrome**, each in Light, Dark and Auto. Every screen must work in
+  all of them. Rasesh kept Pastel on purpose (2026-12-15).
+- English only: no Japanese words or characters in the UI (Rasesh, 2026-12-15).
+- Sounds: when the phone is on silent/vibrate, vibrate instead of playing sound.
 - Colors come from `context.kanso` (`KansoPalette`). Never hardcode hex in widgets.
 - Use Material 3 for component behavior, touch targets (≥48dp), contrast and
   8dp spacing. Do **not** switch to M3 dynamic color, `ColorScheme.fromSeed`, or
@@ -69,8 +72,12 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.3.0+14 (pubspec), v1.3.0 prepared 2026-12-15 (Phase 9 redesign).
-- Now working on: v1.3.0 release (Phase 9 redesign done on develop).
+- Version: 1.4.0+15 (pubspec), v1.4.0 = Kanso Ink look, Sound & feel, new Today
+  (build plan phases 1-3; schema v4 adds habit time of day, rest days).
+- Next (build plan): phase 4 reminders, 5 Ideas tickets (schema v5), 6 Journal/stamp
+  book/insights, 7 share/shortcuts/widget.
+- Old `HabitOverviewCard` / `HabitQuickActionButton` are no longer used on Today
+  (kept until Rasesh OKs deleting them).
 - Done: Phase 8 step 1 (test helpers in `test/helpers/`, tests mirror `lib/`, 13 tests).
 - Done: Phase 8 step 2 (`lib/core/theme/kanso_tokens.dart`; not used by screens yet).
 - Done: Phase 8 step 3 (shared UI kit in `lib/core/ui/`, import `kanso_ui.dart`; not used by screens yet).
