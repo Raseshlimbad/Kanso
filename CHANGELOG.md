@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ideas:** the search bar and tag chips stay at the top while cards scroll. Every card has a ⋮ button that opens the same actions as long-press (pin, color, copy, delete). Grid cards grow with large text sizes.
 - **Analytics:** each chart now has a one-line summary above it (for example "Strongest on Mondays at 90%, lightest on Saturdays at 10%"), which TalkBack also reads. The consistency score is announced, and the period switcher is a simple Month / Custom range control.
 - **Settings is a short list** of four pages: Appearance (theme, light/dark, font, app icon), Data & backup, Archived habits (with a count) and About & privacy (including Reset all data).
+- **Accessibility:** small text across the app is now at least 12sp (including the bottom dock labels and section headings). Heatmaps tell TalkBack how many days were logged, the month picker's arrows have labels, and the calendar's month arrows have full 48dp touch areas.
 
 ### Fixed
 - Category rings and Today's Read no longer overflow at very large text sizes.

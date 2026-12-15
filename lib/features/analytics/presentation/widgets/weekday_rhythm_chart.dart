@@ -19,7 +19,7 @@ class WeekdayRhythmChart extends StatelessWidget {
   Widget build(BuildContext context) {
     // Taller at large text sizes so the % labels above the bars fit.
     return SizedBox(
-      height: 110 + MediaQuery.textScalerOf(context).scale(14),
+      height: 106 + MediaQuery.textScalerOf(context).scale(18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -61,12 +61,17 @@ class _WeekdayBar extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
-            percent > 0 ? '$percent%' : '–',
-            style: TextStyle(
-              fontSize: 10,
-              color: isBest ? bestColor : palette.textSecondary,
-              fontWeight: isBest ? FontWeight.w700 : FontWeight.w400,
+          // Narrow column: shrink "100%" rather than wrap it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              percent > 0 ? '$percent%' : '–',
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 12,
+                color: isBest ? bestColor : palette.textSecondary,
+                fontWeight: isBest ? FontWeight.w700 : FontWeight.w400,
+              ),
             ),
           ),
           const SizedBox(height: 6),

@@ -269,7 +269,7 @@ Rasesh's decision before work starts.
 
 1. [x] **Decide open questions** (2026-12-15: darken muted ink everywhere; Habits → Today): muted-text contrast fix (option A or B,
    `DESIGN.md` §6.6) and whether the Habits tab becomes **Today** (§8.1).
-2. [ ] **Accessibility pass:** tooltips on icon buttons, `Semantics` on heatmap,
+2. [x] **Accessibility pass:** tooltips on icon buttons, `Semantics` on heatmap,
    rings, dial and charts, 12sp minimum text, 48dp targets, mood labels.
 3. [x] **Today / Habits screen:** habits list above the fold, collapsible
    Summary card (§8.2).

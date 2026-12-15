@@ -172,7 +172,7 @@ class _QuickSheetTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: TextStyle(fontSize: 11.5, color: palette.textSecondary),
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),
           ],
         ),

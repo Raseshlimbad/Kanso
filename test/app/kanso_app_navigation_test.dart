@@ -136,4 +136,14 @@ void main() {
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
   );
+
+  testWidgets('phone dock fits all tab labels at 200% text', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpKansoApp(tester);
+    // Any overflow is reported by the framework and fails the test.
+  });
 }

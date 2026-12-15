@@ -38,7 +38,7 @@ class SettingsAboutSection extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               'Kanso v1.2.0 · com.rasesh.kanso · Android 17 (API 37)',
-              style: TextStyle(fontSize: 11, color: palette.textMuted),
+              style: TextStyle(fontSize: 12, color: palette.textMuted),
             ),
           ],
         ),

@@ -398,7 +398,7 @@ class _MiniIdeaCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: palette.textSecondary,
                   height: 1.3,
                 ),

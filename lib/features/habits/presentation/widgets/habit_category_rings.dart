@@ -44,7 +44,7 @@ class HabitCategoryRings extends StatelessWidget {
     if (entries.isEmpty) return const SizedBox.shrink();
 
     // Ring (56) + gap + one label line that grows with the text size.
-    final labelHeight = MediaQuery.textScalerOf(context).scale(11) * 1.5;
+    final labelHeight = MediaQuery.textScalerOf(context).scale(12) * 1.5;
     return SizedBox(
       height: 56 + 5 + 4 + labelHeight + 2,
       child: ListView.separated(
@@ -106,7 +106,7 @@ class HabitCategoryRings extends StatelessWidget {
                     Text(
                       entry.key,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w500,
                         color:

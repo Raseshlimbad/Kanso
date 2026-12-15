@@ -89,7 +89,7 @@ abstract final class KansoTheme {
       ),
       labelSmall: TextStyle(
         color: palette.textSecondary,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 1.2,
       ),

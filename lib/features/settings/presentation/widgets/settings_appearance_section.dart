@@ -185,7 +185,7 @@ class _ThemeStyleTile extends StatelessWidget {
               style.tagline,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: palette.textSecondary),
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),
           ],
         ),
@@ -241,7 +241,7 @@ class _BrightnessSegment extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color:
                     selected ? palette.onInvertedSurface : palette.textPrimary,

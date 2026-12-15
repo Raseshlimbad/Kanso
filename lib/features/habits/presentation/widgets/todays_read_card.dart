@@ -117,7 +117,7 @@ class _ReadStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 10, color: palette.textMuted)),
+        Text(label, style: TextStyle(fontSize: 12, color: palette.textMuted)),
         Text(
           value,
           style: TextStyle(

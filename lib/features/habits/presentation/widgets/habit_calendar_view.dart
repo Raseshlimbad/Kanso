@@ -502,18 +502,25 @@ class _CircleArrowButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: palette.bgSubtle,
-            shape: BoxShape.circle,
-            border: Border.all(color: palette.borderHairline),
-          ),
-          child: Icon(
-            icon,
-            size: 19,
-            color: onTap == null ? palette.textMuted : palette.textPrimary,
+        // 48dp touch area around the 36dp circle.
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: palette.bgSubtle,
+                shape: BoxShape.circle,
+                border: Border.all(color: palette.borderHairline),
+              ),
+              child: Icon(
+                icon,
+                size: 19,
+                color: onTap == null ? palette.textMuted : palette.textPrimary,
+              ),
+            ),
           ),
         ),
       ),

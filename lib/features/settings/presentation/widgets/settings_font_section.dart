@@ -108,7 +108,7 @@ class _FontOptionTile extends StatelessWidget {
       ),
       subtitle: Text(
         font.subtitle,
-        style: TextStyle(fontSize: 11.5, color: palette.textSecondary),
+        style: TextStyle(fontSize: 12, color: palette.textSecondary),
       ),
       trailing: Icon(
         selected ? Icons.check_circle_rounded : Icons.circle_outlined,
