@@ -17,8 +17,9 @@ class WeekdayRhythmChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Taller at large text sizes so the % labels above the bars fit.
     return SizedBox(
-      height: 124,
+      height: 110 + MediaQuery.textScalerOf(context).scale(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

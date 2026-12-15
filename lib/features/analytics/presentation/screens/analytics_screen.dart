@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/kanso_routes.dart';
 import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/ui/kanso_ui.dart';
+import '../../domain/analytics_chart_summaries.dart';
 import '../controllers/analytics_controller.dart';
 import '../widgets/analytics_habit_breakdown_card.dart';
 import '../widgets/analytics_hero_card.dart';
@@ -51,24 +53,21 @@ class AnalyticsScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
               children: [
-                SegmentedButton<AnalyticsFilterMode>(
-                  showSelectedIcon: false,
+                KansoSegmented<AnalyticsFilterMode>(
                   segments: const [
-                    ButtonSegment(
+                    KansoSegment(
                       value: AnalyticsFilterMode.monthly,
-                      label: Text('Monthly Analysis'),
-                      icon: Icon(Icons.calendar_month_rounded, size: 17),
+                      label: 'Month',
+                      icon: Icons.calendar_month_rounded,
                     ),
-                    ButtonSegment(
+                    KansoSegment(
                       value: AnalyticsFilterMode.custom,
-                      label: Text('Custom Range'),
-                      icon: Icon(Icons.date_range_rounded, size: 17),
+                      label: 'Custom range',
+                      icon: Icons.date_range_rounded,
                     ),
                   ],
-                  selected: {filter.mode},
-                  onSelectionChanged: (selection) {
-                    filterNotifier.setMode(selection.first);
-                  },
+                  selected: filter.mode,
+                  onChanged: filterNotifier.setMode,
                 ),
                 const SizedBox(height: 12),
                 if (filter.mode == AnalyticsFilterMode.monthly)
@@ -188,9 +187,22 @@ class AnalyticsScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    describeDailyTrend(
+                                      summary.dailyCompletionRates,
+                                    ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall?.copyWith(
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
                                   const SizedBox(height: 12),
-                                  DailyTrendChart(
-                                    dailyRates: summary.dailyCompletionRates,
+                                  ExcludeSemantics(
+                                    child: DailyTrendChart(
+                                      dailyRates: summary.dailyCompletionRates,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -211,11 +223,25 @@ class AnalyticsScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    describeWeekdayRhythm(
+                                      summary.weekdayCompletionRates,
+                                      summary.bestWeekday,
+                                    ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall?.copyWith(
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
                                   const SizedBox(height: 12),
-                                  WeekdayRhythmChart(
-                                    weekdayRates:
-                                        summary.weekdayCompletionRates,
-                                    bestWeekday: summary.bestWeekday,
+                                  ExcludeSemantics(
+                                    child: WeekdayRhythmChart(
+                                      weekdayRates:
+                                          summary.weekdayCompletionRates,
+                                      bestWeekday: summary.bestWeekday,
+                                    ),
                                   ),
                                 ],
                               ),

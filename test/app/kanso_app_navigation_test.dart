@@ -59,7 +59,7 @@ void main() {
       // Navigate to Analytics
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
-      expect(find.text('Monthly Analysis'), findsOneWidget);
+      expect(find.text('Month'), findsOneWidget);
       expect(find.text('Consistency'), findsOneWidget);
       expect(find.text('75%'), findsWidgets);
 
