@@ -72,11 +72,14 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.5.0+16 (pubspec). v1.4.0 = Kanso Ink look, Sound & feel, new Today
+- Version: 1.6.0+17 (pubspec). v1.6.0 = phase 5 idea tickets (schema v6: stage,
+  headspace, prompt_*, links_json, outcome; Dump it here sheet, ticket platform,
+  Thinking time screen at `/ideas/think?idea=`). v1.4.0 = Kanso Ink look, Sound & feel, new Today
   (phases 1-3, schema v4). v1.5.0 = phase 4 reminders (schema v5 `habits.reminder_minute`,
   native alarms in `KansoReminders.kt`, Settings → Reminders, weekly Thinking time).
-- Next (build plan): 5 Ideas tickets (schema v6), 6 Journal/stamp book/insights,
-  7 share/shortcuts/widget.
+- Next (build plan): 6 Journal/stamp book/insights, 7 share/shortcuts/widget.
+- Old `IdeaCardTile` / `IdeaCardsSliver` (grid cards) are no longer used (kept until
+  Rasesh OKs deleting them); `IdeaSectionHeaderSliver` in that file is still used.
 - Kotlin can be type-checked in the cloud container with kotlinc + Robolectric
   `android-all` + the Flutter embedding jar (no Android SDK needed).
 - Old `HabitOverviewCard` / `HabitQuickActionButton` are no longer used on Today

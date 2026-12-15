@@ -5,6 +5,7 @@ import '../../features/analytics/presentation/screens/analytics_screen.dart';
 import '../../features/habits/presentation/screens/habit_detail_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/ideas/presentation/screens/ideas_screen.dart';
+import '../../features/ideas/presentation/screens/thinking_time_screen.dart';
 import '../../features/journal/presentation/screens/journal_screen.dart';
 import '../../features/settings/presentation/screens/settings_page_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
@@ -54,6 +55,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: KansoRoutes.ideas,
                 builder: (context, state) => const IdeasScreen(),
+                routes: [
+                  GoRoute(
+                    path: KansoRoutes.thinkingPath,
+                    builder:
+                        (context, state) => ThinkingTimeScreen(
+                          startIdeaId:
+                              state.uri.queryParameters[KansoRoutes
+                                  .ideaIdParam],
+                        ),
+                  ),
+                ],
               ),
             ],
           ),

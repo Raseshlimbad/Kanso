@@ -25,6 +25,19 @@ abstract final class KansoRoutes {
   static const String settingsArchived = '$settings/$settingsArchivedPath';
   static const String settingsAbout = '$settings/$settingsAboutPath';
 
+  /// Relative child path of [ideas] for Thinking time.
+  static const String thinkingPath = 'think';
+
+  /// Thinking time: walks through waiting and growing ideas.
+  static const String thinking = '$ideas/$thinkingPath';
+
+  /// Query parameter naming the idea Thinking time starts on.
+  static const String ideaIdParam = 'idea';
+
+  /// Thinking time, starting on one idea.
+  static String thinkingFor(String ideaId) =>
+      '$thinking?$ideaIdParam=${Uri.encodeQueryComponent(ideaId)}';
+
   /// Path parameter name for [habitDetail].
   static const String habitIdParam = 'habitId';
 

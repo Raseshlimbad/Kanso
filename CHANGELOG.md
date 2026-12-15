@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-15
+
+Idea tickets release (build plan phase 5).
+
+### Added
+- **Dump it here:** save an idea in seconds. A title is enough; pick where your head was (Walk, Work, Commute, Shower, Bed) so you remember it later. It lands on the platform as a numbered ticket.
+- **The ideas platform:** every idea is a ticket with its number, time, "from → to" line and stage holes. Tabs for Waiting (seeds), Growing (sprouts), Bloomed and All, with counts. Seeds left for 5 days or more show it in red.
+- **Thinking time:** walk through waiting and growing tickets one by one. Answer "Why does it matter?", "Smallest next step" and "What could stop it?", connect ideas to each other, and punch a ticket forward from Seed to Sprout to Bloom.
+- **Make it a ritual** turns an idea into a habit (name and why filled in). **Journal it** adds it to today's journal entry. **Let go** retires it, with Undo.
+- The weekly Thinking time reminder now opens Thinking time when you tap it. Seed of the day on Today opens that idea in Thinking time.
+
+### Changed
+- Ideas show as tickets in one column (the grid view is gone). Tapping a ticket opens Thinking time; edit, pin, copy and delete are in the ⋮ menu.
+- Database version 6: ideas get a stage, where your head was, Thinking time answers, links and an outcome. Existing ideas become seeds and keep their pins. Old backups still restore.
+
+### Tests
+- 150 tests (up from 138): ticket numbers, stage counts and tabs, the Thinking time queue, saving answers and links, Journal it text, the version 6 upgrade, and the new Ideas and Thinking time screens at 200% text.
+
 ## [1.5.0] - 2026-12-15
 
 Reminders release (build plan phase 4).

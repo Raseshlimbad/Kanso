@@ -9,6 +9,7 @@ class ReminderSpec {
     required this.minuteOfDay,
     required this.weekdays,
     this.skipDate,
+    this.route,
   });
 
   /// Stable notification id. The same habit always gets the same id.
@@ -25,6 +26,9 @@ class ReminderSpec {
   /// A YYYY-MM-DD day to stay quiet on (the habit is already done).
   final String? skipDate;
 
+  /// Screen to open when the notification is tapped, e.g. `/ideas/think`.
+  final String? route;
+
   Map<String, Object?> toMap() => {
     'id': id,
     'title': title,
@@ -32,6 +36,7 @@ class ReminderSpec {
     'minute': minuteOfDay,
     'weekdays': weekdays,
     'skipDate': skipDate,
+    'route': route,
   };
 
   @override
@@ -42,6 +47,7 @@ class ReminderSpec {
       other.body == body &&
       other.minuteOfDay == minuteOfDay &&
       other.skipDate == skipDate &&
+      other.route == route &&
       other.weekdays.join(',') == weekdays.join(',');
 
   @override

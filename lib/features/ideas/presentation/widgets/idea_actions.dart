@@ -107,6 +107,20 @@ Future<void> showIdeaQuickActions(
                 ),
                 const SizedBox(height: 8),
                 ListTile(
+                  leading: Icon(Icons.edit_outlined, color: accent),
+                  title: const Text('Edit idea'),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    final tags =
+                        ref
+                            .read(ideasControllerProvider)
+                            .valueOrNull
+                            ?.allTags ??
+                        const <String>[];
+                    unawaited(openEditIdeaSheet(context, ref, card, tags));
+                  },
+                ),
+                ListTile(
                   leading: Icon(
                     card.isPinned
                         ? Icons.push_pin_outlined

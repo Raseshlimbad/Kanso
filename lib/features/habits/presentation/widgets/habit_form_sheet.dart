@@ -77,18 +77,29 @@ const Map<HabitParameterType, List<_ParameterPreset>> _presetsByType = {
 Future<HabitFormResult?> showHabitFormSheet(
   BuildContext context, {
   Habit? initialHabit,
+  String? draftName,
+  String? draftWhy,
 }) {
   return showModalBottomSheet<HabitFormResult>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => _HabitFormSheet(initialHabit: initialHabit),
+    builder:
+        (context) => _HabitFormSheet(
+          initialHabit: initialHabit,
+          draftName: draftName,
+          draftWhy: draftWhy,
+        ),
   );
 }
 
 class _HabitFormSheet extends StatefulWidget {
-  const _HabitFormSheet({this.initialHabit});
+  const _HabitFormSheet({this.initialHabit, this.draftName, this.draftWhy});
 
   final Habit? initialHabit;
+
+  /// Starting name and "why" for a new habit (e.g. from an idea).
+  final String? draftName;
+  final String? draftWhy;
 
   @override
   State<_HabitFormSheet> createState() => _HabitFormSheetState();
@@ -113,8 +124,12 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   void initState() {
     super.initState();
     final h = widget.initialHabit;
-    _nameController = TextEditingController(text: h?.name ?? '');
-    _descController = TextEditingController(text: h?.description ?? '');
+    _nameController = TextEditingController(
+      text: h?.name ?? widget.draftName ?? '',
+    );
+    _descController = TextEditingController(
+      text: h?.description ?? widget.draftWhy ?? '',
+    );
     _parameterType = h?.parameterType ?? HabitParameterType.boolean;
     _targetController = TextEditingController(
       text: h != null ? _formatNumber(h.targetValue) : '1',

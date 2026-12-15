@@ -54,6 +54,13 @@ Future<void> createLatestSchema(Database db) async {
       color_hex TEXT NOT NULL DEFAULT '#F6C6A5',
       tags_json TEXT NOT NULL DEFAULT '[]',
       is_pinned INTEGER NOT NULL DEFAULT 0,
+      stage TEXT NOT NULL DEFAULT 'seed',
+      headspace TEXT NOT NULL DEFAULT '',
+      prompt_why TEXT NOT NULL DEFAULT '',
+      prompt_next TEXT NOT NULL DEFAULT '',
+      prompt_stop TEXT NOT NULL DEFAULT '',
+      links_json TEXT NOT NULL DEFAULT '[]',
+      outcome TEXT NOT NULL DEFAULT '',
       created_date TEXT NOT NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL

@@ -53,6 +53,16 @@ class KansoReminders {
     }
   }
 
+  /// The screen a tapped notification asked for, once. Null when the app
+  /// was opened normally.
+  Future<String?> takeLaunchRoute() async {
+    try {
+      return await _channel.invokeMethod<String>('takeLaunchRoute');
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Opens Android's notification settings for Kanso.
   Future<void> openSettings() async {
     try {
@@ -60,6 +70,10 @@ class KansoReminders {
     } catch (_) {}
   }
 }
+
+/// Where the Thinking time notification leads (same as
+/// `KansoRoutes.thinking`; core/reminders keeps no router import).
+const String thinkingTimeRoute = '/ideas/think';
 
 /// The weekly Thinking time reminder.
 @immutable
@@ -97,6 +111,7 @@ class ThinkingTimeSettings {
       body: 'Ten quiet minutes with the ideas you saved this week.',
       minuteOfDay: minuteOfDay,
       weekdays: [weekday],
+      route: thinkingTimeRoute,
     );
   }
 
