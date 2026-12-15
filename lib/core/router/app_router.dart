@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/analytics/presentation/analytics_screen.dart';
-import '../../features/habits/presentation/habit_detail_screen.dart';
-import '../../features/habits/presentation/habits_screen.dart';
+import '../../features/habits/presentation/screens/habit_detail_screen.dart';
+import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/ideas/presentation/ideas_screen.dart';
 import '../../features/journal/presentation/journal_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';

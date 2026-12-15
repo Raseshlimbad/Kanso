@@ -3,7 +3,7 @@ import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
 import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
-import 'package:kanso/features/habits/presentation/habits_controller.dart';
+import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
@@ -164,6 +164,54 @@ class FakeSettingsController extends SettingsController {
       ),
       archivedHabits: [],
       savedBackups: [],
+    );
+  }
+}
+
+/// Habits controller with one Yes/No habit ("Meditate") done today, with a
+/// note, and one duration habit ("Reading"). Use it to test habit cards and
+/// the detail screen.
+class FakeHabitsWithDataController extends HabitsController {
+  static final DateTime _now = DateTime(2026, 11, 28);
+
+  static final Habit meditate = Habit(
+    id: 'h-meditate',
+    name: 'Meditate',
+    category: 'Mind',
+    createdAt: _now,
+    updatedAt: _now,
+  );
+
+  static final Habit reading = Habit(
+    id: 'h-reading',
+    name: 'Reading',
+    parameterType: HabitParameterType.duration,
+    targetValue: 30,
+    unit: 'min',
+    category: 'Growth',
+    createdAt: _now,
+    updatedAt: _now,
+  );
+
+  @override
+  Future<HabitsViewState> build() async {
+    final today = DateKey.today();
+    return HabitsViewState(
+      selectedDateKey: today,
+      habits: [meditate, reading],
+      logsByHabit: {
+        meditate.id: {
+          today: HabitLog(
+            id: 'l1',
+            habitId: meditate.id,
+            logDate: today,
+            value: 1,
+            completed: true,
+            note: 'Ten calm minutes before work',
+            updatedAt: _now,
+          ),
+        },
+      },
     );
   }
 }

@@ -4,7 +4,7 @@ import '../../../core/backup/backup_service.dart';
 import '../../../core/providers/kanso_providers.dart';
 import '../../analytics/presentation/analytics_controller.dart';
 import '../../habits/domain/habit.dart';
-import '../../habits/presentation/habits_controller.dart';
+import '../../habits/presentation/controllers/habits_controller.dart';
 import '../../ideas/presentation/ideas_controller.dart';
 import '../../journal/presentation/journal_controller.dart';
 

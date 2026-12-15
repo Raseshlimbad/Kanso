@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
-import 'package:kanso/features/habits/presentation/habits_controller.dart';
+import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 
 void main() {
   test(

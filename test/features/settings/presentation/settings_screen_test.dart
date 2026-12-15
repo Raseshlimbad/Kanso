@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanso/features/habits/presentation/habits_screen.dart';
+import 'package:kanso/features/habits/presentation/screens/habits_screen.dart';
 import 'package:kanso/features/settings/presentation/settings_screen.dart';
 
 import '../../../helpers/pump_kanso_app.dart';

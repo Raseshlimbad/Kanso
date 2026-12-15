@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/backup/backup_service.dart';
 import '../../../core/theme/kanso_appearance.dart';
 import '../../../core/theme/kanso_colors.dart';
-import '../../habits/presentation/habit_icons.dart';
+import '../../habits/presentation/widgets/habit_icons.dart';
 import 'settings_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {

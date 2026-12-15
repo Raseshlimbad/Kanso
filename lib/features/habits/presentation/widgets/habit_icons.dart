@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/kanso_colors.dart';
+import '../../../../core/theme/kanso_colors.dart';
 
 /// Curated icon options for habits in Kanso.
 const Map<String, IconData> habitIconCatalog = {

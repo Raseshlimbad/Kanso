@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/router/kanso_routes.dart';
 import '../../../core/theme/kanso_colors.dart';
 import '../../habits/domain/habit.dart';
-import '../../habits/presentation/habit_icons.dart';
+import '../../habits/presentation/widgets/habit_icons.dart';
 import '../domain/analytics_summary.dart';
 import 'analytics_controller.dart';
 import 'widgets/analytics_charts.dart';

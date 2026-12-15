@@ -61,6 +61,16 @@ class KansoIconButton extends StatelessWidget {
                             isPrimary
                                 ? null
                                 : Border.all(color: palette.borderHairline),
+                        boxShadow:
+                            palette.isDark
+                                ? null
+                                : [
+                                  BoxShadow(
+                                    color: palette.cardShadow,
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                       ),
                       child: Icon(icon, size: KansoIconSize.md, color: fg),
                     ),

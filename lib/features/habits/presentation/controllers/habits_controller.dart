@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/kanso_providers.dart';
-import '../../../core/utils/date_key.dart';
-import '../domain/habit.dart';
+import '../../../../core/providers/kanso_providers.dart';
+import '../../../../core/utils/date_key.dart';
+import '../../domain/habit.dart';
 
 class HabitStreakSummary {
   const HabitStreakSummary({

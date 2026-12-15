@@ -4,16 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/kanso_colors.dart';
-import '../../../core/utils/date_key.dart';
-import '../domain/habit.dart';
-import 'habit_icons.dart';
-import 'habits_controller.dart';
-import 'widgets/habit_calendar_view.dart';
-import 'widgets/habit_form_sheet.dart';
-import 'widgets/habit_heatmap_grid.dart';
-import 'widgets/habit_note_sheet.dart';
-import 'widgets/habit_value_controls.dart';
+import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/utils/date_key.dart';
+import '../../domain/habit.dart';
+import '../widgets/habit_icons.dart';
+import '../controllers/habits_controller.dart';
+import '../widgets/habit_calendar_view.dart';
+import '../widgets/habit_form_sheet.dart';
+import '../widgets/habit_heatmap_grid.dart';
+import '../widgets/habit_note_sheet.dart';
+import '../widgets/habit_notes_feed.dart';
+import '../widgets/habit_stat_pills.dart';
+import '../widgets/habit_log_sheet.dart';
+import '../widgets/habit_value_controls.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId});
@@ -161,36 +164,10 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     ),
                     const SizedBox(height: 12),
                     // Clean compact streak & rate pills
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _MetaPill(
-                          icon: Icons.local_fire_department_outlined,
-                          label: '${stats.currentStreak} days',
-                          rawAccent: rawAccent,
-                          accent: accent,
-                        ),
-                        _MetaPill(
-                          icon: Icons.emoji_events_outlined,
-                          label: 'Best ${stats.bestStreak}d',
-                          rawAccent: rawAccent,
-                          accent: accent,
-                        ),
-                        _MetaPill(
-                          icon: Icons.percent_rounded,
-                          label:
-                              '30d: ${(stats.completionRate30d * 100).round()}%',
-                          rawAccent: rawAccent,
-                          accent: accent,
-                        ),
-                        _MetaPill(
-                          icon: Icons.repeat_rounded,
-                          label: 'Every day · ${stats.totalCompletions} total',
-                          rawAccent: rawAccent,
-                          accent: accent,
-                        ),
-                      ],
+                    HabitStatPills(
+                      stats: stats,
+                      rawAccent: rawAccent,
+                      accent: accent,
                     ),
                     const SizedBox(height: 16),
                     HabitMonthlyCalendar(
@@ -311,64 +288,15 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     // Chronological Notes Feed (Tactile)
                     if (notedLogs.isNotEmpty) ...[
                       const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 10),
-                        child: Row(
-                          children: [
-                            Text(
-                              'NOTES',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${notedLogs.length}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: palette.textMuted,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+                      HabitNotesFeed(
+                        notedLogs: notedLogs,
+                        onTapNote: (item) {
+                          setState(() => _selectedDateKey = item.logDate);
+                          unawaited(
+                            _editNote(habit, item, dateKey: item.logDate),
+                          );
+                        },
                       ),
-                      for (final item in notedLogs.take(10)) ...[
-                        Card(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            onTap: () {
-                              setState(() => _selectedDateKey = item.logDate);
-                              unawaited(
-                                _editNote(habit, item, dateKey: item.logDate),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _relativeNoteDate(item.logDate),
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: palette.textSecondary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    item.note!,
-                                    maxLines: 4,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ],
                 ),
@@ -378,17 +306,6 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         );
       },
     );
-  }
-
-  String _relativeNoteDate(String dateKey) {
-    final date = DateKey.parse(dateKey);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final diff = today.difference(date).inDays;
-    final formatted = DateFormat('EEE, MMM d, y').format(date);
-    if (diff == 0) return '$formatted · Today';
-    if (diff == 1) return '$formatted · Yesterday';
-    return '$formatted · $diff days ago';
   }
 
   String _statusSubtitle(Habit habit, HabitLog? log) {
@@ -498,52 +415,5 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     if (confirmed != true) return;
     await ref.read(habitsControllerProvider.notifier).deleteHabit(habit.id);
     if (mounted) Navigator.of(context).pop();
-  }
-}
-
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({
-    required this.icon,
-    required this.label,
-    required this.rawAccent,
-    required this.accent,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color rawAccent;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.kanso;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: palette.iconTileFill(rawAccent),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color:
-              palette.isMonochrome
-                  ? palette.borderHairline
-                  : accent.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: accent),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: palette.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

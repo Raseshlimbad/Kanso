@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/kanso_colors.dart';
 import '../../../core/utils/date_key.dart';
-import '../../habits/presentation/habit_icons.dart';
+import '../../habits/presentation/widgets/habit_icons.dart';
 import '../domain/idea_card.dart';
 import 'ideas_controller.dart';
 import 'widgets/idea_form_sheet.dart';

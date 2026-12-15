@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
-import '../habit_icons.dart';
+import 'habit_icons.dart';
 
 /// Custom-painted contribution heatmap inspired by a crisp rounded dot grid.
 /// Automatically adapts to Kanso Pastel (Light/Dark) and Pure Monochrome

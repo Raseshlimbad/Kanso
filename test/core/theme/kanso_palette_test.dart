@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/core/theme/kanso_appearance.dart';
 import 'package:kanso/core/theme/kanso_colors.dart';
-import 'package:kanso/features/habits/presentation/habit_icons.dart';
+import 'package:kanso/features/habits/presentation/widgets/habit_icons.dart';
 
 void main() {
   test(
