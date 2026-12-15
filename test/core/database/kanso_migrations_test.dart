@@ -196,6 +196,7 @@ void main() {
       expect(habits.single['category'], 'Personal');
       expect(habits.single['time_of_day'], 'anytime');
       expect(habits.single['rest_days_per_month'], 2);
+      expect(habits.single['reminder_minute'], isNull);
 
       final logs = await db.query('habit_logs');
       expect(logs.single['note'], 'Morning loop');

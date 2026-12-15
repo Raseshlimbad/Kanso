@@ -22,6 +22,7 @@
 
 - **Three theme styles:** **Kanso Ink** (warm paper, black ink, a red seal and natural dyes; Paper light and Ink night dark), **Kanso Pastel** (airy light, calm ink dark, 18 pastel accents) and **Pure Monochrome** (pure black and white), each in Light, Dark and Auto.
 - **Today:** habits grouped into morning, day and night; tap to stamp a red seal, swipe for a rest day that keeps your streak, a seed of the day from your ideas, and a small nature note for the week.
+- **Reminders:** a gentle daily nudge per habit (skipped once it is stamped) and a weekly Thinking time reminder, all offline.
 - **Sound & feel:** four soft offline sounds with matching vibration; on a silent phone Kanso vibrates instead.
 - **Five bundled fonts** (work offline) and **eight switchable launcher icons**.
 - Full tokens, components and the v1.3 redesign spec: **[DESIGN.md](./DESIGN.md)**.

@@ -72,10 +72,13 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.4.0+15 (pubspec), v1.4.0 = Kanso Ink look, Sound & feel, new Today
-  (build plan phases 1-3; schema v4 adds habit time of day, rest days).
-- Next (build plan): phase 4 reminders, 5 Ideas tickets (schema v5), 6 Journal/stamp
-  book/insights, 7 share/shortcuts/widget.
+- Version: 1.5.0+16 (pubspec). v1.4.0 = Kanso Ink look, Sound & feel, new Today
+  (phases 1-3, schema v4). v1.5.0 = phase 4 reminders (schema v5 `habits.reminder_minute`,
+  native alarms in `KansoReminders.kt`, Settings → Reminders, weekly Thinking time).
+- Next (build plan): 5 Ideas tickets (schema v6), 6 Journal/stamp book/insights,
+  7 share/shortcuts/widget.
+- Kotlin can be type-checked in the cloud container with kotlinc + Robolectric
+  `android-all` + the Flutter embedding jar (no Android SDK needed).
 - Old `HabitOverviewCard` / `HabitQuickActionButton` are no longer used on Today
   (kept until Rasesh OKs deleting them).
 - Done: Phase 8 step 1 (test helpers in `test/helpers/`, tests mirror `lib/`, 13 tests).

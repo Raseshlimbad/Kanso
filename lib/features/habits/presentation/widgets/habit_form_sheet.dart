@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/reminders/reminder_prompts.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/theme/kanso_dyes.dart';
 import '../../domain/habit.dart';
 import 'habit_icons.dart';
+import 'habit_reminder_row.dart';
 import 'habit_templates.dart';
 import 'habit_time_style.dart';
 
@@ -19,6 +21,7 @@ class HabitFormResult {
     required this.category,
     this.timeOfDay = HabitTimeOfDay.anytime,
     this.restDaysPerMonth = defaultRestDaysPerMonth,
+    this.reminderMinute,
   });
 
   final String name;
@@ -31,6 +34,9 @@ class HabitFormResult {
   final String category;
   final HabitTimeOfDay timeOfDay;
   final int restDaysPerMonth;
+
+  /// Minutes after midnight, or null for no reminder.
+  final int? reminderMinute;
 }
 
 class _ParameterPreset {
@@ -101,6 +107,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
   late String _category;
   late HabitTimeOfDay _timeOfDay;
   late int _restDays;
+  int? _reminderMinute;
 
   @override
   void initState() {
@@ -118,7 +125,26 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
     _category = h?.category ?? habitCategoryPresets.first;
     _timeOfDay = h?.timeOfDay ?? HabitTimeOfDay.anytime;
     _restDays = h?.restDaysPerMonth ?? defaultRestDaysPerMonth;
+    _reminderMinute = h?.reminderMinute;
   }
+
+  Future<void> _pickReminder() async {
+    final picked = await pickReminderMinute(
+      context,
+      initialMinute: _reminderMinute ?? _suggestedReminderMinute(),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _reminderMinute = picked);
+    await ensureRemindersAllowed(context);
+  }
+
+  /// A starting time that fits the chosen part of the day.
+  int _suggestedReminderMinute() => switch (_timeOfDay) {
+    HabitTimeOfDay.morning => 7 * 60 + 30,
+    HabitTimeOfDay.day => 13 * 60,
+    HabitTimeOfDay.night => 21 * 60,
+    HabitTimeOfDay.anytime => 18 * 60,
+  };
 
   void _applyTemplate(HabitTemplate t) {
     setState(() {
@@ -193,6 +219,7 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
         category: _category,
         timeOfDay: _timeOfDay,
         restDaysPerMonth: _restDays,
+        reminderMinute: _reminderMinute,
       ),
     );
   }
@@ -358,6 +385,12 @@ class _HabitFormSheetState extends State<_HabitFormSheet> {
                       icon: const Icon(Icons.add_rounded),
                     ),
                   ],
+                ),
+                const SizedBox(height: 6),
+                HabitReminderRow(
+                  minute: _reminderMinute,
+                  onPick: _pickReminder,
+                  onClear: () => setState(() => _reminderMinute = null),
                 ),
                 const SizedBox(height: 18),
                 Text('CATEGORY', style: Theme.of(context).textTheme.labelSmall),

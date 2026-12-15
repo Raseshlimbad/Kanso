@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-15
+
+Reminders release (build plan phase 4).
+
+### Added
+- **Habit reminders:** give any habit a reminder time in its builder (Reminder row). It rings on the habit's days only, and stays quiet on a day the habit is already stamped or resting.
+- **Weekly Thinking time:** Settings → Reminders can nudge you once a week (Sunday 10:00 by default) to sit with your saved ideas.
+- **Settings → Reminders:** shows if notifications are off (with a Turn on button), the Thinking time day and time, and every habit that has a reminder.
+- The habit detail screen shows the reminder time.
+
+### Notes
+- Reminders work fully offline. They use battery-friendly alarms, so one may arrive a few minutes late; no exact-alarm permission is needed.
+- Kanso asks for notification permission the first time you set a reminder (Android 13 and newer). Reminders are set again after the phone restarts.
+- Database version 5: habits get an optional reminder time. Existing habits have none. Old backups still restore.
+
+### Tests
+- 138 tests (up from 128): reminder plans (quiet once stamped or resting, habit days kept, archived habits skipped), stable reminder ids, the version 5 upgrade, and the Reminders settings page.
+
 ## [1.4.0] - 2026-12-15
 
 Kanso Ink release: a new look built on paper, ink and a red seal, soft sounds, and a new Today screen (build plan phases 1 to 3).
