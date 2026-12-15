@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Habits tab is now "Today"** (calendar icon). Today's habits come first; the category rings and Today's Read moved into a **Summary** section below the list, closed by default and remembered between visits.
+- **Easier-to-read grey text:** the faint "muted" text color is darker in every theme and now meets the 4.5 : 1 contrast guideline.
+
+### Fixed
+- Category rings and Today's Read no longer overflow at very large text sizes.
+
 ### Planned
-- **v1.3 UX Redesign:** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
+- **v1.3 UX Redesign (rest):** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
 
 ## [1.2.0] - 2026-12-15
 

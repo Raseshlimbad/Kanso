@@ -18,9 +18,9 @@ class KansoShellScaffold extends ConsumerWidget {
 
   static const List<KansoNavDestination> _destinations = [
     (
-      label: 'Habits',
-      icon: Icons.grid_view_outlined,
-      selectedIcon: Icons.grid_view_rounded,
+      label: 'Today',
+      icon: Icons.today_outlined,
+      selectedIcon: Icons.today_rounded,
     ),
     (
       label: 'Ideas',

@@ -267,11 +267,11 @@ and widget tests, and the app looks and behaves exactly as v1.1.1.
 components from Phase 8. Full spec: `DESIGN.md` Part II. Items marked ❓ need
 Rasesh's decision before work starts.
 
-1. [ ] ❓ **Decide open questions:** muted-text contrast fix (option A or B,
+1. [x] **Decide open questions** (2026-12-15: darken muted ink everywhere; Habits → Today): muted-text contrast fix (option A or B,
    `DESIGN.md` §6.6) and whether the Habits tab becomes **Today** (§8.1).
 2. [ ] **Accessibility pass:** tooltips on icon buttons, `Semantics` on heatmap,
    rings, dial and charts, 12sp minimum text, 48dp targets, mood labels.
-3. [ ] **Today / Habits screen:** habits list above the fold, collapsible
+3. [x] **Today / Habits screen:** habits list above the fold, collapsible
    Summary card (§8.2).
 4. [ ] **Habit detail:** Overview / Calendar / Notes tabs, overflow menu (§8.3).
 5. [ ] **Journal:** editor first, collapsible Day Snapshot (§8.5).

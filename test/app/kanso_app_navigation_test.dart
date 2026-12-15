@@ -12,7 +12,7 @@ void main() {
     (tester) async {
       await pumpKansoApp(tester);
 
-      expect(find.text('Habits'), findsWidgets);
+      expect(find.text('Today'), findsWidgets);
       expect(find.text('Start your daily rhythm'), findsOneWidget);
 
       // Open Filter & Sort bottom sheet on Habits

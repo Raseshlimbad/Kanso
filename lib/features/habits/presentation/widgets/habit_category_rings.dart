@@ -43,8 +43,10 @@ class HabitCategoryRings extends StatelessWidget {
     final entries = grouped.entries.toList();
     if (entries.isEmpty) return const SizedBox.shrink();
 
+    // Ring (56) + gap + one label line that grows with the text size.
+    final labelHeight = MediaQuery.textScalerOf(context).scale(11) * 1.5;
     return SizedBox(
-      height: 86,
+      height: 56 + 5 + 4 + labelHeight + 2,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: entries.length,
@@ -60,49 +62,61 @@ class HabitCategoryRings extends StatelessWidget {
                   ? 0.0
                   : entry.value.done / entry.value.total;
 
-          return InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => onSelectCategory(entry.key),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: CustomPaint(
-                      painter: _MiniCategoryRingPainter(
-                        progress: ratio,
-                        activeColor: accent,
-                        trackColor: palette.borderHairline,
-                        highlighted: selected,
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${entry.value.done}/${entry.value.total}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.textPrimary,
+          return Semantics(
+            button: true,
+            selected: selected,
+            label:
+                '${entry.key}: ${entry.value.done} of '
+                '${entry.value.total} done',
+            excludeSemantics: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => onSelectCategory(entry.key),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: CustomPaint(
+                        painter: _MiniCategoryRingPainter(
+                          progress: ratio,
+                          activeColor: accent,
+                          trackColor: palette.borderHairline,
+                          highlighted: selected,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: FittedBox(
+                            child: Text(
+                              '${entry.value.done}/${entry.value.total}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    entry.key,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color:
-                          selected
-                              ? palette.textPrimary
-                              : palette.textSecondary,
+                    const SizedBox(height: 5),
+                    Text(
+                      entry.key,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        color:
+                            selected
+                                ? palette.textPrimary
+                                : palette.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

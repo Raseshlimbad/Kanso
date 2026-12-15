@@ -17,6 +17,7 @@ import '../controllers/habits_controller.dart';
 import '../widgets/habit_form_sheet.dart';
 import '../widgets/habit_week_strip.dart';
 import '../widgets/habit_category_rings.dart';
+import '../widgets/today_summary_section.dart';
 import '../widgets/todays_read_card.dart';
 import '../widgets/habit_overview_card.dart';
 
@@ -176,29 +177,6 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                                 .state = DateKey.fromDate(date);
                           },
                         ),
-                        if (total > 0) ...[
-                          const SizedBox(height: 14),
-                          // Precision Category Progress Rings
-                          HabitCategoryRings(
-                            viewState: viewState,
-                            selectedDateKey: selectedDateKey,
-                            activeCategory: filter.category,
-                            onSelectCategory: (cat) {
-                              ref.read(habitFilterProvider.notifier).state =
-                                  filter.category == cat
-                                      ? filter.copyWith(clearCategory: true)
-                                      : filter.copyWith(category: cat);
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          // Offline "Today's Read" Pulse Card
-                          TodaysReadCard(
-                            completed: completed,
-                            total: total,
-                            pct: pct,
-                            bestStreak: computeTopActiveStreak(viewState),
-                          ),
-                        ],
                         if (filter.hasActiveFilter) ...[
                           const SizedBox(height: 10),
                           HabitActiveFilters(
@@ -243,7 +221,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 118),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                     sliver: SliverLayoutBuilder(
                       builder: (context, constraints) {
                         final isWide = constraints.crossAxisExtent >= 680;
@@ -295,6 +273,40 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                       },
                     ),
                   ),
+                if (total > 0)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: TodaySummarySection(
+                        completed: completed,
+                        total: total,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            HabitCategoryRings(
+                              viewState: viewState,
+                              selectedDateKey: selectedDateKey,
+                              activeCategory: filter.category,
+                              onSelectCategory: (cat) {
+                                ref.read(habitFilterProvider.notifier).state =
+                                    filter.category == cat
+                                        ? filter.copyWith(clearCategory: true)
+                                        : filter.copyWith(category: cat);
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            TodaysReadCard(
+                              completed: completed,
+                              total: total,
+                              pct: pct,
+                              bestStreak: computeTopActiveStreak(viewState),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 118)),
               ],
             );
           },

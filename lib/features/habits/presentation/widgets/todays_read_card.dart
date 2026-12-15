@@ -62,12 +62,14 @@ class TodaysReadCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
+                  // Wrap (not Row) so large text sizes flow onto a
+                  // second line instead of overflowing.
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
                     children: [
                       _ReadStat('Pace', paceLabel),
-                      const SizedBox(width: 16),
                       _ReadStat('Done', '$pct%'),
-                      const SizedBox(width: 16),
                       _ReadStat('Streak', '${bestStreak}d'),
                     ],
                   ),
