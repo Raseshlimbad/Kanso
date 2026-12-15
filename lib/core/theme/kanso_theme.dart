@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'kanso_appearance.dart';
 import 'kanso_colors.dart';

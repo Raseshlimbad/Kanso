@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
-import '../habit_icons.dart';
+import 'habit_icons.dart';
 
 Future<String?> showHabitNoteSheet(
   BuildContext context, {

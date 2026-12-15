@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
-import '../habit_icons.dart';
+import 'habit_icons.dart';
 
 /// Custom-painted contribution heatmap inspired by a crisp rounded dot grid.
 /// Automatically adapts to Kanso Pastel (Light/Dark) and Pure Monochrome
@@ -48,11 +48,10 @@ class HabitHeatmapGrid extends StatelessWidget {
             ((availableWidth + tileSpacing) / step).floor().clamp(10, 32);
 
         final daysSinceMonday = today.weekday - DateTime.monday;
-        final currentWeekMonday = today.subtract(
-          Duration(days: daysSinceMonday),
-        );
-        final firstMonday = currentWeekMonday.subtract(
-          Duration(days: (computedWeeks - 1) * 7),
+        final currentWeekMonday = DateKey.addDays(today, -daysSinceMonday);
+        final firstMonday = DateKey.addDays(
+          currentWeekMonday,
+          -(computedWeeks - 1) * 7,
         );
 
         final levels = <List<int>>[];
@@ -60,14 +59,14 @@ class HabitHeatmapGrid extends StatelessWidget {
         int? lastMonth;
 
         for (var w = 0; w < computedWeeks; w++) {
-          final weekStart = firstMonday.add(Duration(days: w * 7));
+          final weekStart = DateKey.addDays(firstMonday, w * 7);
           if (showLabels && weekStart.month != lastMonth) {
             monthHeaders[w] = DateFormat('MMM').format(weekStart);
             lastMonth = weekStart.month;
           }
           final col = <int>[];
           for (var d = 0; d < 7; d++) {
-            final date = weekStart.add(Duration(days: d));
+            final date = DateKey.addDays(weekStart, d);
             if (date.isAfter(today)) {
               col.add(-1);
             } else {

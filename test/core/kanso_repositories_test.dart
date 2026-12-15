@@ -6,7 +6,8 @@ import 'package:kanso/features/habits/data/habit_repository.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/ideas/data/idea_repository.dart';
 import 'package:kanso/features/journal/data/journal_repository.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../helpers/test_database.dart';
 
 void main() {
   late KansoDatabase db;
@@ -16,12 +17,8 @@ void main() {
   late JournalRepository journalRepo;
   late AnalyticsRepository analyticsRepo;
 
-  setUpAll(() {
-    sqfliteFfiInit();
-  });
-
   setUp(() async {
-    db = await KansoDatabase.openInMemory(factory: databaseFactoryFfi);
+    db = await openTestDatabase();
     backupService = BackupService(db);
     habitRepo = HabitRepository(db);
     ideaRepo = IdeaRepository(db);

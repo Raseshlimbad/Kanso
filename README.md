@@ -1,10 +1,10 @@
 # Kanso
 
 > **Package ID:** `com.rasesh.kanso`  
-> **Status:** `v1.0.0-rc1` — Phases 0–6 complete on `develop`: Multi-Parameter Habits, Quick Idea Dumps, Smart Daily Journal, Smart Analytics Dashboard, Offline JSON Backup/Restore, Archived Habits, and Android 17 polish!  
+> **Status:** `v1.1.1` released. Next: **v1.2 restructure** (cleaner code, same app) then **v1.3 UX redesign**. See [ROADMAP_AND_GUIDE.md](./ROADMAP_AND_GUIDE.md) Phases 8–9.  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
-**Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with an original **Dark Pastel** aesthetic to help you stay organized, motivated, and reflective.
+**Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with two original theme styles, **Kanso Pastel** and **Pure Monochrome**, to help you stay organized, motivated, and reflective.
 
 ---
 
@@ -18,9 +18,11 @@
 
 ---
 
-## Visual Direction — Kanso Dark Pastel
+## Visual Direction
 
-An original monochrome-dark ink foundation (`#0D0E11` canvas, `#15171C` cards, `#F2EFE9` warm alabaster text) paired with soft, refreshing pastel accents (**Matcha Sage** `#A8D5BA`, **Soft Lavender** `#C7B8EA`, **Warm Peach** `#F6C6A5`, **Powder Sky** `#A5D1F3`, **Blush Rose** `#F2B5C4`, **Buttercream** `#F4E1A1`).
+- **Two theme styles:** **Kanso Pastel** (airy light, calm ink dark, 18 pastel accents) and **Pure Monochrome** (pure black and white), each in Light, Dark and Auto.
+- **Five bundled fonts** (work offline) and **eight switchable launcher icons**.
+- Full tokens, components and the v1.3 redesign spec: **[DESIGN.md](./DESIGN.md)**.
 
 ---
 
@@ -29,7 +31,7 @@ An original monochrome-dark ink foundation (`#0D0E11` canvas, `#15171C` cards, `
 - **Framework:** Flutter (Dart)
 - **State Management:** Riverpod (`flutter_riverpod`)
 - **Local Storage:** SQLite via `sqflite` (100% offline-first, zero codegen) + `sqflite_common_ffi` for in-memory unit tests
-- **Navigation:** GoRouter (4-tab adaptive layout: `Habits`, `Ideas`, `Journal`, `Analytics`)
+- **Navigation:** GoRouter (4-tab adaptive layout: `Habits`, `Ideas`, `Journal`, `Analytics`, plus `Settings`)
 - **Target Android SDK:** Android 17 (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`) ([Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk))
 - **CI/CD & Cloud Testing:** GitHub Actions — automated format/analyze/test (`ci.yml`), cloud Android 17 emulator E2E tests (`android-emulator-test.yml`), and cloud `.apk`/`.aab` builds (`android-build.yml`)
 
@@ -44,14 +46,18 @@ Kanso/
 ├── integration_test/        # End-to-end Android 17 emulator tests
 ├── lib/
 │   ├── app/                 # Root KansoApp widget
-│   ├── core/                # Kanso Dark Pastel theme, SQLite DB, providers, GoRouter, utils
-│   └── features/
+│   ├── core/                # Theme & tokens, shared UI kit, SQLite DB, backup, providers, router, utils
+│   └── features/            # Each has domain/ · data/ · presentation/
 │       ├── habits/          # Multi-parameter habits, pastel heatmaps, calendar, day notes
 │       ├── ideas/           # Quick idea-dump card board
 │       ├── journal/         # Daily journal + auto-linked Day Snapshot
-│       └── analytics/       # Smart Monthly Analysis & Custom Date-Range Dashboard
-├── test/                    # Unit & widget tests
-├── ROADMAP_AND_GUIDE.md     # Complete architecture, design tokens, workflow & phased roadmap
+│       ├── analytics/       # Smart Monthly Analysis & Custom Date-Range Dashboard
+│       └── settings/        # Appearance, backup/restore, archived habits
+├── test/                    # Unit & widget tests (mirrors lib/)
+├── AGENTS.md                # Engineering rules and target folder layout (for people and AI agents)
+├── DESIGN.md                # Design system + v1.3 redesign spec
+├── ROADMAP_AND_GUIDE.md     # Architecture, workflow & phased roadmap
+├── Audit.md                 # Code audits and fix tracker
 ├── CHANGELOG.md             # Semantic version changelog
 └── README.md                # Living project overview (updated per milestone)
 ```
@@ -64,7 +70,8 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 
 - **Automated Verification & Cloud Emulator:** Every PR/push runs `dart format`, `flutter analyze`, `flutter test`, and headless **Android 17 (API 37)** emulator tests in GitHub Actions.
 - **Android APK builds:** Built automatically in the cloud via GitHub Actions and published as downloadable build artifacts/releases.
-- **Git standards:** `main` (releases), `develop` (integration), `feat/*` / `fix/*` / `ci/*` branches with [Conventional Commits](https://www.conventionalcommits.org/).
+- **Git standards:** `main` (releases), `develop` (integration), `feature/*` / `fix/*` / `ci/*` / `docs/*` branches with [Conventional Commits](https://www.conventionalcommits.org/).
+- **Local checks (optional):** Flutter lives at `~/flutter`. Run `~/flutter/bin/flutter analyze` and `~/flutter/bin/flutter test` before pushing.
 
 ---
 
@@ -80,3 +87,6 @@ Full setup, Android 17 checklist, Git branching rules, and phased milestones liv
 | 2026-11-28 | Phase 4 (Journal) | Built **Smart Daily Journal** (`JournalScreen`, `JournalController`, `DaySnapshotCard`) with automatic daily habit/note/idea snapshots, 1–5 pastel mood check-in, guided reflection prompts, History sheet, and debounced auto-save. |
 | 2026-11-28 | Phase 5 (Analytics) | Built **Smart Monthly & Custom Date-Range Analytics Dashboard** (`AnalyticsScreen`, `AnalyticsController`, custom-painted `ConsistencyRing`, `DailyTrendChart`, `WeekdayRhythmChart`, Mood-vs-Habit insights, and Habit Breakdown cards). |
 | 2026-11-29 | Phase 6 (Backup & Polish) | Added offline JSON `BackupService` (local snapshots, clipboard export, validated Merge/Replace import), `SettingsScreen` (data overview, saved backups, archived habits manager, reset), Archive action in `HabitDetailScreen`, and round-trip backup tests. |
+| 2026-11-29 | v1.0.0 – v1.1.0 | Two theme styles (Kanso Pastel, Pure Monochrome), 5 bundled fonts, 8 launcher icons, 18 pastels. |
+| 2026-12-03 | v1.1.1 | Architecture, static analysis and responsive layout fixes from the first audit. |
+| 2026-12-15 | Planning | Audit #2 and plan for the v1.2 restructure and v1.3 UX redesign (`Audit.md`, `DESIGN.md` Part II, roadmap Phases 8–9). |

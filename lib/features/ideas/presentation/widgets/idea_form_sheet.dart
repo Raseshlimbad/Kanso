@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
-import '../../../habits/presentation/habit_icons.dart';
+import '../../../habits/presentation/widgets/habit_icons.dart';
 import '../../domain/idea_card.dart';
 
 class IdeaFormResult {

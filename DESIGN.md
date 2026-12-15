@@ -42,3 +42,171 @@ All 5 open-source (OFL) fonts are bundled directly inside `assets/fonts/` for in
 - **Interactive Habit Detail:** Month + weekday labeled heatmap, streak & cadence pills, monthly calendar with inline counts, progress underlines, top-right 3-line note indicator, long-press-to-add-note, rich numeric log bottom sheet, and chronological Notes feed.
 - **Editorial Journal & Precision Analytics:** Structured journal entry templates (*Check-in, Sort thoughts, Decision, Reflection, Free writing*), offline Daily Reflection quote card, numbered privacy principles (`01.`–`03.`), and watch-style `0–100` radial tick-mark consistency dial.
 - **8 Switchable Launcher Icons:** Kanso Classic, Obsidian Ink, Alabaster Paper, Matcha, Powder Sky, Lavender, Warm Peach, and Blush Rose.
+
+---
+
+# Part II — v1.2 Redesign Specification
+
+> **Status:** Planned (2026-12-15). Nothing in Part II is in the code yet.
+> Sections marked **Proposed — needs Rasesh's yes** change tokens or product
+> behavior and must not be implemented until approved (see `CLAUDE.md`).
+> The two theme styles, three brightness modes, 18 pastels and 5 bundled fonts
+> above stay exactly as they are.
+
+## 5. Redesign Goals
+
+1. **Today first, in one thumb reach.** The most common job (log today's habits)
+   needs zero scrolling and at most one tap per habit.
+2. **One visual system.** Every spacing, radius, font size, icon size and
+   animation comes from a named token, so screens feel like one app.
+3. **Readable for everyone.** Text meets WCAG AA contrast, works at 200% system
+   font size, and every control is usable with TalkBack.
+4. **Less on screen at once.** Each screen has one clear job; secondary
+   information moves behind a tap (progressive disclosure).
+
+## 6. Design Tokens (code: `lib/core/theme/kanso_tokens.dart`)
+
+Today the code uses ~15 different spacing values (incl. 6, 10, 14, 18, 22),
+~20 font sizes (incl. 9.5–11.5) and ~15 corner radii. v1.2 replaces raw numbers
+in feature code with these tokens.
+
+### 6.1 Spacing — 4dp base, 8dp rhythm (`KansoSpace`)
+| Token | dp | Use |
+| :--- | :--- | :--- |
+| `xxs` | 4 | Icon ↔ label gap, chip internals |
+| `xs` | 8 | Between related items in a row/column |
+| `sm` | 12 | Card inner gaps, list item vertical padding |
+| `md` | 16 | Screen side gutter (phone), card padding |
+| `lg` | 24 | Between sections; side gutter on ≥ 600dp |
+| `xl` | 32 | Between major screen regions |
+| `xxl` | 48 | Empty-state and hero spacing |
+
+### 6.2 Corner Radius (`KansoRadius`)
+| Token | dp | Use |
+| :--- | :--- | :--- |
+| `sm` | 8 | Chips, heatmap tiles, small inputs |
+| `md` | 12 | Buttons, text fields, list tiles |
+| `lg` | 16 | Cards |
+| `xl` | 24 | Bottom sheets (top corners), dialogs |
+| `pill` | 999 | Nav dock, pills, segmented controls |
+
+### 6.3 Type Scale (Material 3 `TextTheme` roles)
+Feature code uses `Theme.of(context).textTheme.<role>` only, never `fontSize:`.
+
+| Role | Size / line height | Use |
+| :--- | :--- | :--- |
+| `displaySmall` | 32 / 40 | Big numbers (score dial, streak count) |
+| `headlineSmall` | 24 / 32 | Screen titles |
+| `titleLarge` | 20 / 28 | Sheet and dialog titles |
+| `titleMedium` | 16 / 24 | Card titles, habit names |
+| `bodyLarge` | 16 / 24 | Journal editor, long text |
+| `bodyMedium` | 14 / 20 | Default body text |
+| `labelLarge` | 14 / 20 | Buttons, tabs |
+| `labelMedium` | 12 / 16 | Chips, captions, metadata |
+
+**Minimum size is 12sp.** The 31 places that use 9.5–11.5sp today move to `labelMedium`.
+
+### 6.4 Icon Sizes (`KansoIconSize`)
+`sm` 16 (inline with text) · `md` 20 (in chips/buttons) · `lg` 24 (standalone,
+nav). Every tappable icon sits inside a **48×48dp** hit area.
+
+### 6.5 Motion (`KansoMotion`)
+| Token | Duration | Curve | Use |
+| :--- | :--- | :--- | :--- |
+| `fast` | 150ms | `easeOut` | Press feedback, check toggles |
+| `medium` | 250ms | `easeInOutCubic` | Expand/collapse, tab content swap |
+| `slow` | 400ms | `easeOutCubic` | Sheet entrance, progress ring fill |
+
+Exits use the next-faster duration. When
+`MediaQuery.disableAnimationsOf(context)` is true, use `Duration.zero`.
+
+### 6.6 Text Contrast — **Proposed — needs Rasesh's yes**
+Measured on 2026-12-15 against the card surface:
+
+| Palette | Secondary ink | Muted ink |
+| :--- | :---: | :---: |
+| Kanso Pastel · Light | 5.6 : 1 ✅ | 2.6 : 1 ❌ |
+| Kanso Pastel · Dark | 6.7 : 1 ✅ | 3.0 : 1 ❌ |
+| Pure Monochrome · Light | 7.0 : 1 ✅ | 3.3 : 1 ❌ |
+| Pure Monochrome · Dark | 7.7 : 1 ✅ | 3.8 : 1 ❌ |
+
+WCAG AA needs 4.5 : 1 for normal text. Muted ink is used for real text in ~36
+places. Two options:
+- **A (no token change):** muted ink only for placeholders, disabled states and
+  decoration; all readable text uses secondary ink.
+- **B (token change):** darken/lighten each muted ink until it reaches 4.5 : 1.
+
+## 7. Shared Components (code: `lib/core/ui/`)
+
+Built once, used by every feature, so each screen stops re-creating its own.
+
+| Component | Replaces | Rules |
+| :--- | :--- | :--- |
+| `KansoCard` | Ad-hoc `Container` + border + radius | `lg` radius, hairline border, `md` padding, optional `onTap` with ripple |
+| `KansoIconButton` | `_TopCircleButton` and bare `IconButton`s | 48dp target, required `tooltip` (also the TalkBack label) |
+| `showKansoSheet()` | Each feature's `showModalBottomSheet` | `isScrollControlled`, 85% max height, drag handle, `xl` top radius, scrollable body, keyboard inset |
+| `KansoSectionHeader` | `_SectionLabel`, `_SectionHeaderSliver` | `labelLarge`, optional trailing action |
+| `KansoEmptyState` | `_EmptyHabitsState`, `_EmptyIdeasState`, … | Icon, one-line title, one-line hint, one primary action |
+| `KansoChip` / `KansoPill` | `_ActiveFilterChip`, `_CountPill`, … | `sm` radius / `pill`, `labelMedium`, 48dp tap area when tappable |
+| `KansoSegmented` | `_BrightnessSegment`, layout toggles | Wraps M3 `SegmentedButton` with Kanso styling |
+| `KansoProgressRing` | 3 separate ring/gauge painters | One painter, `Semantics(value: '…%')` built in |
+
+## 8. Screen-by-Screen Redesign
+
+### 8.1 Navigation shell — **Proposed — needs Rasesh's yes**
+- Keep the floating pill dock (phones) and `NavigationRail` (≥ 720dp), max 4
+  destinations + the `+` quick capture.
+- **Open question:** rename the *Habits* tab to **Today** and make it the
+  home screen for "what do I do today" (habits for today + a one-line journal
+  prompt). Alternative: keep the tabs as they are.
+
+### 8.2 Today / Habits
+- Above the fold: date + week strip, then **today's habits list**. Nothing else.
+- Move *Today's Read* and the category rings into one collapsible "Summary" card
+  below the list (closed by default, remembers its state).
+- Filter & sort stays in the top bar; active filters show as one dismissible row.
+- Habit card: name, today's value, one primary action (✓ or `+`). Long-press or
+  tap opens detail. No more than 2 lines of text per card.
+
+### 8.3 Habit detail
+- Replace the long single scroll with three tabs: **Overview** (streaks, heatmap),
+  **Calendar** (monthly backfill), **Notes**.
+- Edit, archive and delete move into an overflow menu (`⋮`) in the app bar.
+
+### 8.4 Ideas
+- Search bar pinned at the top while scrolling; tag chips scroll horizontally.
+- Grid card shows title + 3 lines max; full text in the detail sheet.
+- Long-press actions (pin, color, delete) also reachable from the detail sheet,
+  because long-press is hard to discover.
+
+### 8.5 Journal
+- Editor first: mood row and text field at the top; **Day Snapshot** becomes a
+  collapsible card underneath.
+- Mood options show a word label (e.g. "Good") under each color, so mood is never
+  shown by color alone.
+- Templates and history live in the app bar (`⋮` and a calendar icon).
+
+### 8.6 Analytics
+- Order: score dial → 3 KPI tiles → one insight sentence → charts → per-habit list.
+- Every chart has a one-line text summary above it (for TalkBack and quick reading).
+- Period switcher (Month / Custom) is one `KansoSegmented` control.
+
+### 8.7 Settings
+- Split the single long page into a short main list that opens sub-pages:
+  **Appearance** (style, brightness, font, app icon), **Data & backup**,
+  **Archived habits**, **About & privacy**.
+
+## 9. Accessibility & Quality Checklist (run before every UI merge)
+
+- [ ] Works in all 6 theme combinations (2 styles × Light/Dark/Auto).
+- [ ] No `Color(0x…)`, `fontSize:`, or raw spacing numbers in `lib/features/`.
+- [ ] Every icon-only control has a `tooltip` / semantic label; custom painters
+      (heatmap, rings, dial, charts) expose a `Semantics` label with their value.
+- [ ] Every tap target ≥ 48×48dp, with ≥ 8dp between targets.
+- [ ] Readable text ≥ 4.5 : 1 contrast; icons and borders that carry meaning ≥ 3 : 1.
+- [ ] Nothing communicated by color alone (mood, heatmap, status).
+- [ ] No overflow at 200% text scale and in an 800×600 landscape window.
+- [ ] Respects safe areas; list content is not hidden behind the floating dock.
+- [ ] Animations use `KansoMotion` and turn off when the system asks.
+- [ ] Every list/screen has an empty state and a loading state.
+- [ ] Tested once with TalkBack on a real device (focus order matches visual order).

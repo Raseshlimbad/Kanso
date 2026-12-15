@@ -177,12 +177,19 @@ class BackupService {
         await txn.delete('journal_entries');
       }
 
+      // Update-or-insert habits instead of REPLACE: REPLACE deletes the
+      // old row first, and the ON DELETE CASCADE would then erase that
+      // habit's logs that are not in the backup.
       for (final row in habits) {
-        await txn.insert(
+        final updated = await txn.update(
           'habits',
           row,
-          conflictAlgorithm: ConflictAlgorithm.replace,
+          where: 'id = ?',
+          whereArgs: [row['id']],
         );
+        if (updated == 0) {
+          await txn.insert('habits', row);
+        }
       }
       for (final row in habitLogs) {
         await txn.insert(

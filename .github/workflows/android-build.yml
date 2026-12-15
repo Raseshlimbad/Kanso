@@ -49,7 +49,7 @@ jobs:
 
       - name: Run static analysis & tests
         run: |
-          flutter analyze --no-fatal-infos
+          flutter analyze --fatal-infos
           flutter test
 
       - name: Configure release keystore (if secrets are provided)

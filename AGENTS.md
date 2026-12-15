@@ -48,25 +48,63 @@ Use the right model tier for each phase of work:
 
 ## 4. Structural & Architectural Guidelines
 
-### Directory Layout
-Follow Kanso's feature-first layered architecture:
+### Directory Layout (target for v1.2 — see `ROADMAP_AND_GUIDE.md` Phase 8)
+Follow Kanso's feature-first layered architecture. Folders marked *(new)* do not
+exist yet; create them as part of the Phase 8 restructure, one feature at a time.
 
 ```text
 lib/
+├── main.dart                # Starts the app; nothing else
 ├── app/                     # Root MaterialApp.router wiring
 ├── core/
 │   ├── backup/              # Offline JSON backup/restore service
-│   ├── database/            # KansoDatabase (SQLite schema & migrations)
+│   ├── database/            # KansoDatabase, PreferencesRepository
+│   │   └── migrations/      # (new) One file per schema version step
 │   ├── providers/           # Central Riverpod DI wiring
-│   ├── router/              # GoRouter & adaptive shell navigation
+│   ├── router/
+│   │   ├── app_router.dart  # Route table only
+│   │   ├── kanso_routes.dart# Route path constants (KansoRoutes)
+│   │   └── shell/           # Shell scaffold, pill dock, nav rail, quick-capture sheet
 │   ├── theme/               # KansoPalette, KansoTheme, KansoAppearance
+│   │                        # + kanso_tokens.dart: KansoSpace, KansoRadius,
+│   │                        #   KansoIconSize, KansoMotion
+│   ├── ui/                  # Shared design-system widgets: KansoCard,
+│   │                        #   KansoIconButton, showKansoSheet, KansoEmptyState…
+│   │                        #   Feature-agnostic only: never imports lib/features/.
+│   │                        #   Import everything via kanso_ui.dart.
 │   └── utils/               # Shared pure utilities (e.g. DateKey)
 └── features/
     └── <feature>/           # habits, ideas, journal, analytics, settings
-        ├── domain/          # Immutable domain models & pure logic
+        ├── domain/          # Immutable models & pure logic (no Flutter imports)
         ├── data/            # Repositories encapsulating SQLite access
-        └── presentation/    # Riverpod controllers, screens, and widgets/
+        └── presentation/
+            ├── controllers/ # (new) Riverpod *Controller / providers
+            ├── screens/     # (new) *Screen widgets, one per route
+            └── widgets/     # Feature-only cards, sheets, dialogs, painters
+
+test/                        # Mirrors lib/ exactly
+├── helpers/                 # (new) In-memory DB, pumpKansoApp(), fakes
+├── core/
+└── features/<feature>/{domain,data,presentation}/
 ```
+
+### Size & Naming Rules
+- **File size:** a screen file stays under ~400 lines, any other widget file
+  under ~300. Past that, extract widgets into `presentation/widgets/`.
+- **One public widget per file**, file named after it in `snake_case`.
+- **Routes:** never type a path string like `'/habits'` in a widget; use the
+  constants in `kanso_routes.dart`.
+- **Domain stays pure:** `domain/` files import only Dart (no `package:flutter`),
+  so they are fast to unit-test.
+
+### Design-System Rules (details in `DESIGN.md` Part II)
+- No `Color(0x…)`, `fontSize:`, or raw spacing/radius numbers inside
+  `lib/features/`. Use `context.kanso`, `Theme.of(context).textTheme`, and the
+  `kanso_tokens.dart` scales.
+- Use the shared `lib/core/ui/` components before writing a new card, sheet,
+  icon button, chip or empty state.
+- Every icon-only control has a `tooltip`; every custom painter exposes a
+  `Semantics` label.
 
 ### Layering Rules
 - **Views stay lean:** Keep business logic, filtering, sorting, and streak calculations in Riverpod controllers (`*Controller`) or pure domain helpers — not inside `State` classes.
@@ -76,7 +114,9 @@ lib/
 
 ### Static Analysis Standards
 - Keep `strict-casts: true`, `strict-inference: true`, and `strict-raw-types: true` enabled in `analysis_options.yaml`.
-- Maintain **zero** analyzer warnings/errors and avoid `// ignore:` suppressions unless strictly justified.
+- Import Material widgets from `package:material_ui/material_ui.dart`, never the deprecated `package:flutter/material.dart`.
+- CI runs `flutter analyze --fatal-infos`: even an *info* fails the build.
+- Maintain **zero** analyzer infos/warnings/errors and avoid `// ignore:` suppressions unless strictly justified.
 - Never silently drop futures (`unawaited_futures` is enforced — wrap fire-and-forget async calls in `unawaited(...)`).
 
 ### Responsive & Overflow Resilience
@@ -114,6 +154,7 @@ lib/
 
 Keep these root docs accurate as the app evolves:
 - `README.md` — Project overview, features, and build/install guide.
-- `DESIGN.md` — Visual system, tokens, themes, typography, and UX conventions.
+- `ROADMAP_AND_GUIDE.md` — Product vision, architecture, workflow, and the phased roadmap (tick boxes as work lands).
+- `DESIGN.md` — Visual system, tokens, themes, typography, and UX conventions (Part II = v1.2 redesign spec).
 - `CHANGELOG.md` — User-facing release history per version tag.
 - `Audit.md` — Architecture, static analysis, and responsive layout audit findings and fix tracker.

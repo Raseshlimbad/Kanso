@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
 import '../../domain/habit.dart';
-import '../habit_icons.dart';
+import 'habit_icons.dart';
 
 class HabitFormResult {
   const HabitFormResult({
