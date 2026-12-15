@@ -253,7 +253,7 @@ tests catch breakage before it reaches your phone.
 6. [x] **Database migrations in files.** Move the v1→v2→v3 steps from
    `kanso_database.dart` into `core/database/migrations/`, with a test that
    upgrades a v1 database to the latest version without data loss.
-7. [ ] **Domain unit tests.** Streaks, analytics date ranges (leap years,
+7. [x] **Domain unit tests.** Streaks, analytics date ranges (leap years,
    partial ranges, zero-log habits, streak boundaries), backup round-trip.
 8. [ ] **Tighten CI** once clean: `flutter analyze --fatal-infos` (Audit S2).
 

@@ -80,7 +80,9 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - develop pushed to GitHub on 2026-12-15 up to the Analytics split (7469aa1).
 - Done: Phase 8 step 6 (schema + one file per upgrade step in `core/database/migrations/`;
   to change the DB, follow the 4 steps at the top of `kanso_migrations.dart`).
-- Next up: Phase 8 steps 7–8.
+- Done: Phase 8 step 7 (domain tests; streak maths now in `habits/domain/habit_streaks.dart`).
+  Use `DateKey.addDays`, never `Duration(days: n)`, for calendar-day maths (DST bug fixed 2026-12-15).
+- Next up: Phase 8 step 8 (CI `--fatal-infos`, needs the ~24 `material.dart` infos fixed).
 - Git flow Rasesh wants: branch from develop → implement → squash-merge into develop (one clean commit per chunk).
 - Local Flutter 3.50 reports ~24 `material.dart is deprecated` infos (pre-existing,
   Audit S2); CI runs with `--no-fatal-infos`, so they do not fail the build.
