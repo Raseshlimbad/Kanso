@@ -208,7 +208,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             tooltip: 'Previous day',
             icon: const Icon(Icons.chevron_left_rounded),
             onPressed: () {
-              final prev = selectedDate.subtract(const Duration(days: 1));
+              final prev = DateKey.addDays(selectedDate, -1);
               unawaited(_switchDate(DateKey.fromDate(prev)));
             },
           ),
@@ -219,7 +219,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 isToday
                     ? null
                     : () {
-                      final next = selectedDate.add(const Duration(days: 1));
+                      final next = DateKey.addDays(selectedDate, 1);
                       unawaited(_switchDate(DateKey.fromDate(next)));
                     },
           ),

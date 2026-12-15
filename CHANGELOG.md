@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **v1.2 Restructure (no visible changes):** design tokens, shared `lib/core/ui/` component kit, route constants, split large screen files, database migrations in their own files, and a test suite that mirrors `lib/`. See `ROADMAP_AND_GUIDE.md` Phase 8.
 - **v1.3 UX Redesign:** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
 
+### Fixed
+- **Backup "Merge" restore no longer deletes habit logs.** Merging a backup used to erase any log of a habit that was in the backup but newer than it (for example, days logged after the backup was made). Existing logs are now kept.
+- **Dates stay correct across daylight-saving changes.** Streaks, the week strip, the heatmap, Journal previous/next day, analytics ranges and "Yesterday" labels could skip or repeat a day in time zones that change their clocks. Day maths now uses calendar days.
+
+### Tests
+- Added unit tests for dates, streaks, analytics date ranges (leap years, partial ranges, habits with no logs, best weekday, mood insight), backup export/import round-trips, and database upgrades.
+
 ### Documentation
 - Added second codebase audit (2026-12-15) to `Audit.md`.
 - Added the v1.2 target folder layout, size and design-system rules to `AGENTS.md`.

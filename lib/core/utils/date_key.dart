@@ -22,6 +22,12 @@ abstract final class DateKey {
     );
   }
 
+  /// The calendar day [days] after [date] (negative goes back), at
+  /// midnight. Unlike `add(Duration(days: n))`, this never lands on the
+  /// wrong day when clocks change for daylight saving.
+  static DateTime addDays(DateTime date, int days) =>
+      DateTime(date.year, date.month, date.day + days);
+
   /// Returns every YYYY-MM-DD key from [start] through [end] inclusive.
   static List<String> rangeInclusive(DateTime start, DateTime end) {
     final normalizedStart = DateTime(start.year, start.month, start.day);
@@ -34,7 +40,7 @@ abstract final class DateKey {
     var cursor = normalizedStart;
     while (!cursor.isAfter(normalizedEnd)) {
       keys.add(fromDate(cursor));
-      cursor = cursor.add(const Duration(days: 1));
+      cursor = addDays(cursor, 1);
     }
     return keys;
   }

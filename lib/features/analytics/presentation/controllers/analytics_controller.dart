@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/kanso_providers.dart';
 import '../../domain/analytics_summary.dart';
+import '../../../../core/utils/date_key.dart';
 
 enum AnalyticsFilterMode { monthly, custom }
 
@@ -29,7 +30,7 @@ class AnalyticsFilterState {
       mode: AnalyticsFilterMode.monthly,
       year: today.year,
       month: today.month,
-      customStart: today.subtract(const Duration(days: 29)),
+      customStart: DateKey.addDays(today, -29),
       customEnd: today,
       activePreset: '30D',
     );
@@ -84,7 +85,7 @@ class AnalyticsFilterNotifier extends StateNotifier<AnalyticsFilterState> {
     final today = DateTime(now.year, now.month, now.day);
     state = state.copyWith(
       mode: AnalyticsFilterMode.custom,
-      customStart: today.subtract(Duration(days: days - 1)),
+      customStart: DateKey.addDays(today, 1 - days),
       customEnd: today,
       activePreset: label,
     );

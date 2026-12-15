@@ -20,8 +20,9 @@ class HabitWeekStrip extends StatelessWidget {
     final palette = context.kanso;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final monday = selectedDate.subtract(
-      Duration(days: selectedDate.weekday - DateTime.monday),
+    final monday = DateKey.addDays(
+      selectedDate,
+      DateTime.monday - selectedDate.weekday,
     );
 
     return Row(
@@ -30,7 +31,7 @@ class HabitWeekStrip extends StatelessWidget {
           Expanded(
             child: Builder(
               builder: (context) {
-                final day = monday.add(Duration(days: i));
+                final day = DateKey.addDays(monday, i);
                 final isFuture = day.isAfter(today);
                 final isSelected =
                     DateKey.fromDate(day) == DateKey.fromDate(selectedDate);

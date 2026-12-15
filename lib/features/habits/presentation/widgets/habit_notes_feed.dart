@@ -81,8 +81,14 @@ class HabitNotesFeed extends StatelessWidget {
 String habitRelativeNoteDate(String dateKey) {
   final date = DateKey.parse(dateKey);
   final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final diff = today.difference(date).inDays;
+  // Compare as UTC calendar days so a daylight-saving change in between
+  // cannot turn "Yesterday" into "Today".
+  final diff =
+      DateTime.utc(
+        now.year,
+        now.month,
+        now.day,
+      ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
   final formatted = DateFormat('EEE, MMM d, y').format(date);
   if (diff == 0) return '$formatted · Today';
   if (diff == 1) return '$formatted · Yesterday';
