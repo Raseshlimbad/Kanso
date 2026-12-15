@@ -34,10 +34,10 @@ void main() {
     expect(find.widgetWithText(FilterChip, 'Ideas'), findsOneWidget);
   });
 
-  testWidgets('mood options are labelled for TalkBack', (tester) async {
+  testWidgets('weather options are labelled for TalkBack', (tester) async {
     await pumpKansoApp(tester);
     await openTab(tester, 'Journal');
-    expect(find.bySemanticsLabel('Mood: Good'), findsOneWidget);
+    expect(find.bySemanticsLabel('Weather: Sunny'), findsOneWidget);
   });
 
   testWidgets('picking a template fills the entry title and body', (

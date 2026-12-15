@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/theme/kanso_dyes.dart';
 
 /// 7-day vertical bar chart highlighting your strongest day of the week.
 class WeekdayRhythmChart extends StatelessWidget {
@@ -15,6 +16,17 @@ class WeekdayRhythmChart extends StatelessWidget {
 
   static const _labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
+  /// One natural dye per weekday in Kanso Ink.
+  static const _dyes = [
+    KansoDyes.indigo,
+    KansoDyes.teaGreen,
+    KansoDyes.persimmon,
+    KansoDyes.gold,
+    KansoDyes.plum,
+    KansoDyes.blossom,
+    KansoDyes.celadon,
+  ];
+
   @override
   Widget build(BuildContext context) {
     // Taller at large text sizes so the % labels above the bars fit.
@@ -26,6 +38,7 @@ class WeekdayRhythmChart extends StatelessWidget {
           for (var day = 1; day <= 7; day++)
             Expanded(
               child: _WeekdayBar(
+                dye: _dyes[day - 1],
                 label: _labels[day - 1],
                 rate: (weekdayRates[day] ?? 0.0).clamp(0.0, 1.0),
                 isBest: bestWeekday == day,
@@ -39,11 +52,13 @@ class WeekdayRhythmChart extends StatelessWidget {
 
 class _WeekdayBar extends StatelessWidget {
   const _WeekdayBar({
+    required this.dye,
     required this.label,
     required this.rate,
     required this.isBest,
   });
 
+  final Color dye;
   final String label;
   final double rate;
   final bool isBest;
@@ -54,7 +69,10 @@ class _WeekdayBar extends StatelessWidget {
     final percent = (rate * 100).round();
     final bestColor = palette.resolveAccent(KansoColors.buttercream);
     final normalColor = palette.resolveAccent(KansoColors.matchaSage);
-    final barColor = isBest ? bestColor : normalColor;
+    final barColor =
+        palette.isInk
+            ? palette.resolveAccent(dye)
+            : (isBest ? bestColor : normalColor);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),

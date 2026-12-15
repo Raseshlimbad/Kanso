@@ -38,6 +38,12 @@ abstract final class KansoRoutes {
   static String thinkingFor(String ideaId) =>
       '$thinking?$ideaIdParam=${Uri.encodeQueryComponent(ideaId)}';
 
+  /// Relative child path of [journal] for the stamp book.
+  static const String stampBookPath = 'stamps';
+
+  /// Stamp book: one month of journal days with their weather.
+  static const String stampBook = '$journal/$stampBookPath';
+
   /// Path parameter name for [habitDetail].
   static const String habitIdParam = 'habitId';
 

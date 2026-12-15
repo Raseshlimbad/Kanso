@@ -39,6 +39,29 @@ void main() {
     );
   });
 
+  testWidgets('shows the Kanso score, sentences and ideas moved', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Analytics');
+
+    expect(find.text('79'), findsOneWidget);
+    expect(find.text('Steady, like a slow river.'), findsOneWidget);
+    expect(find.text('+19 since October'), findsOneWidget);
+    expect(
+      find.text('Saturday is your strongest day at 90%. Monday dips to 60%.'),
+      findsOneWidget,
+    );
+    expect(find.text('You wrote on 12 of 30 days.'), findsOneWidget);
+    expect(find.text('Your ideas this month'), findsOneWidget);
+    expect(find.text('5 seeds'), findsOneWidget);
+    expect(find.text('1 bloom'), findsOneWidget);
+  });
+
   testWidgets('Analytics fits a phone at 200% text', (tester) async {
     tester.view.physicalSize = const Size(390, 3200);
     tester.view.devicePixelRatio = 1;

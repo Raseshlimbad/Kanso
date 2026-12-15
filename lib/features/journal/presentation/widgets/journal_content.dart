@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/theme/kanso_dyes.dart';
 
 // Fixed content for the Journal screen: moods, prompts, templates, quotes.
 
-/// One of the five "How did today feel?" choices.
+/// One of the five "What was the weather inside you?" choices. The stored
+/// score stays 1..5, so older entries keep their meaning.
 class JournalMoodOption {
   const JournalMoodOption({
     required this.score,
@@ -19,39 +20,48 @@ class JournalMoodOption {
   final Color color;
 }
 
-/// Moods from 1 (Rough) to 5 (Great).
+/// Inner weather from 1 (Stormy) to 5 (Rainbow).
 const List<JournalMoodOption> journalMoodOptions = [
   JournalMoodOption(
     score: 1,
-    label: 'Rough',
-    icon: Icons.sentiment_very_dissatisfied_rounded,
-    color: KansoColors.blushRose,
+    label: 'Stormy',
+    icon: Icons.thunderstorm_rounded,
+    color: KansoDyes.nightBlue,
   ),
   JournalMoodOption(
     score: 2,
-    label: 'Low',
-    icon: Icons.sentiment_dissatisfied_rounded,
-    color: KansoColors.warmPeach,
+    label: 'Rainy',
+    icon: Icons.water_drop_rounded,
+    color: KansoDyes.indigo,
   ),
   JournalMoodOption(
     score: 3,
-    label: 'Steady',
-    icon: Icons.sentiment_neutral_rounded,
-    color: KansoColors.buttercream,
+    label: 'Cloudy',
+    icon: Icons.cloud_rounded,
+    color: KansoDyes.stone,
   ),
   JournalMoodOption(
     score: 4,
-    label: 'Good',
-    icon: Icons.sentiment_satisfied_rounded,
-    color: KansoColors.powderSky,
+    label: 'Sunny',
+    icon: Icons.wb_sunny_rounded,
+    color: KansoDyes.persimmon,
   ),
   JournalMoodOption(
     score: 5,
-    label: 'Great',
-    icon: Icons.sentiment_very_satisfied_rounded,
-    color: KansoColors.matchaSage,
+    label: 'Rainbow',
+    icon: Icons.looks_rounded,
+    color: KansoDyes.gold,
   ),
 ];
+
+/// The weather for a stored 1..5 score, or null when none was picked.
+JournalMoodOption? journalWeatherFor(int? score) {
+  if (score == null) return null;
+  for (final option in journalMoodOptions) {
+    if (option.score == score) return option;
+  }
+  return null;
+}
 
 /// One-tap prompts shown as chips above the editor.
 const List<String> journalGuidedPrompts = [

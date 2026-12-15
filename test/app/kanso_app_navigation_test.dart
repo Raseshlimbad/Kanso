@@ -50,11 +50,11 @@ void main() {
               )
               .first;
       await tester.scrollUntilVisible(
-        find.text('HOW DID TODAY FEEL?'),
+        find.text('WHAT WAS THE WEATHER INSIDE YOU?'),
         200,
         scrollable: journalScroll,
       );
-      expect(find.text('HOW DID TODAY FEEL?'), findsOneWidget);
+      expect(find.text('WHAT WAS THE WEATHER INSIDE YOU?'), findsOneWidget);
 
       // Navigate to Analytics
       await tester.tap(find.text('Analytics'));

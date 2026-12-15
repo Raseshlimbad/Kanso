@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kanso/core/backup/backup_service.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
@@ -148,8 +149,30 @@ class FakeAnalyticsController extends AnalyticsController {
       journalEntriesCount: 12,
       ideasCapturedCount: 8,
       bestWeekday: 6,
+      ideaStageCounts: const {'seed': 5, 'sprout': 2, 'bloom': 1},
     );
   }
+}
+
+/// The month before the fake analytics: 60% done, no weather (score 60).
+Future<PreviousAnalytics> fakePreviousAnalytics(Ref ref) async {
+  return const PreviousAnalytics(
+    label: 'October',
+    summary: DateRangeAnalytics(
+      startDate: '2026-10-01',
+      endDate: '2026-10-31',
+      totalDays: 31,
+      overallCompletionRate: 0.6,
+      habitStats: [],
+      dailyCompletionRates: {},
+      weekdayCompletionRates: {},
+      dailyMoodScores: {},
+      averageMoodScore: null,
+      journalEntriesCount: 0,
+      ideasCapturedCount: 0,
+      bestWeekday: null,
+    ),
+  );
 }
 
 class FakeSettingsController extends SettingsController {

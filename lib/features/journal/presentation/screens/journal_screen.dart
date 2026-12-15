@@ -2,21 +2,24 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/router/kanso_routes.dart';
+
 import '../../../../core/utils/date_key.dart';
 import '../../domain/journal_entry.dart';
 import '../controllers/journal_controller.dart';
 import '../controllers/journal_snapshot_controller.dart';
 import '../widgets/day_snapshot_card.dart';
 import '../widgets/journal_content.dart';
+import '../widgets/journal_date_header.dart';
+import '../widgets/journal_day_ticket.dart';
 import '../widgets/journal_editor_card.dart';
 import '../widgets/journal_history_sheet.dart';
 import '../widgets/journal_mood_picker.dart';
 import '../widgets/journal_prompt_chips.dart';
 import '../widgets/journal_quote_card.dart';
-import '../widgets/journal_save_status_pill.dart';
 import '../widgets/journal_templates_sheet.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
@@ -169,7 +172,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.kanso;
     final selectedDateKey = ref.watch(selectedJournalDateProvider);
     final asyncState = ref.watch(journalControllerProvider);
     final selectedDate = DateKey.parse(selectedDateKey);
@@ -218,6 +220,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               switch (action) {
                 case _JournalMenu.templates:
                   unawaited(_showTemplatesSheet());
+                case _JournalMenu.stamps:
+                  unawaited(_openStampBook());
                 case _JournalMenu.history:
                   final entries =
                       asyncState.valueOrNull?.recentEntries ?? const [];
@@ -231,6 +235,13 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     child: ListTile(
                       leading: Icon(Icons.post_add_rounded),
                       title: Text('Templates'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _JournalMenu.stamps,
+                    child: ListTile(
+                      leading: Icon(Icons.auto_stories_rounded),
+                      title: Text('Stamp book'),
                     ),
                   ),
                   PopupMenuItem(
@@ -267,54 +278,22 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 118),
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () => unawaited(_pickDate(selectedDate)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        headerDate,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineMedium
-                                            ?.copyWith(fontSize: 20),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      size: 20,
-                                      color: palette.textSecondary,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        JournalSaveStatusPill(
-                          isSaving: _isSaving,
-                          hasUnsaved: _hasUnsavedChanges,
-                        ),
-                      ],
+                    JournalDateHeader(
+                      label: headerDate,
+                      isSaving: _isSaving,
+                      hasUnsaved: _hasUnsavedChanges,
+                      onTap: () => unawaited(_pickDate(selectedDate)),
+                    ),
+                    const SizedBox(height: 12),
+                    JournalDayTicket(
+                      snapshot: viewState.snapshot,
+                      isToday: isToday,
+                      moodScore: _moodScore,
+                      onOpenStampBook: () => unawaited(_openStampBook()),
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'HOW DID TODAY FEEL?',
+                      'WHAT WAS THE WEATHER INSIDE YOU?',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                     const SizedBox(height: 8),
@@ -375,6 +354,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     );
   }
 
+  Future<void> _openStampBook() async {
+    if (_hasUnsavedChanges) await _persistNow();
+    if (!mounted) return;
+    await context.push<void>(KansoRoutes.stampBook);
+  }
+
   Future<void> _showTemplatesSheet() {
     return showJournalTemplatesSheet(context, onPick: _applyTemplate);
   }
@@ -400,4 +385,4 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 }
 
-enum _JournalMenu { templates, history }
+enum _JournalMenu { templates, stamps, history }

@@ -295,3 +295,19 @@ stays plain English. **No Japanese words or characters anywhere in the UI.**
   Bloom rail with "Punch forward" (Stamp sound), three questions, Connects to,
   then Make it a ritual (seal red), Journal it, Let go (with Undo).
 
+## 16. Journal and insights (v1.7.0)
+- **Inner weather** replaces moods (same 1–5 score): Stormy = night blue,
+  Rainy = indigo, Cloudy = stone `#6E6A5E`, Sunny = persimmon, Rainbow = gold.
+  Label: "What was the weather inside you?".
+- **Day ticket** under the date: `TODAY'S TICKET · 15 DEC` in mono, then
+  "4 / 6 rituals stamped · 1 idea dumped"; left edge and tint in the day's
+  weather dye (seal red when none), weather icon and a Stamp book button.
+- **Stamp book** (`/journal/stamps`): Monday-first month grid, weather icon per
+  written day, faint dot for empty days, faded future days. Stats: stamps,
+  "mostly <weather>", longest run in a row. Tapping a day shows
+  `TUE 8 DEC · RAINY`, a snippet and "Open this day".
+- **Analytics**: Kanso score card first (score in seal red, Ink serif; 70%
+  completion + 30% weather; change since the previous window), then the
+  existing hero card, "What your days say" sentences with dye dots, "Your ideas
+  this month" stage pills, and weekday bars with one dye per day in Ink.
+

@@ -198,6 +198,12 @@ class AnalyticsRepository {
       }
     }
 
+    final ideaStageCounts = <String, int>{};
+    for (final idea in ideas) {
+      final stage = idea.stage.name;
+      ideaStageCounts[stage] = (ideaStageCounts[stage] ?? 0) + 1;
+    }
+
     return DateRangeAnalytics(
       startDate: startKey,
       endDate: endKey,
@@ -215,6 +221,7 @@ class AnalyticsRepository {
       ideasCapturedCount: ideas.length,
       bestWeekday: bestWeekday,
       topMoodInsight: topMoodInsight,
+      ideaStageCounts: ideaStageCounts,
     );
   }
 }

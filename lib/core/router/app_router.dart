@@ -7,6 +7,7 @@ import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/ideas/presentation/screens/ideas_screen.dart';
 import '../../features/ideas/presentation/screens/thinking_time_screen.dart';
 import '../../features/journal/presentation/screens/journal_screen.dart';
+import '../../features/journal/presentation/screens/stamp_book_screen.dart';
 import '../../features/settings/presentation/screens/settings_page_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import 'kanso_routes.dart';
@@ -74,6 +75,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: KansoRoutes.journal,
                 builder: (context, state) => const JournalScreen(),
+                routes: [
+                  GoRoute(
+                    path: KansoRoutes.stampBookPath,
+                    builder: (context, state) => const StampBookScreen(),
+                  ),
+                ],
               ),
             ],
           ),

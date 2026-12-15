@@ -72,12 +72,15 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.6.0+17 (pubspec). v1.6.0 = phase 5 idea tickets (schema v6: stage,
+- Version: 1.7.0+18 (pubspec). v1.7.0 = phase 6 journal weather (moods 1-5 shown as
+  Stormy/Rainy/Cloudy/Sunny/Rainbow), day ticket, stamp book `/journal/stamps`, Kanso score
+  and sentence insights (`analytics/domain/analytics_insights.dart`); no schema change. v1.6.0 = phase 5 idea tickets (schema v6: stage,
   headspace, prompt_*, links_json, outcome; Dump it here sheet, ticket platform,
   Thinking time screen at `/ideas/think?idea=`). v1.4.0 = Kanso Ink look, Sound & feel, new Today
   (phases 1-3, schema v4). v1.5.0 = phase 4 reminders (schema v5 `habits.reminder_minute`,
   native alarms in `KansoReminders.kt`, Settings → Reminders, weekly Thinking time).
-- Next (build plan): 6 Journal/stamp book/insights, 7 share/shortcuts/widget.
+- Next (build plan): 7 share/shortcuts/widget.
+- `AnalyticsInsightBanner` is no longer used (kept until Rasesh OKs deleting it).
 - Old `IdeaCardTile` / `IdeaCardsSliver` (grid cards) are no longer used (kept until
   Rasesh OKs deleting them); `IdeaSectionHeaderSliver` in that file is still used.
 - Kotlin can be type-checked in the cloud container with kotlinc + Robolectric
