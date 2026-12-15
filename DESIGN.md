@@ -120,7 +120,7 @@ nav). Every tappable icon sits inside a **48×48dp** hit area.
 Exits use the next-faster duration. When
 `MediaQuery.disableAnimationsOf(context)` is true, use `Duration.zero`.
 
-### 6.6 Text Contrast — **Proposed — needs Rasesh's yes**
+### 6.6 Text Contrast — **Decided 2026-12-15: muted ink darkened everywhere**
 Measured on 2026-12-15 against the card surface:
 
 | Palette | Secondary ink | Muted ink |
@@ -135,6 +135,19 @@ places. Two options:
 - **A (no token change):** muted ink only for placeholders, disabled states and
   decoration; all readable text uses secondary ink.
 - **B (token change):** darken/lighten each muted ink until it reaches 4.5 : 1.
+
+**Decision (Rasesh, 2026-12-15):** darken muted ink everywhere (the token
+change). New muted inks reach ≥ 4.5 : 1 on canvas, card and subtle surfaces:
+
+| Palette | Old muted | New muted |
+| :--- | :---: | :---: |
+| Kanso Pastel · Light | `#9CA1AA` | `#666B74` |
+| Kanso Pastel · Dark | `#5E6470` | `#838995` |
+| Pure Monochrome · Light | `#8E8E8E` | `#696969` |
+| Pure Monochrome · Dark | `#6E6E6E` | `#848484` |
+
+`test/core/theme/kanso_contrast_test.dart` fails if any text ink drops below
+4.5 : 1. Placeholders and disabled states may still look lighter via opacity.
 
 ## 7. Shared Components (code: `lib/core/ui/`)
 
@@ -153,7 +166,7 @@ Built once, used by every feature, so each screen stops re-creating its own.
 
 ## 8. Screen-by-Screen Redesign
 
-### 8.1 Navigation shell — **Proposed — needs Rasesh's yes**
+### 8.1 Navigation shell — **Decided 2026-12-15: Habits becomes Today**
 - Keep the floating pill dock (phones) and `NavigationRail` (≥ 720dp), max 4
   destinations + the `+` quick capture.
 - **Open question:** rename the *Habits* tab to **Today** and make it the
