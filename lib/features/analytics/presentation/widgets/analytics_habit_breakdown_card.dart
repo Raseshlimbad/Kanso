@@ -6,7 +6,7 @@ import '../../../habits/presentation/widgets/habit_icons.dart';
 import '../../domain/analytics_summary.dart';
 
 class AnalyticsHabitBreakdownCard extends StatelessWidget {
-  const AnalyticsHabitBreakdownCard({required this.stat});
+  const AnalyticsHabitBreakdownCard({super.key, required this.stat});
 
   final HabitRangeStats stat;
 

@@ -6,6 +6,7 @@ import '../controllers/analytics_controller.dart';
 
 class AnalyticsMonthBar extends StatelessWidget {
   const AnalyticsMonthBar({
+    super.key,
     required this.year,
     required this.month,
     required this.onShiftMonth,
@@ -73,6 +74,7 @@ class AnalyticsMonthBar extends StatelessWidget {
 
 class AnalyticsCustomRangeBar extends StatelessWidget {
   const AnalyticsCustomRangeBar({
+    super.key,
     required this.filter,
     required this.onSelectPreset,
     required this.onSelectYtd,

@@ -8,6 +8,7 @@ import '../controllers/habits_controller.dart';
 /// Precision thin-stroke category progress rings row.
 class HabitCategoryRings extends StatelessWidget {
   const HabitCategoryRings({
+    super.key,
     required this.viewState,
     required this.selectedDateKey,
     required this.activeCategory,

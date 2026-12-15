@@ -5,6 +5,7 @@ import '../../domain/analytics_summary.dart';
 
 class AnalyticsInsightBanner extends StatelessWidget {
   const AnalyticsInsightBanner({
+    super.key,
     required this.summary,
     required this.bestWeekdayName,
   });

@@ -6,6 +6,7 @@ import 'consistency_ring.dart';
 
 class AnalyticsHeroCard extends StatelessWidget {
   const AnalyticsHeroCard({
+    super.key,
     required this.summary,
     required this.bestWeekdayName,
   });

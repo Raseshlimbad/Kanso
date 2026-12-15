@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../domain/idea_card.dart';
 import 'idea_card_tile.dart';
 
 class IdeaSectionHeaderSliver extends StatelessWidget {
-  const IdeaSectionHeaderSliver({required this.label});
+  const IdeaSectionHeaderSliver({super.key, required this.label});
 
   final String label;
 
@@ -25,6 +24,7 @@ class IdeaSectionHeaderSliver extends StatelessWidget {
 
 class IdeaCardsSliver extends StatelessWidget {
   const IdeaCardsSliver({
+    super.key,
     required this.cards,
     required this.isGridView,
     required this.allTags,

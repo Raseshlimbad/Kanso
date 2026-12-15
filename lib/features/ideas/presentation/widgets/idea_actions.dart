@@ -42,7 +42,7 @@ Future<void> openEditIdeaSheet(
     initialCard: card,
     suggestedTags: suggestedTags,
   );
-  if (result == null) return;
+  if (result == null || !context.mounted) return;
 
   if (result.deleteRequested) {
     await deleteIdeaWithUndo(context, ref, card);

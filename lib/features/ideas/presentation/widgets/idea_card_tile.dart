@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
@@ -9,6 +8,7 @@ import '../../domain/idea_card.dart';
 
 class IdeaCardTile extends StatelessWidget {
   const IdeaCardTile({
+    super.key,
     required this.card,
     required this.compact,
     required this.onTap,

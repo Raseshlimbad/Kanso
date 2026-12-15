@@ -16,6 +16,7 @@ import 'habit_quick_action_button.dart';
 
 class HabitOverviewCard extends ConsumerWidget {
   const HabitOverviewCard({
+    super.key,
     required this.habit,
     required this.selectedDateKey,
     required this.logsByDate,

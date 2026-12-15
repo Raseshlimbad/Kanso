@@ -6,6 +6,7 @@ import '../../../../core/utils/date_key.dart';
 /// Precision horizontal 7-day week selector.
 class HabitWeekStrip extends StatelessWidget {
   const HabitWeekStrip({
+    super.key,
     required this.selectedDate,
     required this.onSelectDate,
   });

@@ -7,6 +7,7 @@ import '../../../../core/theme/kanso_colors.dart';
 /// Precision offline "Today's Read" pulse card.
 class TodaysReadCard extends StatelessWidget {
   const TodaysReadCard({
+    super.key,
     required this.completed,
     required this.total,
     required this.pct,
