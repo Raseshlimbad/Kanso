@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/app/app.dart';
-import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
+import 'package:kanso/features/analytics/presentation/controllers/analytics_controller.dart';
 import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/presentation/controllers/journal_controller.dart';

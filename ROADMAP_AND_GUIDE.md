@@ -246,7 +246,9 @@ tests catch breakage before it reaches your phone.
    - [x] Settings (screen 1,324 → 106 lines; 6 section files + `settings_actions.dart`)
    - [x] Journal (screen 912 → 375 lines; mood picker, editor, prompts, quote,
      templates and history sheets in `widgets/`). `day_snapshot_card.dart` (408) still over ~300.
-   - [ ] Analytics · [ ] Ideas
+   - [x] Analytics (screen 818 → 287 lines; charts split into 3 files; cards,
+     range bars and month picker in `widgets/`). Charts still need `Semantics` labels (step 7).
+   - [ ] Ideas
 6. [ ] **Database migrations in files.** Move the v1→v2→v3 steps from
    `kanso_database.dart` into `core/database/migrations/`, with a test that
    upgrades a v1 database to the latest version without data loss.

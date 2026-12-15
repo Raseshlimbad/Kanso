@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/kanso_providers.dart';
-import '../domain/analytics_summary.dart';
+import '../../../../core/providers/kanso_providers.dart';
+import '../../domain/analytics_summary.dart';
 
 enum AnalyticsFilterMode { monthly, custom }
 

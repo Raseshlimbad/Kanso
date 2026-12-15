@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/kanso_colors.dart';
+
+/// 7-day vertical bar chart highlighting your strongest day of the week.
+class WeekdayRhythmChart extends StatelessWidget {
+  const WeekdayRhythmChart({
+    super.key,
+    required this.weekdayRates,
+    required this.bestWeekday,
+  });
+
+  final Map<int, double> weekdayRates;
+  final int? bestWeekday;
+
+  static const _labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 124,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var day = 1; day <= 7; day++)
+            Expanded(
+              child: _WeekdayBar(
+                label: _labels[day - 1],
+                rate: (weekdayRates[day] ?? 0.0).clamp(0.0, 1.0),
+                isBest: bestWeekday == day,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeekdayBar extends StatelessWidget {
+  const _WeekdayBar({
+    required this.label,
+    required this.rate,
+    required this.isBest,
+  });
+
+  final String label;
+  final double rate;
+  final bool isBest;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.kanso;
+    final percent = (rate * 100).round();
+    final bestColor = palette.resolveAccent(KansoColors.buttercream);
+    final normalColor = palette.resolveAccent(KansoColors.matchaSage);
+    final barColor = isBest ? bestColor : normalColor;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            percent > 0 ? '$percent%' : '–',
+            style: TextStyle(
+              fontSize: 10,
+              color: isBest ? bestColor : palette.textSecondary,
+              fontWeight: isBest ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 22,
+                height: double.infinity,
+                decoration: BoxDecoration(
+                  color: palette.bgSubtle,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.bottomCenter,
+                child: FractionallySizedBox(
+                  heightFactor: rate == 0 ? 0.04 : rate.clamp(0.08, 1.0),
+                  widthFactor: 1,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color:
+                          rate == 0
+                              ? palette.borderHairline
+                              : barColor.withValues(
+                                alpha: isBest ? 0.95 : 0.55,
+                              ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isBest ? FontWeight.w700 : FontWeight.w500,
+              color: isBest ? bestColor : palette.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

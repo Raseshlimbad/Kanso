@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kanso/features/analytics/presentation/analytics_screen.dart';
+import 'package:kanso/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:kanso/features/journal/presentation/screens/journal_screen.dart';
 import 'package:kanso/features/settings/presentation/screens/settings_screen.dart';
 

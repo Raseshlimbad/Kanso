@@ -1,7 +1,7 @@
 import 'package:kanso/core/backup/backup_service.dart';
 import 'package:kanso/core/utils/date_key.dart';
 import 'package:kanso/features/analytics/domain/analytics_summary.dart';
-import 'package:kanso/features/analytics/presentation/analytics_controller.dart';
+import 'package:kanso/features/analytics/presentation/controllers/analytics_controller.dart';
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
