@@ -8,19 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- **v1.2 Restructure (no visible changes):** design tokens, shared `lib/core/ui/` component kit, route constants, split large screen files, database migrations in their own files, and a test suite that mirrors `lib/`. See `ROADMAP_AND_GUIDE.md` Phase 8.
 - **v1.3 UX Redesign:** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
 
+## [1.2.0] - 2026-12-15
+
+Restructure release: the app looks and works the same, but the code is organised like a production codebase (roadmap Phase 8).
+
+### Changed
+- **Feature-first structure:** every feature now has `controllers/`, `screens/` and `widgets/` folders; the five biggest screen files went from 739–1,452 lines to 102–375.
+- **Shared design kit:** design tokens (`kanso_tokens.dart`) and shared components in `lib/core/ui/` (cards, icon buttons, sheets, chips, empty states, section headers, progress ring). Habits and Ideas empty states, filter chips and top buttons now use them (small visual tweaks: 48dp tap targets, rounded chips, filled "Reset filters" / "Clear filters" buttons).
+- **Route constants:** all paths in `KansoRoutes`; shell, pill dock and quick-capture sheet live in `core/router/shell/`.
+- **Database upgrades in their own files** under `core/database/migrations/` (schema unchanged, still version 3).
+
 ### Fixed
+- **Journal date header** no longer overflows on narrow phones.
 - **Backup "Merge" restore no longer deletes habit logs.** Merging a backup used to erase any log of a habit that was in the backup but newer than it (for example, days logged after the backup was made). Existing logs are now kept.
 - **Dates stay correct across daylight-saving changes.** Streaks, the week strip, the heatmap, Journal previous/next day, analytics ranges and "Yesterday" labels could skip or repeat a day in time zones that change their clocks. Day maths now uses calendar days.
 
-### Changed
+### Build
 - Switched to Flutter's standalone `material_ui` package (Material widgets moved out of the Flutter SDK). No visible change.
 - GitHub CI now fails on any analyzer notice (`--fatal-infos`).
 
 ### Tests
-- Added unit tests for dates, streaks, analytics date ranges (leap years, partial ranges, habits with no logs, best weekday, mood insight), backup export/import round-trips, and database upgrades.
+- Test suite grew to 83 tests mirroring `lib/`, including unit tests for dates, streaks, analytics date ranges (leap years, partial ranges, habits with no logs, best weekday, mood insight), backup export/import round-trips, and database upgrades.
 
 ### Documentation
 - Added second codebase audit (2026-12-15) to `Audit.md`.
