@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var feel: KansoFeel? = null
     private var pendingPermission: MethodChannel.Result? = null
+    private var launchRoute: String? = null
 
     companion object {
         private const val NOTIFY_REQUEST = 4207
@@ -32,6 +33,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        takeRouteFrom(intent)
         val kansoFeel = KansoFeel(applicationContext)
         feel = kansoFeel
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KansoFeel.CHANNEL)
@@ -87,6 +89,10 @@ class MainActivity : FlutterActivity() {
                     result.error("REMINDER_ERROR", e.message, null)
                 }
             }
+            "takeLaunchRoute" -> {
+                result.success(launchRoute)
+                launchRoute = null
+            }
             "canNotify" -> result.success(KansoReminders.canNotify(applicationContext))
             "requestPermission" -> requestNotificationPermission(result)
             "openSettings" -> {
@@ -95,6 +101,18 @@ class MainActivity : FlutterActivity() {
             }
             else -> result.notImplemented()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeRouteFrom(intent)
+    }
+
+    /** Remembers the screen a tapped notification asked for, once. */
+    private fun takeRouteFrom(intent: Intent?) {
+        val route = intent?.getStringExtra(KansoReminders.EXTRA_ROUTE) ?: return
+        launchRoute = route
+        intent.removeExtra(KansoReminders.EXTRA_ROUTE)
     }
 
     private fun requestNotificationPermission(result: MethodChannel.Result) {

@@ -4,6 +4,7 @@ import 'migration_v2_preferences.dart';
 import 'migration_v3_habit_category.dart';
 import 'migration_v4_rituals.dart';
 import 'migration_v5_reminders.dart';
+import 'migration_v6_idea_tickets.dart';
 
 /// One upgrade step per schema version, keyed by the version it upgrades
 /// *to*. To change the database:
@@ -16,6 +17,7 @@ const Map<int, Future<void> Function(Database db)> kansoMigrations = {
   3: migrateToV3,
   4: migrateToV4,
   5: migrateToV5,
+  6: migrateToV6,
 };
 
 /// Runs every step after [oldVersion] up to and including [newVersion],

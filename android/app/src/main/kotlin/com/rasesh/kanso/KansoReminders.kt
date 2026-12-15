@@ -25,6 +25,7 @@ import java.util.Locale
 object KansoReminders {
     const val CHANNEL = "com.rasesh.kanso/reminders"
     const val EXTRA_ID = "reminder_id"
+    const val EXTRA_ROUTE = "kanso_route"
     private const val ACTION_FIRE = "com.rasesh.kanso.REMINDER"
     private const val NOTIFICATION_CHANNEL = "kanso_reminders"
     private const val PREFS = "kanso_reminders"
@@ -37,6 +38,7 @@ object KansoReminders {
         val minute: Int,
         val weekdays: Set<Int>,
         val skipDate: String?,
+        val route: String? = null,
     ) {
         fun toJson(): JSONObject = JSONObject()
             .put("id", id)
@@ -45,6 +47,7 @@ object KansoReminders {
             .put("minute", minute)
             .put("weekdays", JSONArray(weekdays.toList()))
             .put("skipDate", skipDate ?: JSONObject.NULL)
+            .put("route", route ?: JSONObject.NULL)
 
         companion object {
             fun fromJson(o: JSONObject): Spec {
@@ -58,6 +61,7 @@ object KansoReminders {
                     minute = o.getInt("minute"),
                     weekdays = set,
                     skipDate = if (o.isNull("skipDate")) null else o.optString("skipDate"),
+                    route = if (o.isNull("route")) null else o.optString("route"),
                 )
             }
 
@@ -73,6 +77,7 @@ object KansoReminders {
                     minute = (map["minute"] as Number).toInt(),
                     weekdays = days,
                     skipDate = map["skipDate"] as? String,
+                    route = map["route"] as? String,
                 )
             }
         }
@@ -170,6 +175,7 @@ object KansoReminders {
         }
         val open = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (spec.route != null) open.putExtra(EXTRA_ROUTE, spec.route)
         val tap = PendingIntent.getActivity(
             context,
             spec.id,

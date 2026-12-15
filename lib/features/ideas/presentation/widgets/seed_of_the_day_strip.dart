@@ -34,7 +34,7 @@ class SeedOfTheDayStrip extends ConsumerWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.go(KansoRoutes.ideas),
+          onTap: () => context.push(KansoRoutes.thinkingFor(seed.id)),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,7 +1,7 @@
 name: kanso
 description: "Kanso — Offline-first Habit Tracker, Quick Idea Dumps, Smart Daily Journal, and Self-Analytics Dashboard."
 publish_to: 'none'
-version: 1.5.0+16
+version: 1.6.0+17
 
 environment:
   sdk: '^3.7.0'

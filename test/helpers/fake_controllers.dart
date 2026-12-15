@@ -44,6 +44,7 @@ class FakeIdeasController extends IdeasController {
       allTags: const ['kanso', 'ui'],
       searchQuery: '',
       selectedTag: null,
+      stageFilter: ref.watch(ideaStageFilterProvider),
     );
   }
 }

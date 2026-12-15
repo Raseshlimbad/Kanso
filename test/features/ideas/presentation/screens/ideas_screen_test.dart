@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kanso/core/ui/kanso_ui.dart';
 import 'package:kanso/features/ideas/presentation/controllers/ideas_controller.dart';
 import 'package:kanso/features/ideas/presentation/screens/ideas_screen.dart';
+import 'package:kanso/features/ideas/presentation/screens/thinking_time_screen.dart';
 
 import '../../../../helpers/fake_controllers.dart';
 import '../../../../helpers/pump_kanso_app.dart';
@@ -78,7 +79,7 @@ void main() {
     expect(tester.getTopLeft(find.byType(TextField)).dy, searchTop);
   });
 
-  testWidgets('Ideas fit a phone at 200% text in grid and list', (
+  testWidgets('Ideas and Thinking time fit a phone at 200% text', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -88,30 +89,72 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpKansoApp(tester);
     await openTab(tester, 'Ideas');
-    final grid = find.byTooltip('Switch to list view');
-    final list = find.byTooltip('Switch to grid view');
-    await tester.tap(grid.evaluate().isNotEmpty ? grid : list);
+    await tester.tap(find.byTooltip('Thinking time'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ThinkingTimeScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Let go'),
+      300,
+      scrollable: _thinkingScroll,
+    );
     await tester.pumpAndSettle();
     // Any overflow is reported by the framework and fails the test.
   });
 
-  testWidgets('layout toggle switches between grid and list', (tester) async {
+  testWidgets('platform tabs show counts and filter tickets by stage', (
+    tester,
+  ) async {
     await pumpKansoApp(tester);
     await openTab(tester, 'Ideas');
 
-    final grid = find.byTooltip('Switch to list view');
-    final list = find.byTooltip('Switch to grid view');
-    final startsInGrid = grid.evaluate().isNotEmpty;
-    await tester.tap(startsInGrid ? grid : list);
+    expect(find.text('1 WAITING · 0 GROWING · 0 BLOOMED'), findsOneWidget);
+    expect(find.text('Waiting 1'), findsOneWidget);
+    await tester.tap(find.text('Growing 0'));
     await tester.pumpAndSettle();
-    expect(
-      find.byTooltip(
-        startsInGrid ? 'Switch to grid view' : 'Switch to list view',
-      ),
-      findsOneWidget,
+    expect(find.text('Nothing growing yet'), findsOneWidget);
+    await tester.tap(find.text('All 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kanso Pastel Widget'), findsOneWidget);
+  });
+
+  testWidgets('tapping a ticket opens Thinking time with its questions', (
+    tester,
+  ) async {
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Ideas');
+    await tester.tap(find.text('Kanso Pastel Widget'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ThinkingTimeScreen), findsOneWidget);
+    expect(find.text('WHY DOES IT MATTER?'), findsOneWidget);
+    expect(find.text('Punch forward to Sprout'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Make it a ritual'),
+      300,
+      scrollable: _thinkingScroll,
     );
+    expect(find.text('Make it a ritual'), findsOneWidget);
+  });
+
+  testWidgets('the + button opens Dump it here', (tester) async {
+    await pumpKansoApp(tester);
+    await openTab(tester, 'Ideas');
+    await tester.tap(find.byTooltip('Dump an idea'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dump it here'), findsOneWidget);
+    expect(find.text('Where was your head?'), findsOneWidget);
+    expect(find.text('Shower'), findsOneWidget);
   });
 }
+
+final Finder _thinkingScroll =
+    find
+        .descendant(
+          of: find.byType(ThinkingTimeScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
 class _NoIdeasController extends IdeasController {
   @override

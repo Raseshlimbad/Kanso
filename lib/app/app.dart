@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/reminders/reminder_launch_handler.dart';
 import '../core/router/app_router.dart';
 import '../core/theme/kanso_appearance.dart';
 import '../core/theme/kanso_theme.dart';
@@ -31,6 +32,9 @@ class KansoApp extends ConsumerWidget {
         fontStyle: appearance.fontStyle,
       ),
       routerConfig: router,
+      builder:
+          (context, child) =>
+              ReminderLaunchHandler(child: child ?? const SizedBox.shrink()),
     );
   }
 }

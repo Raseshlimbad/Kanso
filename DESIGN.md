@@ -280,3 +280,18 @@ stays plain English. **No Japanese words or characters anywhere in the UI.**
   button to hear each sound.
 - Motions: seal stamp (scale 1.7→1 with a small turn, 380 ms), brush circle fill
   (800 ms). Both are off when Android's Remove animations is on (`KansoMotion.of`).
+
+## 15. Ideas platform (v1.6.0)
+- Every idea is a **ticket**: `No. 0028` and time in mono, serif title, first
+  line, `FROM <where your head was> → TO <outcome, next step or ?>`, and three
+  punch holes (one filled per stage). Paper tint and left edge use the stage dye:
+  Seed = tea green, Sprout = indigo, Bloom = blossom pink, Let go = faded.
+- Tabs: Waiting · Growing · Bloomed · All (All hides let-go tickets), with counts.
+  A seed left 5+ days shows "waiting N days" in seal red.
+- **Dump it here** sheet: title (required), optional line, "Where was your
+  head?" chips (Walk, Work, Commute, Shower, Bed), then the printed ticket and
+  "On the platform. Go back to your day." Paper sound, then Stamp.
+- **Thinking time** (`/ideas/think`): one ticket at a time, Seed → Sprout →
+  Bloom rail with "Punch forward" (Stamp sound), three questions, Connects to,
+  then Make it a ritual (seal red), Journal it, Let go (with Undo).
+

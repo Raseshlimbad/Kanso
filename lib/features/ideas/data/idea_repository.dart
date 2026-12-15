@@ -71,6 +71,7 @@ class IdeaRepository {
     String colorHex = '#F6C6A5',
     List<String> tags = const [],
     bool isPinned = false,
+    IdeaHeadspace headspace = IdeaHeadspace.none,
     String? createdDate,
   }) async {
     final now = DateTime.now().toUtc();
@@ -81,6 +82,7 @@ class IdeaRepository {
       colorHex: colorHex,
       tags: tags.map((t) => t.trim()).where((t) => t.isNotEmpty).toList(),
       isPinned: isPinned,
+      headspace: headspace,
       createdDate: createdDate ?? DateKey.fromDate(now.toLocal()),
       createdAt: now,
       updatedAt: now,
@@ -110,6 +112,15 @@ class IdeaRepository {
       },
       where: 'id = ?',
       whereArgs: [id],
+    );
+  }
+
+  /// Puts a deleted card back exactly as it was (Undo).
+  Future<void> insertIdea(IdeaCard card) async {
+    await _db.insert(
+      'idea_cards',
+      card.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 

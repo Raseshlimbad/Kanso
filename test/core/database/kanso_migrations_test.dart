@@ -204,6 +204,9 @@ void main() {
 
       final ideas = await db.query('idea_cards');
       expect(ideas.single['title'], 'Write more');
+      expect(ideas.single['stage'], 'seed');
+      expect(ideas.single['links_json'], '[]');
+      expect(ideas.single['outcome'], '');
 
       final journals = await db.query('journal_entries');
       expect(journals.single['body_markdown'], 'A good day.');
