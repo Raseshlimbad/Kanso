@@ -7,6 +7,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var feel: KansoFeel? = null
+
     companion object {
         private const val ICON_CHANNEL = "com.rasesh.kanso/app_icon"
         private val ICON_ALIASES = mapOf(
@@ -23,6 +25,10 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val kansoFeel = KansoFeel(applicationContext)
+        feel = kansoFeel
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KansoFeel.CHANNEL)
+            .setMethodCallHandler(kansoFeel)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ICON_CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "setIcon") {
@@ -57,5 +63,11 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+    }
+
+    override fun onDestroy() {
+        feel?.release()
+        feel = null
+        super.onDestroy()
     }
 }

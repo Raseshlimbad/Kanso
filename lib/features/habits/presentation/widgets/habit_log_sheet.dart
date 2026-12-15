@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/feel/kanso_feel.dart';
+import '../../../../core/ui/kanso_ui.dart';
 import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
@@ -33,7 +36,7 @@ Future<double?> showHabitLogSheet(
   );
 }
 
-class _HabitLogBottomSheet extends StatefulWidget {
+class _HabitLogBottomSheet extends ConsumerStatefulWidget {
   const _HabitLogBottomSheet({
     required this.habit,
     required this.dateKey,
@@ -47,10 +50,11 @@ class _HabitLogBottomSheet extends StatefulWidget {
   final VoidCallback? onOpenNote;
 
   @override
-  State<_HabitLogBottomSheet> createState() => _HabitLogBottomSheetState();
+  ConsumerState<_HabitLogBottomSheet> createState() =>
+      _HabitLogBottomSheetState();
 }
 
-class _HabitLogBottomSheetState extends State<_HabitLogBottomSheet> {
+class _HabitLogBottomSheetState extends ConsumerState<_HabitLogBottomSheet> {
   late double _value;
   Timer? _repeatTimer;
   int _ticks = 0;
@@ -72,6 +76,12 @@ class _HabitLogBottomSheetState extends State<_HabitLogBottomSheet> {
 
   String _fmt(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  /// One + / − tap: a wood-block tick, then the change.
+  void _tap(double delta) {
+    unawaited(ref.read(kansoFeelProvider.notifier).play(KansoSound.tap));
+    _adjust(delta);
+  }
 
   void _adjust(double delta) {
     setState(() {
@@ -213,28 +223,51 @@ class _HabitLogBottomSheetState extends State<_HabitLogBottomSheet> {
                   foreground:
                       _value > 0 ? palette.textPrimary : palette.textMuted,
                   enabled: _value > 0,
-                  onTap: () => _adjust(-_baseStep),
+                  onTap: () => _tap(-_baseStep),
                   onHoldStart: () => _startHold(-1),
                   onHoldEnd: _stopHold,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: _editExactNumber,
-                    child: Container(
-                      height: 58,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: palette.bgSubtle,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: palette.borderHairline),
-                      ),
-                      child: Text(
-                        _fmt(_value),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineMedium?.copyWith(fontSize: 26),
+                  child: Center(
+                    child: Tooltip(
+                      message: 'Type an exact number',
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _editExactNumber,
+                        child: KansoBrushCircle(
+                          progress: ratio,
+                          color: accent,
+                          trackColor: palette.borderHairline,
+                          size: 132,
+                          strokeWidth: 10,
+                          semanticsLabel:
+                              '${_fmt(_value)} of ${_fmt(widget.habit.targetValue)}',
+                          child: Padding(
+                            padding: const EdgeInsets.all(22),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _fmt(_value),
+                                    style:
+                                        Theme.of(
+                                          context,
+                                        ).textTheme.displaySmall,
+                                  ),
+                                  Text(
+                                    'of ${_fmt(widget.habit.targetValue)}'
+                                    '${widget.habit.unit.isEmpty ? '' : ' ${widget.habit.unit}'}',
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -245,7 +278,7 @@ class _HabitLogBottomSheetState extends State<_HabitLogBottomSheet> {
                   background: palette.iconTileFill(rawAccent),
                   foreground: accent,
                   enabled: true,
-                  onTap: () => _adjust(_baseStep),
+                  onTap: () => _tap(_baseStep),
                   onHoldStart: () => _startHold(1),
                   onHoldEnd: _stopHold,
                 ),
@@ -287,14 +320,14 @@ class _HabitLogBottomSheetState extends State<_HabitLogBottomSheet> {
                 Expanded(
                   child: _QuickChip(
                     label: '+${_fmt(quickStepA)}',
-                    onTap: () => _adjust(quickStepA),
+                    onTap: () => _tap(quickStepA),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _QuickChip(
                     label: '+${_fmt(quickStepB)}',
-                    onTap: () => _adjust(quickStepB),
+                    onTap: () => _tap(quickStepB),
                   ),
                 ),
                 const SizedBox(width: 8),

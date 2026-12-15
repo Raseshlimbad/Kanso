@@ -46,11 +46,13 @@ abstract final class KansoColors {
 /// Semantic, theme-aware palette supporting:
 /// - Kanso Pastel (Light & Dark)
 /// - Pure Monochrome (Light & Inverted OLED Dark)
+/// - Kanso Ink (Paper light & Ink night dark)
 @immutable
 class KansoPalette extends ThemeExtension<KansoPalette> {
   const KansoPalette({
     required this.isDark,
     required this.isMonochrome,
+    this.isInk = false,
     required this.bgCanvas,
     required this.bgCard,
     required this.bgSubtle,
@@ -67,10 +69,20 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     required this.danger,
     required this.invertedSurface,
     required this.onInvertedSurface,
-  });
+    Color? seal,
+  }) : _seal = seal;
 
   final bool isDark;
   final bool isMonochrome;
+
+  /// True for the Kanso Ink world (Paper light / Ink night dark).
+  final bool isInk;
+
+  final Color? _seal;
+
+  /// The "done" stamp colour: seal red in Kanso Ink, the primary colour
+  /// everywhere else.
+  Color get seal => _seal ?? primary;
 
   final Color bgCanvas;
   final Color bgCard;
@@ -182,12 +194,65 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     onInvertedSurface: Color(0xFF000000),
   );
 
+  /// Kanso Ink — Paper (warm paper, black ink, one red seal).
+  static const KansoPalette inkLight = KansoPalette(
+    isDark: false,
+    isMonochrome: false,
+    isInk: true,
+    bgCanvas: Color(0xFFF2EDE3),
+    bgCard: Color(0xFFFBF8F2),
+    bgSubtle: Color(0xFFE9E2D4),
+    bgElevated: Color(0xFFFBF8F2),
+    borderHairline: Color(0xFFDDD4C3),
+    cardShadow: Color(0x0F3B2A14),
+    textPrimary: Color(0xFF1B1A17),
+    textSecondary: Color(0xFF57503F),
+    textMuted: Color(0xFF615A4A),
+    primary: Color(0xFFC23B22),
+    onPrimary: Color(0xFFFFFFFF),
+    secondary: Color(0xFF2E5AA7),
+    tertiary: Color(0xFFB85A1C),
+    danger: Color(0xFFB3261E),
+    invertedSurface: Color(0xFF1B1A17),
+    onInvertedSurface: Color(0xFFF2EDE3),
+    seal: Color(0xFFC23B22),
+  );
+
+  /// Kanso Ink — Ink night (ink on black lacquer, glowing seal).
+  static const KansoPalette inkDark = KansoPalette(
+    isDark: true,
+    isMonochrome: false,
+    isInk: true,
+    bgCanvas: Color(0xFF15130F),
+    bgCard: Color(0xFF1F1C17),
+    bgSubtle: Color(0xFF2A261F),
+    bgElevated: Color(0xFF24211B),
+    borderHairline: Color(0xFF3A342A),
+    cardShadow: Color(0x40000000),
+    textPrimary: Color(0xFFF2EDE3),
+    textSecondary: Color(0xFFB5AC9C),
+    textMuted: Color(0xFFA0978A),
+    primary: Color(0xFFE0553A),
+    onPrimary: Color(0xFF15130F),
+    secondary: Color(0xFF8AA8E6),
+    tertiary: Color(0xFFF08A50),
+    danger: Color(0xFFF07A6A),
+    invertedSurface: Color(0xFFF2EDE3),
+    onInvertedSurface: Color(0xFF1B1A17),
+    seal: Color(0xFFE0553A),
+  );
+
   /// Adapts any stored pastel accent color to the active visual world:
   /// - Pure Monochrome: pure black (light) or pure white (dark)
   /// - Kanso Pastel Light: crisp, deeper readable tone on white
   /// - Kanso Pastel Dark: original luminous pastel
   Color resolveAccent(Color rawPastel) {
     if (isMonochrome) return primary;
+    if (isInk && isDark) {
+      // Ink night: lift deep dyes so they glow on black lacquer.
+      final hsl = HSLColor.fromColor(rawPastel);
+      return hsl.withLightness(hsl.lightness.clamp(0.58, 0.74)).toColor();
+    }
     if (isDark) return rawPastel;
 
     // Calibrate light-mode pastels so icons, dots, and text stay crisp on white.
@@ -200,6 +265,13 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
   /// Clean airy pastel wash for cards in Light Pastel mode; clean
   /// card surface in Dark and Pure Monochrome modes.
   Color cardTint(Color rawPastel) {
+    if (isInk) {
+      final accent = resolveAccent(rawPastel);
+      return Color.alphaBlend(
+        accent.withValues(alpha: isDark ? 0.10 : 0.09),
+        bgCard,
+      );
+    }
     if (isMonochrome || isDark) return bgCard;
     final accent = resolveAccent(rawPastel);
     return Color.alphaBlend(accent.withValues(alpha: 0.065), bgCard);
@@ -254,6 +326,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
   KansoPalette copyWith({
     bool? isDark,
     bool? isMonochrome,
+    bool? isInk,
     Color? bgCanvas,
     Color? bgCard,
     Color? bgSubtle,
@@ -270,10 +343,12 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     Color? danger,
     Color? invertedSurface,
     Color? onInvertedSurface,
+    Color? seal,
   }) {
     return KansoPalette(
       isDark: isDark ?? this.isDark,
       isMonochrome: isMonochrome ?? this.isMonochrome,
+      isInk: isInk ?? this.isInk,
       bgCanvas: bgCanvas ?? this.bgCanvas,
       bgCard: bgCard ?? this.bgCard,
       bgSubtle: bgSubtle ?? this.bgSubtle,
@@ -290,6 +365,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
       danger: danger ?? this.danger,
       invertedSurface: invertedSurface ?? this.invertedSurface,
       onInvertedSurface: onInvertedSurface ?? this.onInvertedSurface,
+      seal: seal ?? _seal,
     );
   }
 
@@ -299,6 +375,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     return KansoPalette(
       isDark: t < 0.5 ? isDark : other.isDark,
       isMonochrome: t < 0.5 ? isMonochrome : other.isMonochrome,
+      isInk: t < 0.5 ? isInk : other.isInk,
       bgCanvas: Color.lerp(bgCanvas, other.bgCanvas, t)!,
       bgCard: Color.lerp(bgCard, other.bgCard, t)!,
       bgSubtle: Color.lerp(bgSubtle, other.bgSubtle, t)!,
@@ -316,6 +393,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
       invertedSurface: Color.lerp(invertedSurface, other.invertedSurface, t)!,
       onInvertedSurface:
           Color.lerp(onInvertedSurface, other.onInvertedSurface, t)!,
+      seal: Color.lerp(seal, other.seal, t),
     );
   }
 }

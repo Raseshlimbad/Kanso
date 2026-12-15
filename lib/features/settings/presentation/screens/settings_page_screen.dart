@@ -10,6 +10,7 @@ import '../widgets/settings_app_icon_section.dart';
 import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_data_sections.dart';
 import '../widgets/settings_font_section.dart';
+import '../widgets/settings_sound_feel_section.dart';
 
 /// The Settings sub-pages, in the order the main Settings list shows them.
 enum SettingsPage {
@@ -19,6 +20,13 @@ enum SettingsPage {
     title: 'Appearance',
     subtitle: 'Theme, light or dark, font, app icon',
     icon: Icons.palette_outlined,
+  ),
+  soundFeel(
+    path: KansoRoutes.settingsSoundFeelPath,
+    route: KansoRoutes.settingsSoundFeel,
+    title: 'Sound & feel',
+    subtitle: 'Soft sounds, vibration, silent mode',
+    icon: Icons.volume_up_outlined,
   ),
   data(
     path: KansoRoutes.settingsDataPath,
@@ -118,6 +126,8 @@ class SettingsPageScreen extends ConsumerWidget {
           header('APP ICON'),
           const SettingsAppIconSection(),
         ];
+      case SettingsPage.soundFeel:
+        return [header('SOUND & FEEL'), const SettingsSoundFeelSection()];
       case SettingsPage.data:
         return [
           header('YOUR DATA ARCHIVE'),

@@ -4,7 +4,7 @@
 > **Status:** `v1.3.0` released (UX redesign: Today tab, tabbed habit detail, editor-first Journal, Settings sub-pages, accessibility). See [CHANGELOG.md](./CHANGELOG.md).  
 > **Target Platform:** Android 17 (API Level 37) first, built in Flutter for future iOS support.
 
-**Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with two original theme styles, **Kanso Pastel** and **Pure Monochrome**, to help you stay organized, motivated, and reflective.
+**Kanso** is a simple, direct, offline-first **Habit Tracker, Quick Idea Dump, Smart Daily Journal, and Self-Analytics Dashboard** built with Flutter. Designed as an ever-refreshing day-to-day driver with three original theme styles, **Kanso Ink**, **Kanso Pastel** and **Pure Monochrome**, to help you stay organized, motivated, and reflective.
 
 ---
 
@@ -20,7 +20,9 @@
 
 ## Visual Direction
 
-- **Two theme styles:** **Kanso Pastel** (airy light, calm ink dark, 18 pastel accents) and **Pure Monochrome** (pure black and white), each in Light, Dark and Auto.
+- **Three theme styles:** **Kanso Ink** (warm paper, black ink, a red seal and natural dyes; Paper light and Ink night dark), **Kanso Pastel** (airy light, calm ink dark, 18 pastel accents) and **Pure Monochrome** (pure black and white), each in Light, Dark and Auto.
+- **Today:** habits grouped into morning, day and night; tap to stamp a red seal, swipe for a rest day that keeps your streak, a seed of the day from your ideas, and a small nature note for the week.
+- **Sound & feel:** four soft offline sounds with matching vibration; on a silent phone Kanso vibrates instead.
 - **Five bundled fonts** (work offline) and **eight switchable launcher icons**.
 - Full tokens, components and the v1.3 redesign spec: **[DESIGN.md](./DESIGN.md)**.
 

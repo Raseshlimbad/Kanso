@@ -202,6 +202,8 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     required double targetValue,
     required String unit,
     String category = 'Personal',
+    HabitTimeOfDay timeOfDay = HabitTimeOfDay.anytime,
+    int restDaysPerMonth = defaultRestDaysPerMonth,
   }) async {
     final repo = ref.read(habitRepositoryProvider);
     await repo.createHabit(
@@ -213,6 +215,8 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
       targetValue: targetValue,
       unit: unit,
       category: category,
+      timeOfDay: timeOfDay,
+      restDaysPerMonth: restDaysPerMonth,
     );
     await refresh();
   }
@@ -251,6 +255,39 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
     await refresh();
   }
 
+  /// Marks [dateKey] as a rest day for [habit], or clears it if it already
+  /// is one. Returns false when the month's rest days are used up.
+  Future<bool> toggleRestDay(Habit habit, String dateKey) async {
+    final repo = ref.read(habitRepositoryProvider);
+    final logs = state.valueOrNull?.logsByHabit[habit.id] ?? const {};
+    final current = logs[dateKey];
+    if (current?.isRest ?? false) {
+      await repo.upsertLog(
+        habitId: habit.id,
+        dateKey: dateKey,
+        value: 0,
+        completed: false,
+      );
+      await refresh();
+      return true;
+    }
+    final left = restDaysLeftInMonth(
+      habit,
+      logs,
+      reference: DateKey.parse(dateKey),
+    );
+    if (left <= 0) return false;
+    await repo.upsertLog(
+      habitId: habit.id,
+      dateKey: dateKey,
+      value: 0,
+      completed: false,
+      isRest: true,
+    );
+    await refresh();
+    return true;
+  }
+
   Future<void> logHabitValue({
     required Habit habit,
     required String dateKey,
@@ -280,6 +317,7 @@ class HabitsController extends AsyncNotifier<HabitsViewState> {
       value: existing?.value ?? 0.0,
       completed: existing?.completed ?? false,
       note: note.trim(),
+      isRest: existing?.isRest ?? false,
     );
     await refresh();
   }

@@ -119,6 +119,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                                 habit: habit,
                                 rawAccent: rawAccent,
                                 accent: accent,
+                                logsByDate: logsByDate,
                               ),
                             ),
                           ),
@@ -285,6 +286,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
             targetValue: result.targetValue,
             unit: result.unit,
             category: result.category,
+            timeOfDay: result.timeOfDay,
+            restDaysPerMonth: result.restDaysPerMonth,
           ),
         );
   }

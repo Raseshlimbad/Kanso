@@ -19,6 +19,37 @@ enum HabitParameterType {
   }
 }
 
+/// When in the day a habit belongs. Today groups habits by this.
+enum HabitTimeOfDay {
+  morning('Morning', 'until 11:00'),
+  day('Day', '11:00 to 19:00'),
+  night('Night', 'after 19:00'),
+  anytime('Anytime', 'whenever fits');
+
+  const HabitTimeOfDay(this.label, this.hint);
+
+  final String label;
+  final String hint;
+
+  /// The part of the day that [time] falls in (never [anytime]).
+  static HabitTimeOfDay current(DateTime time) {
+    if (time.hour < 11) return HabitTimeOfDay.morning;
+    if (time.hour < 19) return HabitTimeOfDay.day;
+    return HabitTimeOfDay.night;
+  }
+
+  static HabitTimeOfDay fromName(String? raw) {
+    return HabitTimeOfDay.values.firstWhere(
+      (e) => e.name == raw,
+      orElse: () => HabitTimeOfDay.anytime,
+    );
+  }
+}
+
+/// Default number of rest days a habit may take each month without
+/// breaking its streak.
+const int defaultRestDaysPerMonth = 2;
+
 /// Curated life-area categories inspired by category completion rings.
 const List<String> habitCategoryPresets = [
   'Personal',
@@ -40,6 +71,8 @@ class Habit {
     this.unit = '',
     this.frequencyDays = const [1, 2, 3, 4, 5, 6, 7],
     this.category = 'Personal',
+    this.timeOfDay = HabitTimeOfDay.anytime,
+    this.restDaysPerMonth = defaultRestDaysPerMonth,
     this.isArchived = false,
     required this.createdAt,
     required this.updatedAt,
@@ -55,6 +88,8 @@ class Habit {
   final String unit;
   final List<int> frequencyDays;
   final String category;
+  final HabitTimeOfDay timeOfDay;
+  final int restDaysPerMonth;
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -69,6 +104,8 @@ class Habit {
     String? unit,
     List<int>? frequencyDays,
     String? category,
+    HabitTimeOfDay? timeOfDay,
+    int? restDaysPerMonth,
     bool? isArchived,
     DateTime? updatedAt,
   }) {
@@ -83,6 +120,8 @@ class Habit {
       unit: unit ?? this.unit,
       frequencyDays: frequencyDays ?? this.frequencyDays,
       category: category ?? this.category,
+      timeOfDay: timeOfDay ?? this.timeOfDay,
+      restDaysPerMonth: restDaysPerMonth ?? this.restDaysPerMonth,
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -112,6 +151,8 @@ class Habit {
       'unit': unit,
       'frequency_days': frequencyDays.join(','),
       'category': category,
+      'time_of_day': timeOfDay.name,
+      'rest_days_per_month': restDaysPerMonth,
       'is_archived': isArchived ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -142,6 +183,9 @@ class Habit {
           (map['category'] as String?)?.trim().isNotEmpty == true
               ? (map['category']! as String).trim()
               : 'Personal',
+      timeOfDay: HabitTimeOfDay.fromName(map['time_of_day'] as String?),
+      restDaysPerMonth:
+          (map['rest_days_per_month'] as int?) ?? defaultRestDaysPerMonth,
       isArchived: (map['is_archived'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at']! as String),
       updatedAt: DateTime.parse(map['updated_at']! as String),
@@ -158,6 +202,7 @@ class HabitLog {
     required this.completed,
     this.note,
     required this.updatedAt,
+    this.isRest = false,
   });
 
   final String id;
@@ -170,12 +215,16 @@ class HabitLog {
   final String? note;
   final DateTime updatedAt;
 
+  /// A planned day off: it neither counts nor breaks the streak.
+  final bool isRest;
+
   HabitLog copyWith({
     double? value,
     bool? completed,
     String? note,
     bool clearNote = false,
     DateTime? updatedAt,
+    bool? isRest,
   }) {
     return HabitLog(
       id: id,
@@ -185,6 +234,7 @@ class HabitLog {
       completed: completed ?? this.completed,
       note: clearNote ? null : (note ?? this.note),
       updatedAt: updatedAt ?? this.updatedAt,
+      isRest: isRest ?? this.isRest,
     );
   }
 
@@ -197,6 +247,7 @@ class HabitLog {
       'completed': completed ? 1 : 0,
       'note': note,
       'updated_at': updatedAt.toIso8601String(),
+      'is_rest': isRest ? 1 : 0,
     };
   }
 
@@ -209,6 +260,7 @@ class HabitLog {
       completed: (map['completed'] as int? ?? 0) == 1,
       note: map['note'] as String?,
       updatedAt: DateTime.parse(map['updated_at']! as String),
+      isRest: (map['is_rest'] as int? ?? 0) == 1,
     );
   }
 }

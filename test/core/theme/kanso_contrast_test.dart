@@ -17,6 +17,8 @@ void main() {
     'Kanso Pastel · Dark': KansoPalette.pastelDark,
     'Pure Monochrome · Light': KansoPalette.monochromeLight,
     'Pure Monochrome · Dark': KansoPalette.monochromeDark,
+    'Kanso Ink · Paper': KansoPalette.inkLight,
+    'Kanso Ink · Ink night': KansoPalette.inkDark,
   };
 
   // WCAG AA for normal-size text (DESIGN.md §6.6).

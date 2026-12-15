@@ -42,6 +42,8 @@ class HabitRepository {
     String unit = '',
     List<int> frequencyDays = const [1, 2, 3, 4, 5, 6, 7],
     String category = 'Personal',
+    HabitTimeOfDay timeOfDay = HabitTimeOfDay.anytime,
+    int restDaysPerMonth = defaultRestDaysPerMonth,
   }) async {
     final now = DateTime.now().toUtc();
     final habit = Habit(
@@ -55,6 +57,8 @@ class HabitRepository {
       unit: unit.trim(),
       frequencyDays: frequencyDays,
       category: category.trim().isEmpty ? 'Personal' : category.trim(),
+      timeOfDay: timeOfDay,
+      restDaysPerMonth: restDaysPerMonth,
       createdAt: now,
       updatedAt: now,
     );
@@ -97,6 +101,7 @@ class HabitRepository {
     required double value,
     bool? completed,
     String? note,
+    bool isRest = false,
   }) async {
     final habit = await getHabitById(habitId);
     final isCompleted =
@@ -113,6 +118,7 @@ class HabitRepository {
       completed: isCompleted,
       note: note ?? existing?.note,
       updatedAt: now,
+      isRest: isRest,
     );
 
     await _db.insert(

@@ -18,6 +18,8 @@ Future<void> createLatestSchema(Database db) async {
       unit TEXT NOT NULL DEFAULT '',
       frequency_days TEXT NOT NULL DEFAULT '1,2,3,4,5,6,7',
       category TEXT NOT NULL DEFAULT 'Personal',
+      time_of_day TEXT NOT NULL DEFAULT 'anytime',
+      rest_days_per_month INTEGER NOT NULL DEFAULT 2,
       is_archived INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
@@ -33,6 +35,7 @@ Future<void> createLatestSchema(Database db) async {
       completed INTEGER NOT NULL DEFAULT 0,
       note TEXT,
       updated_at TEXT NOT NULL,
+      is_rest INTEGER NOT NULL DEFAULT 0,
       FOREIGN KEY (habit_id) REFERENCES habits (id) ON DELETE CASCADE,
       UNIQUE (habit_id, log_date)
     )

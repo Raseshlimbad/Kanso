@@ -10,9 +10,9 @@
 - **True dual-world theming:** Every component consumes semantic tokens from `context.kanso` (`KansoPalette` `ThemeExtension`) — zero hardcoded light/dark colors.
 - **Strict monochrome fidelity:** When **Pure Monochrome** is active, every habit accent, heatmap ramp, progress ring, mood pill, and chart bar deterministically maps to pure black/white luminance steps with zero chromatic leakage.
 
-## 2. Two Theme Styles × Three Brightness Modes
+## 2. Three Theme Styles × Three Brightness Modes
 
-Users choose **Theme Style** (`Kanso Pastel` or `Pure Monochrome`) independently from **Appearance Mode** (`Auto (Device)`, `Light`, or `Dark`).
+Users choose **Theme Style** (`Kanso Ink`, `Kanso Pastel` or `Pure Monochrome`) independently from **Appearance Mode** (`Auto (Device)`, `Light`, or `Dark`). Kanso Ink is the default for new installs (v1.4.0); see Part III.
 
 | Palette | Canvas | Card Surface | Subtle Surface | Hairline Border | Primary Ink | Secondary Ink | Muted Ink |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -20,6 +20,8 @@ Users choose **Theme Style** (`Kanso Pastel` or `Pure Monochrome`) independently
 | **Kanso Pastel · Dark** | `#0D0E11` | `#15171C` | `#1D2027` | `#282C35` | `#F2EFE9` | `#9A9FA8` | `#5E6470` |
 | **Pure Monochrome · Light** | `#F5F5F5` | `#FFFFFF` | `#EBEBEB` | `#DFDFDF` | `#000000` | `#595959` | `#8E8E8E` |
 | **Pure Monochrome · Dark** | `#000000` | `#0E0E0E` | `#1A1A1A` | `#2A2A2A` | `#FFFFFF` | `#A3A3A3` | `#6E6E6E` |
+| **Kanso Ink · Paper** | `#F2EDE3` | `#FBF8F2` | `#E9E2D4` | `#DDD4C3` | `#1B1A17` | `#57503F` | `#615A4A` |
+| **Kanso Ink · Ink night** | `#15130F` | `#1F1C17` | `#2A261F` | `#3A342A` | `#F2EDE3` | `#B5AC9C` | `#A0978A` |
 
 ### Monochrome Accent & Heatmap Ramp
 - In **Pure Monochrome Light**, completed tiles, active rings, and primary CTAs use pure `#000000` (with `#FFFFFF` foreground) and 4-step ink opacity ramps (`0.16`, `0.38`, `0.68`, `1.0`).
@@ -223,3 +225,58 @@ Built once, used by every feature, so each screen stops re-creating its own.
 - [ ] Animations use `KansoMotion` and turn off when the system asks.
 - [ ] Every list/screen has an empty state and a loading state.
 - [ ] Tested once with TalkBack on a real device (focus order matches visual order).
+
+
+---
+
+# Part III — Kanso Ink (v1.4.0)
+
+Kanso means simplicity: remove what is not needed. Kanso Ink takes its feel from
+brush painting, hand stamps and printed train tickets, but every word in the app
+stays plain English. **No Japanese words or characters anywhere in the UI.**
+
+## 10. Ink palette & seal
+- **Paper** (light) and **Ink night** (dark) are one theme style, `KansoThemeStyle.ink`
+  (`KansoPalette.inkLight` / `inkDark`, `palette.isInk`).
+- One loud colour only: the **seal red** (`palette.seal`, `#C23B22`, `#E0553A` on dark)
+  for done stamps, the `+` dock button and the heading swash. In other themes `seal`
+  falls back to `primary`.
+- **Natural dyes** (`KansoDyes`, `lib/core/theme/kanso_dyes.dart`): Indigo, Tea green,
+  Persimmon, Gold, Plum, Blossom pink, Celadon, Vermilion, Night blue. Offered first in
+  the habit builder, before the 18 pastels. Always pass through `resolveAccent`.
+- **Paper grain** (`KansoPaperGrain`, `assets/textures/paper_grain.png`) lies over the
+  tab screens in Kanso Ink only; it ignores touches and screen readers.
+
+## 11. Type
+- Large headings (`displaySmall`, `headlineMedium`, `titleLarge`) use **Shippori Mincho**
+  (OFL, subset to English letters, weights 600/800) in Kanso Ink only. Reading text keeps
+  the user's chosen font. Small dates and counters use JetBrains Mono.
+
+## 12. Ink components (`lib/core/ui/`)
+| Component | Use |
+| :--- | :--- |
+| `KansoBrushCircle` | Day meter on Today, the log sheet dial |
+| `KansoSealStamp` | Red seal with a brush check = done. Lands with the stamp motion |
+| `KansoBrushSwash` | Short brush stroke under the Today heading |
+| `KansoPaperGrain` | Paper fibres overlay (Ink only) |
+
+## 13. Today (v1.4.0)
+- Header: date (mono), "Today" with a red swash, a **Micro-season** nature line from the
+  72 five-day seasons (English), and the brush-circle day meter ("2/6 stamped").
+- **Seed of the day:** one of the five least recently touched ideas, rotating daily.
+- Habits grouped by **time of day** (Morning until 11:00, Day, Night after 19:00, Anytime).
+  The current part and Anytime are open; others fold. Tap a header to fold/open.
+- Card: dye edge and tint, name, progress line, `+1`/`+10` step button for numbers,
+  stamp square. Tap square = stamp; tap card = detail; hold = log sheet or note;
+  swipe left = **rest day** (keeps the streak, 2 a month by default).
+- All done: a small bell (once a day) and "Beautifully done. Every habit stamped."
+
+## 14. Sound & feel
+- Four sounds, bundled `.ogg` (under 12 KB each), played at low volume by Android
+  SoundPool through the `com.rasesh.kanso/feel` channel: **Tap** (steps, buttons),
+  **Stamp** (done), **Paper** (sheets, folding), **Bell** (all done, once a day).
+- Each sound has a vibration partner. When the phone is on **silent or vibrate**, Kanso
+  vibrates instead of playing sound. Settings → Sound & feel has both switches and a
+  button to hear each sound.
+- Motions: seal stamp (scale 1.7→1 with a small turn, 380 ms), brush circle fill
+  (800 ms). Both are off when Android's Remove animations is on (`KansoMotion.of`).

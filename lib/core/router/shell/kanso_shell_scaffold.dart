@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../feel/kanso_feel.dart';
 import '../../theme/kanso_colors.dart';
+import '../../ui/kanso_ui.dart';
 import '../kanso_routes.dart';
 import 'floating_pill_nav_bar.dart';
 import 'quick_capture_sheet.dart';
@@ -24,13 +26,13 @@ class KansoShellScaffold extends ConsumerWidget {
     ),
     (
       label: 'Ideas',
-      icon: Icons.lightbulb_outline_rounded,
-      selectedIcon: Icons.lightbulb_rounded,
+      icon: Icons.confirmation_number_outlined,
+      selectedIcon: Icons.confirmation_number_rounded,
     ),
     (
       label: 'Journal',
-      icon: Icons.auto_stories_outlined,
-      selectedIcon: Icons.auto_stories_rounded,
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book_rounded,
     ),
     (
       label: 'Analytics',
@@ -50,6 +52,7 @@ class KansoShellScaffold extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    unawaited(ref.read(kansoFeelProvider.notifier).play(KansoSound.paper));
     await showUniversalQuickCaptureSheet(
       context,
       ref,
@@ -124,7 +127,7 @@ class KansoShellScaffold extends ConsumerWidget {
                     ],
                   ),
                   VerticalDivider(width: 1, color: palette.borderHairline),
-                  Expanded(child: navigationShell),
+                  Expanded(child: _withGrain(palette, navigationShell)),
                 ],
               ),
             ),
@@ -133,7 +136,7 @@ class KansoShellScaffold extends ConsumerWidget {
 
         return Scaffold(
           extendBody: true,
-          body: navigationShell,
+          body: _withGrain(palette, navigationShell),
           bottomNavigationBar: FloatingPillNavBar(
             selectedIndex: navigationShell.currentIndex,
             destinations: _destinations,
@@ -143,6 +146,18 @@ class KansoShellScaffold extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Lays faint paper fibres over the tab screens in Kanso Ink.
+  static Widget _withGrain(KansoPalette palette, Widget child) {
+    if (!palette.isInk) return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Positioned.fill(child: KansoPaperGrain(dark: palette.isDark)),
+      ],
     );
   }
 }

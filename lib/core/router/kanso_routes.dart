@@ -12,11 +12,13 @@ abstract final class KansoRoutes {
 
   /// Settings sub-pages (relative child paths of [settings]).
   static const String settingsAppearancePath = 'appearance';
+  static const String settingsSoundFeelPath = 'sound';
   static const String settingsDataPath = 'data';
   static const String settingsArchivedPath = 'archived';
   static const String settingsAboutPath = 'about';
 
   static const String settingsAppearance = '$settings/$settingsAppearancePath';
+  static const String settingsSoundFeel = '$settings/$settingsSoundFeelPath';
   static const String settingsData = '$settings/$settingsDataPath';
   static const String settingsArchived = '$settings/$settingsArchivedPath';
   static const String settingsAbout = '$settings/$settingsAboutPath';

@@ -8,6 +8,7 @@ import '../providers/kanso_providers.dart';
 
 /// Visual palette world chosen by the user.
 enum KansoThemeStyle {
+  ink('ink', 'Kanso Ink', 'Warm paper, black ink and a red seal'),
   pastel('pastel', 'Kanso Pastel', 'Soft pastel accents on calm surfaces'),
   monochrome(
     'monochrome',
@@ -24,7 +25,7 @@ enum KansoThemeStyle {
   static KansoThemeStyle fromKey(String? raw) {
     return KansoThemeStyle.values.firstWhere(
       (e) => e.storageKey == raw,
-      orElse: () => KansoThemeStyle.pastel,
+      orElse: () => KansoThemeStyle.ink,
     );
   }
 }
@@ -168,7 +169,7 @@ enum KansoAppIcon {
 @immutable
 class KansoAppearanceSettings {
   const KansoAppearanceSettings({
-    this.themeStyle = KansoThemeStyle.pastel,
+    this.themeStyle = KansoThemeStyle.ink,
     this.appearanceMode = KansoAppearanceMode.system,
     this.fontStyle = KansoFontStyle.outfit,
     this.appIcon = KansoAppIcon.defaultIcon,
@@ -196,6 +197,12 @@ class KansoAppearanceSettings {
 
 /// Applies the bundled offline [KansoFontStyle] across any [TextTheme] or style.
 abstract final class KansoTypography {
+  /// Brush-like serif used for Kanso Ink headings (English letters only).
+  static const String inkDisplayFamily = 'ShipporiMincho';
+
+  /// Monospace used for small dates and counters in Kanso Ink.
+  static const String inkMonoFamily = 'JetBrainsMono';
+
   /// Kept for backward compatibility with tests; bundled fonts work offline.
   static bool useSystemFallback = false;
 

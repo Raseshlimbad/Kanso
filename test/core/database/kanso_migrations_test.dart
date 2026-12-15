@@ -194,9 +194,12 @@ void main() {
       expect(habits, hasLength(1));
       expect(habits.single['name'], 'Walk');
       expect(habits.single['category'], 'Personal');
+      expect(habits.single['time_of_day'], 'anytime');
+      expect(habits.single['rest_days_per_month'], 2);
 
       final logs = await db.query('habit_logs');
       expect(logs.single['note'], 'Morning loop');
+      expect(logs.single['is_rest'], 0);
 
       final ideas = await db.query('idea_cards');
       expect(ideas.single['title'], 'Write more');
