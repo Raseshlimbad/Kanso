@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
+UX redesign release (roadmap Phase 9): calmer screens, the important thing first on each one, and better support for large text and TalkBack.
+
 ### Changed
 - **Habits tab is now "Today"** (calendar icon). Today's habits come first; the category rings and Today's Read moved into a **Summary** section below the list, closed by default and remembered between visits.
 - **Easier-to-read grey text:** the faint "muted" text color is darker in every theme and now meets the 4.5 : 1 contrast guideline.
-
 - **Habit detail has three tabs:** Overview (that day's log and note, streaks, heatmap), Calendar (month view to fill in past days) and Notes (with a count). Edit, Archive and Delete moved into a ⋮ menu in the top bar.
 - **Journal is editor-first:** mood, prompts and the writing area come first; Day Snapshot sits below, closed by default and remembered. Templates and Past entries moved into a ⋮ menu. Mood options are read out as "Mood: Good" by TalkBack and their labels are larger.
 - **Ideas:** the search bar and tag chips stay at the top while cards scroll. Every card has a ⋮ button that opens the same actions as long-press (pin, color, copy, delete). Grid cards grow with large text sizes.
@@ -19,10 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Accessibility:** small text across the app is now at least 12sp (including the bottom dock labels and section headings). Heatmaps tell TalkBack how many days were logged, the month picker's arrows have labels, and the calendar's month arrows have full 48dp touch areas.
 
 ### Fixed
-- Category rings and Today's Read no longer overflow at very large text sizes.
+- Nothing spills out of its box at 200% text size on Today, Habit detail, Journal, Ideas, Analytics or the bottom dock (category rings, Today's Read, calendar, editor footer, Day Snapshot chips, weekday bars, month labels).
 
-### Planned
-- **v1.3 UX Redesign (rest):** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
+### Tests
+- 104 tests (up from 83): contrast of every text color in all four palettes, chart summary sentences, and phone-size 200% text checks for each redesigned screen.
 
 ## [1.2.0] - 2026-12-15
 
