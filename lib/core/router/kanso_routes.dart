@@ -1,0 +1,33 @@
+/// Every screen address in Kanso, in one place.
+///
+/// Widgets navigate with these constants (e.g.
+/// `context.push(KansoRoutes.settings)`) instead of typing path strings, so a
+/// renamed route can never leave a broken link behind.
+abstract final class KansoRoutes {
+  static const String habits = '/habits';
+  static const String ideas = '/ideas';
+  static const String journal = '/journal';
+  static const String analytics = '/analytics';
+  static const String settings = '/settings';
+
+  /// Path parameter name for [habitDetail].
+  static const String habitIdParam = 'habitId';
+
+  /// Relative child path of [habits] for one habit's detail screen.
+  static const String habitDetailPattern = ':$habitIdParam';
+
+  /// Address of one habit's detail screen.
+  static String habitDetail(String habitId) =>
+      '$habits/${Uri.encodeComponent(habitId)}';
+
+  /// Bottom-navigation tabs in display order. The index of a path here is
+  /// its branch index in the navigation shell.
+  static const List<String> tabs = [habits, ideas, journal, analytics];
+
+  /// Tab index for [path]; throws if [path] is not a tab.
+  static int tabIndexOf(String path) {
+    final index = tabs.indexOf(path);
+    if (index < 0) throw ArgumentError.value(path, 'path', 'Not a tab route');
+    return index;
+  }
+}

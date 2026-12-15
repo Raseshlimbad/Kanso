@@ -1,5 +1,66 @@
 # Kanso Codebase Audit (`Audit.md`)
 
+---
+
+# Audit #2 — Structure & UX (2026-12-15)
+
+- **Audited Version:** `v1.1.1+12` (`develop` @ `98e5127`)
+- **Scope:** Code structure for long-term maintenance, design consistency, accessibility
+- **Plan that fixes these:** `ROADMAP_AND_GUIDE.md` Phases 8–9, `DESIGN.md` Part II
+
+## Scorecard
+
+| Area | Status | Summary |
+| :--- | :---: | :--- |
+| **File size & structure** | Needs work | 6 presentation files are 739–1,452 lines; screens hold many private widgets |
+| **Tests** | Weak | 1 widget test, 3 logic tests, 4 repository tests, 1 integration test |
+| **Design consistency** | Needs work | No spacing/radius/type tokens; ~20 font sizes, ~15 radii, off-grid spacing |
+| **Accessibility** | Needs work | Muted text below 4.5:1 in all 4 palettes; 31 texts under 12sp; few semantic labels |
+
+## Findings
+
+#### B1. Very large presentation files
+- `habits_screen.dart` 1,452 · `settings_screen.dart` 1,324 · `habit_value_controls.dart` 1,038 · `journal_screen.dart` 912 · `analytics_screen.dart` 817 · `ideas_screen.dart` 739 lines.
+- **Fix:** Phase 8 step 5. Split per `AGENTS.md` §4 size rules.
+
+#### B2. Thin test coverage
+- `test/widget_test.dart` holds 1 widget test plus 3 logic tests; no tests for Journal, Ideas, Analytics or Settings screens, migrations, or streak/date-range edge cases.
+- **Fix:** Phase 8 steps 1, 6, 7. Tests mirror `lib/`.
+
+#### B3. No shared component kit
+- Each screen builds its own circle buttons, section labels, pills, empty states and sheets (e.g. `_TopCircleButton`, `_SectionLabel`, `_CountPill`, `_EmptyHabitsState`, `_EmptyIdeasState`), and three separate ring/gauge painters.
+- **Fix:** Phase 8 step 3 (`lib/core/ui/`, `DESIGN.md` §7).
+
+#### B4. No design tokens for spacing, radius, type, motion
+- Spacing uses 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24; font sizes include 9.5, 10, 11, 11.5, 12.5, 13.5; radii range 2–24.
+- **Fix:** Phase 8 step 2 (`kanso_tokens.dart`, `DESIGN.md` §6).
+
+#### B5. Route paths typed as strings; shell UI inside the router file
+- `app_router.dart` (357 lines) holds the route table plus the shell scaffold and pill nav bar.
+- **Fix:** Phase 8 step 4.
+
+#### B6. Muted text fails contrast — *needs Rasesh's decision*
+- Muted ink measures 2.6–3.8 : 1 on cards (needs 4.5 : 1) and is used for readable text in ~36 places in `lib/features/`.
+- **Fix:** Phase 9 step 1, option A or B in `DESIGN.md` §6.6.
+
+#### B7. Small text and missing screen-reader labels
+- 31 text styles under 12sp. 24 `IconButton`s and several custom painters (heatmap, rings, dial, charts) have no semantic description.
+- **Fix:** Phase 9 step 2.
+
+#### B8. Migrations inside the database class
+- v1→v2→v3 upgrade steps live in `kanso_database.dart` with no upgrade test.
+- **Fix:** Phase 8 step 6.
+
+#### B9. Git history hygiene (info only)
+- One older release commit message on `main` names external inspiration apps, which `AGENTS.md` §3 forbids. Rewriting published history is risky, so leave it; just keep new messages clean.
+
+## Checklist
+- [ ] B1 · [ ] B2 · [ ] B3 · [ ] B4 · [ ] B5 · [ ] B6 · [ ] B7 · [ ] B8
+
+---
+
+# Audit #1 — Architecture, Static Analysis & Responsive Layout (2026-12-02)
+
 - **Audit Date:** 2026-12-02
 - **Audited Version:** `v1.1.0+11` (`main` @ `eb1e07c`, `develop` @ `97e4ff7`)
 - **Scope:** Architecture, Static Analysis, and Responsive Layout / Overflow Resilience

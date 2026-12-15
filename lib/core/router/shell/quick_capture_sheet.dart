@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/habits/presentation/habits_controller.dart';
-import '../../features/habits/presentation/widgets/habit_form_sheet.dart';
-import '../../features/ideas/presentation/ideas_controller.dart';
-import '../../features/ideas/presentation/widgets/idea_form_sheet.dart';
-import '../theme/kanso_colors.dart';
+import '../../../features/habits/presentation/habits_controller.dart';
+import '../../../features/habits/presentation/widgets/habit_form_sheet.dart';
+import '../../../features/ideas/presentation/ideas_controller.dart';
+import '../../../features/ideas/presentation/widgets/idea_form_sheet.dart';
+import '../../theme/kanso_colors.dart';
 
 /// Opens the universal quick-capture bottom sheet from the shell navigation.
 Future<void> showUniversalQuickCaptureSheet(

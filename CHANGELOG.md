@@ -5,6 +5,18 @@ All notable changes to **Kanso** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Planned
+- **v1.2 Restructure (no visible changes):** design tokens, shared `lib/core/ui/` component kit, route constants, split large screen files, database migrations in their own files, and a test suite that mirrors `lib/`. See `ROADMAP_AND_GUIDE.md` Phase 8.
+- **v1.3 UX Redesign:** today-first Habits screen, tabbed Habit detail, editor-first Journal, clearer Analytics, Settings sub-pages, and an accessibility pass. See `DESIGN.md` Part II and roadmap Phase 9.
+
+### Documentation
+- Added second codebase audit (2026-12-15) to `Audit.md`.
+- Added the v1.2 target folder layout, size and design-system rules to `AGENTS.md`.
+- Added the redesign spec (tokens, components, per-screen plan, accessibility checklist) to `DESIGN.md`.
+- Corrected outdated facts in `README.md` and `ROADMAP_AND_GUIDE.md` (database is `sqflite`, not Drift; no chart package; current status and theme styles).
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed & Improved

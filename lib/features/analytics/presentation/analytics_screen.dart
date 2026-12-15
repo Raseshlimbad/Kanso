@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/router/kanso_routes.dart';
 import '../../../core/theme/kanso_colors.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/presentation/habit_icons.dart';
@@ -52,7 +53,7 @@ class AnalyticsScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Settings & backup',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push('/settings'),
+            onPressed: () => context.push(KansoRoutes.settings),
           ),
         ],
       ),

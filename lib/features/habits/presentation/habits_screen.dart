@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/router/kanso_routes.dart';
 import '../../../core/theme/kanso_colors.dart';
 import '../../../core/utils/date_key.dart';
 import '../domain/habit.dart';
@@ -85,7 +86,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                             _TopCircleButton(
                               tooltip: 'Settings & backup',
                               icon: Icons.settings_outlined,
-                              onTap: () => context.push('/settings'),
+                              onTap: () => context.push(KansoRoutes.settings),
                             ),
                             const Spacer(),
                             _TopCircleButton(
@@ -1096,7 +1097,7 @@ class _HabitOverviewCard extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => context.push('/habits/${habit.id}'),
+          onTap: () => context.push(KansoRoutes.habitDetail(habit.id)),
           child: Padding(
             padding: const EdgeInsets.all(15),
             child: Column(

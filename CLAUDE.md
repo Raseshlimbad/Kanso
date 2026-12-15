@@ -1,0 +1,83 @@
+@AGENTS.md
+
+# Kanso · Claude Code notes
+
+AGENTS.md (imported above) is the main rulebook and wins on any conflict.
+This file only adds how Claude should work with Rasesh and which skills to use.
+Design details live in DESIGN.md; history in CHANGELOG.md; open fixes in Audit.md.
+
+## About Kanso
+Offline-first personal Android app (Flutter): habits, quick ideas, daily journal,
+analytics. Package `com.rasesh.kanso`. Personal use now; Play Store maybe later.
+
+## Working with Rasesh
+- Rasesh is new to app development. Explain in plain language: what you will
+  change, why, and what it means for the app. Define jargon the first time.
+- Ask before big decisions: new packages, database schema changes, architecture
+  or navigation changes, theme/token changes, deleting or moving files, releases.
+- Prefer small, reviewable steps. Show the plan first for anything over ~3 files.
+- If something is a guess, say so. Never claim tests passed without running them.
+
+## Skills to use
+| Task | Skill |
+| :--- | :--- |
+| Overflow / "RenderFlex overflowed" / unbounded height | `flutter-fix-layout-issues` |
+| Phone + tablet + landscape layouts | `flutter-build-responsive-layout` |
+| Widget tests / unit tests / integration tests | `flutter-add-widget-test`, `dart-add-unit-test`, `flutter-add-integration-test` |
+| Analyzer warnings, lint fixes | `dart-run-static-analysis` |
+| `pub get` version conflicts | `dart-resolve-package-conflicts` |
+| Layering questions (UI / logic / data) | `flutter-apply-architecture-best-practices` (Kanso's layout in AGENTS.md wins) |
+| Backup JSON models | `flutter-implement-json-serialization` |
+| Component structure, accessibility, spacing | `material-3` |
+| UX review, pre-delivery checklist | `ui-ux-pro-max` (stack: `flutter`) |
+
+Do not use for Kanso: `flutter-use-http-package` (app is offline, no INTERNET
+permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
+(web/marketing) or any skill that calls external image APIs.
+
+## Flutter / Dart conventions (summary; full rules in AGENTS.md)
+- Dart `^3.7`, Riverpod, GoRouter, sqflite. Feature-first folders under `lib/features/`.
+- Logic in controllers or domain helpers; all SQLite access via `*Repository`.
+- Use `const` and `final` where possible; wrap fire-and-forget futures in `unawaited`.
+- Format, analyze, and test before every commit (same as CI):
+  `dart format lib test integration_test` · `flutter analyze` · `flutter test`
+
+## Design rules
+- Two theme styles only: **Kanso Pastel** and **Pure Monochrome**, each in Light,
+  Dark and Auto. Every screen must work in all of them.
+- Colors come from `context.kanso` (`KansoPalette`). Never hardcode hex in widgets.
+- Use Material 3 for component behavior, touch targets (≥48dp), contrast and
+  8dp spacing. Do **not** switch to M3 dynamic color, `ColorScheme.fromSeed`, or
+  Roboto: Kanso's own palette and its 5 bundled fonts stay.
+- UI UX Pro Max palettes, styles and font pairings are ideas only. Propose them
+  to Rasesh; never apply them without a yes.
+
+## Safe working
+- Ask before installing anything (SDKs, packages, plugins, tools).
+- Never add network access, analytics, ads or tracking SDKs.
+- No secrets in code or Git: keystores, passwords, API keys stay out of the repo.
+- Keep commits small, one change each, Conventional Commit messages.
+- Ask before `git push`, `gh` commands, merges to `main`, or tags (see AGENTS.md §5).
+- Never mention external inspiration app names anywhere (AGENTS.md §3).
+
+## Environment notes (verify; may be out of date)
+- Flutter 3.50.1 (Dart 3.14.0) is installed at `/Users/rasesh/flutter`
+  (moved there 2026-12-15). It is not on `PATH` yet, so call
+  `~/flutter/bin/flutter` and `~/flutter/bin/dart` by full path.
+- The Mac's disk is nearly full (under 1 GB free on 2026-12-15). Avoid large
+  downloads and builds locally; CI on GitHub Actions does formatting, tests and APK builds.
+- Android SDK and CocoaPods are not installed locally (not needed for now).
+
+## Project status (update as you go)
+- Version: 1.1.1+12 (pubspec). Last changelog entry: 2026-12-03.
+- Now working on: plan for v1.2 restructure + v1.3 UX redesign (docs only so far).
+- Done: Phase 8 step 1 (test helpers in `test/helpers/`, tests mirror `lib/`, 13 tests).
+- Done: Phase 8 step 2 (`lib/core/theme/kanso_tokens.dart`; not used by screens yet).
+- Done: Phase 8 step 3 (shared UI kit in `lib/core/ui/`, import `kanso_ui.dart`; not used by screens yet).
+- Done: Phase 8 step 4 (`KansoRoutes`, `core/router/shell/`).
+- Next up: `ROADMAP_AND_GUIDE.md` Phase 8 step 5 (split big files, one feature per branch, Habits first), then steps 6–8.
+- Local Flutter 3.50 reports ~24 `material.dart is deprecated` infos (pre-existing,
+  Audit S2); CI runs with `--no-fatal-infos`, so they do not fail the build.
+- Waiting on Rasesh: muted-text contrast option (DESIGN.md §6.6) and
+  "Habits → Today" tab decision (DESIGN.md §8.1), both before Phase 9.
+- Known issues: see Audit.md (Audit #2 is the current one).
