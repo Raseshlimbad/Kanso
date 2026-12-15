@@ -274,7 +274,7 @@ Rasesh's decision before work starts.
 3. [x] **Today / Habits screen:** habits list above the fold, collapsible
    Summary card (§8.2).
 4. [x] **Habit detail:** Overview / Calendar / Notes tabs, overflow menu (§8.3).
-5. [ ] **Journal:** editor first, collapsible Day Snapshot (§8.5).
+5. [x] **Journal:** editor first, collapsible Day Snapshot (§8.5).
 6. [ ] **Ideas:** pinned search, discoverable card actions (§8.4).
 7. [ ] **Analytics:** new reading order and text summaries per chart (§8.6).
 8. [ ] **Settings:** split into sub-pages (§8.7).

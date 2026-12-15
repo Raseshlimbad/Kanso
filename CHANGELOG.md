@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Easier-to-read grey text:** the faint "muted" text color is darker in every theme and now meets the 4.5 : 1 contrast guideline.
 
 - **Habit detail has three tabs:** Overview (that day's log and note, streaks, heatmap), Calendar (month view to fill in past days) and Notes (with a count). Edit, Archive and Delete moved into a ⋮ menu in the top bar.
+- **Journal is editor-first:** mood, prompts and the writing area come first; Day Snapshot sits below, closed by default and remembered. Templates and Past entries moved into a ⋮ menu. Mood options are read out as "Mood: Good" by TalkBack and their labels are larger.
 
 ### Fixed
 - Category rings and Today's Read no longer overflow at very large text sizes.

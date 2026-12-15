@@ -31,8 +31,10 @@ void main() {
       // Navigate to Journal and verify structured templates
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
-      expect(find.text('Day Snapshot'), findsOneWidget);
-      await tester.tap(find.byTooltip('Journal templates'));
+      expect(find.byType(JournalScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Templates'));
       await tester.pumpAndSettle();
       expect(find.text('new entry.'), findsOneWidget);
       await tester.tap(find.text('Check-in'));
