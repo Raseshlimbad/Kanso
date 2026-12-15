@@ -5,6 +5,7 @@ import '../core/reminders/reminder_launch_handler.dart';
 import '../core/router/app_router.dart';
 import '../core/theme/kanso_appearance.dart';
 import '../core/theme/kanso_theme.dart';
+import '../features/habits/presentation/controllers/home_widget_sync_controller.dart';
 import '../features/habits/presentation/controllers/reminder_sync_controller.dart';
 
 class KansoApp extends ConsumerWidget {
@@ -16,6 +17,8 @@ class KansoApp extends ConsumerWidget {
     final appearance = ref.watch(appearanceControllerProvider);
     // Keeps Android's habit and Thinking time reminders up to date.
     ref.watch(reminderSyncProvider);
+    // Keeps the home-screen widget's numbers up to date.
+    ref.watch(homeWidgetSyncProvider);
 
     return MaterialApp.router(
       title: 'Kanso',

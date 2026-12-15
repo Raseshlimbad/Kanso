@@ -26,6 +26,7 @@ Use the right model tier for each phase of work:
   - All typography families are bundled offline in `assets/fonts/`: the 5 user-selectable fonts (`Outfit`, `BricolageGrotesque`, `Fraunces`, `Syne`, `JetBrainsMono`) plus `ShipporiMincho` (Kanso Ink headings, subset to English letters). Never re-introduce runtime font downloads.
   - Sounds are 4 bundled `.ogg` files in `assets/sounds/`, played natively through the `com.rasesh.kanso/feel` `MethodChannel` (SoundPool + Vibrator, `VIBRATE` permission only).
   - Reminders are native too: `com.rasesh.kanso/reminders` `MethodChannel` → `KansoReminders.kt` (AlarmManager inexact `setAndAllowWhileIdle`, no exact-alarm permission; `POST_NOTIFICATIONS` + `RECEIVE_BOOT_COMPLETED`). Flutter sends the full list via `reminderSyncProvider` whenever habits or Thinking time change.
+  - Share, shortcuts and home widget are native as well (no plugins): `MainActivity` turns shared `text/plain` into the route `/capture/idea?text=…`, `KansoShortcuts.kt` publishes dynamic launcher shortcuts, and `KansoWidget.kt` (an `AppWidgetProvider`, layout `res/layout/kanso_widget.xml`) gets today's numbers over the `com.rasesh.kanso/widget` channel from `homeWidgetSyncProvider`. Every launch route goes through `takeLaunchRoute` and `KansoLaunchAction` in Flutter.
   - All 8 switchable Android adaptive launcher icons run natively via `<activity-alias>` in `AndroidManifest.xml` and the `com.rasesh.kanso/app_icon` Kotlin `MethodChannel`.
 
 ---

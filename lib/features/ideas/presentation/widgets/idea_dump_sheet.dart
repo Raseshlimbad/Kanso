@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/feel/kanso_feel.dart';
+import '../../../../core/launch/kanso_launch_action.dart';
 import '../../../../core/reminders/kanso_reminders.dart';
 import '../../../../core/router/kanso_routes.dart';
 import '../../../../core/theme/kanso_colors.dart';
@@ -28,16 +29,21 @@ const List<String> _weekdays = [
 
 /// "Dump it here": the fastest way to save an idea. A title is enough;
 /// Thinking time helps it grow later.
-Future<void> showIdeaDumpSheet(BuildContext context) {
+///
+/// [sharedText] (from another app's share menu) fills the title, and the
+/// note too when it is long.
+Future<void> showIdeaDumpSheet(BuildContext context, {String sharedText = ''}) {
   return showKansoSheet<void>(
     context: context,
     title: 'Dump it here',
-    builder: (_) => const IdeaDumpSheet(),
+    builder: (_) => IdeaDumpSheet(sharedText: sharedText),
   );
 }
 
 class IdeaDumpSheet extends ConsumerStatefulWidget {
-  const IdeaDumpSheet({super.key});
+  const IdeaDumpSheet({super.key, this.sharedText = ''});
+
+  final String sharedText;
 
   @override
   ConsumerState<IdeaDumpSheet> createState() => _IdeaDumpSheetState();
@@ -49,6 +55,14 @@ class _IdeaDumpSheetState extends ConsumerState<IdeaDumpSheet> {
   IdeaHeadspace _headspace = IdeaHeadspace.none;
   IdeaCard? _dumped;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final shared = splitSharedText(widget.sharedText);
+    _title.text = shared.title;
+    _note.text = shared.note;
+  }
 
   @override
   void dispose() {

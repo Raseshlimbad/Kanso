@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/ideas/presentation/widgets/idea_dump_sheet.dart';
+import '../launch/kanso_launch_action.dart';
 import '../router/app_router.dart';
 import 'kanso_reminders.dart';
 
-/// Opens the screen a tapped reminder asked for (for example Thinking
-/// time), when the app starts or comes back to the front.
+/// Opens what Android asked for when the app starts or comes back to the
+/// front: the screen of a tapped reminder (for example Thinking time), a tab
+/// or the Dump it here sheet from an app-icon shortcut or the home widget,
+/// or text shared from another app.
 class ReminderLaunchHandler extends ConsumerStatefulWidget {
   const ReminderLaunchHandler({super.key, required this.child});
 
@@ -40,8 +44,22 @@ class _ReminderLaunchHandlerState extends ConsumerState<ReminderLaunchHandler>
 
   Future<void> _check() async {
     final route = await ref.read(kansoRemindersProvider).takeLaunchRoute();
-    if (route == null || !route.startsWith('/') || !mounted) return;
-    unawaited(ref.read(appRouterProvider).push(route));
+    final action = KansoLaunchAction.parse(route);
+    if (action == null || !mounted) return;
+    final router = ref.read(appRouterProvider);
+    switch (action.kind) {
+      case KansoLaunchKind.push:
+        unawaited(router.push(action.path));
+      case KansoLaunchKind.tab:
+        router.go(action.path);
+      case KansoLaunchKind.captureIdea:
+        router.go(action.path);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final context = router.routerDelegate.navigatorKey.currentContext;
+          if (context == null || !context.mounted) return;
+          unawaited(showIdeaDumpSheet(context, sharedText: action.sharedText));
+        });
+    }
   }
 
   @override

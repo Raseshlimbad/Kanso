@@ -40,6 +40,21 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(kansoFeel)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KansoReminders.CHANNEL)
             .setMethodCallHandler { call, result -> onReminderCall(call.method, call.arguments, result) }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KansoWidget.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "update") {
+                    KansoWidget.update(
+                        applicationContext,
+                        call.argument<Int>("stamped") ?: 0,
+                        call.argument<Int>("due") ?: 0,
+                        call.argument<String>("seed") ?: "",
+                    )
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        KansoShortcuts.publish(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ICON_CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "setIcon") {
@@ -108,9 +123,26 @@ class MainActivity : FlutterActivity() {
         takeRouteFrom(intent)
     }
 
-    /** Remembers the screen a tapped notification asked for, once. */
+    /**
+     * Remembers, once, the screen a tapped notification, shortcut or widget
+     * asked for, or text shared from another app (opens Dump it here).
+     */
     private fun takeRouteFrom(intent: Intent?) {
-        val route = intent?.getStringExtra(KansoReminders.EXTRA_ROUTE) ?: return
+        if (intent == null) return
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            val text = listOfNotNull(
+                intent.getStringExtra(Intent.EXTRA_SUBJECT),
+                intent.getStringExtra(Intent.EXTRA_TEXT),
+            ).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
+            launchRoute = Uri.Builder()
+                .path(KansoShortcuts.CAPTURE_IDEA_ROUTE)
+                .appendQueryParameter("text", text.take(4000))
+                .build()
+                .toString()
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
+        val route = intent.getStringExtra(KansoReminders.EXTRA_ROUTE) ?: return
         launchRoute = route
         intent.removeExtra(KansoReminders.EXTRA_ROUTE)
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-icon shortcut: Stamp book (red seal) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#F2EDE3" android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path android:fillColor="#C23B22" android:pathData="M16,13h16a3,3 0,0 1,3 3v16a3,3 0,0 1,-3 3h-16a3,3 0,0 1,-3 -3v-16a3,3 0,0 1,3 -3zM21.5,28.8l-4,-4 -1.8,1.8 5.8,5.8 10.8,-10.8 -1.8,-1.8z" />
+</vector>
