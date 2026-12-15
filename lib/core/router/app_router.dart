@@ -5,7 +5,7 @@ import '../../features/analytics/presentation/analytics_screen.dart';
 import '../../features/habits/presentation/screens/habit_detail_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
 import '../../features/ideas/presentation/ideas_screen.dart';
-import '../../features/journal/presentation/journal_screen.dart';
+import '../../features/journal/presentation/screens/journal_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import 'kanso_routes.dart';
 import 'shell/kanso_shell_scaffold.dart';

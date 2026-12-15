@@ -76,8 +76,8 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Done: Phase 8 step 3 (shared UI kit in `lib/core/ui/`, import `kanso_ui.dart`; not used by screens yet).
 - Done: Phase 8 step 4 (`KansoRoutes`, `core/router/shell/`).
 - Steps 1–4 squash-merged into local `develop` (a1b8c12, not pushed).
-- Phase 8 step 5: Habits and Settings done (controllers/ screens/ widgets/, kit adopted).
-- Next up: step 5 for Journal, then Analytics, Ideas; then steps 6–8.
+- Phase 8 step 5: Habits, Settings and Journal done (controllers/ screens/ widgets/).
+- Next up: step 5 for Analytics, then Ideas; then steps 6–8.
 - Git flow Rasesh wants: branch from develop → implement → squash-merge into develop (one clean commit per chunk).
 - Local Flutter 3.50 reports ~24 `material.dart is deprecated` infos (pre-existing,
   Audit S2); CI runs with `--no-fatal-infos`, so they do not fail the build.

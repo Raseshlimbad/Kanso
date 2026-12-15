@@ -7,7 +7,7 @@ import 'package:kanso/features/habits/presentation/controllers/habits_controller
 import 'package:kanso/features/ideas/domain/idea_card.dart';
 import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
-import 'package:kanso/features/journal/presentation/journal_controller.dart';
+import 'package:kanso/features/journal/presentation/controllers/journal_controller.dart';
 import 'package:kanso/features/settings/presentation/controllers/settings_controller.dart';
 
 // Fake controllers that return fixed sample data, so widget tests run
