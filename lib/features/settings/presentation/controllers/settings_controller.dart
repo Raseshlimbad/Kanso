@@ -5,7 +5,7 @@ import '../../../../core/providers/kanso_providers.dart';
 import '../../../analytics/presentation/controllers/analytics_controller.dart';
 import '../../../habits/domain/habit.dart';
 import '../../../habits/presentation/controllers/habits_controller.dart';
-import '../../../ideas/presentation/ideas_controller.dart';
+import '../../../ideas/presentation/controllers/ideas_controller.dart';
 import '../../../journal/presentation/controllers/journal_controller.dart';
 
 class SettingsViewState {

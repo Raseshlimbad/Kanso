@@ -5,7 +5,7 @@ import 'package:kanso/features/analytics/presentation/controllers/analytics_cont
 import 'package:kanso/features/habits/domain/habit.dart';
 import 'package:kanso/features/habits/presentation/controllers/habits_controller.dart';
 import 'package:kanso/features/ideas/domain/idea_card.dart';
-import 'package:kanso/features/ideas/presentation/ideas_controller.dart';
+import 'package:kanso/features/ideas/presentation/controllers/ideas_controller.dart';
 import 'package:kanso/features/journal/domain/journal_entry.dart';
 import 'package:kanso/features/journal/presentation/controllers/journal_controller.dart';
 import 'package:kanso/features/settings/presentation/controllers/settings_controller.dart';

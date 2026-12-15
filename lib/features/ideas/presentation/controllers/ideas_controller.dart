@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/kanso_providers.dart';
-import '../domain/idea_card.dart';
+import '../../../../core/providers/kanso_providers.dart';
+import '../../domain/idea_card.dart';
 
 class IdeasViewState {
   const IdeasViewState({

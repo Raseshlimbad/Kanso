@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/analytics/presentation/screens/analytics_screen.dart';
 import '../../features/habits/presentation/screens/habit_detail_screen.dart';
 import '../../features/habits/presentation/screens/habits_screen.dart';
-import '../../features/ideas/presentation/ideas_screen.dart';
+import '../../features/ideas/presentation/screens/ideas_screen.dart';
 import '../../features/journal/presentation/screens/journal_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import 'kanso_routes.dart';

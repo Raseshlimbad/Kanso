@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../features/habits/presentation/controllers/habits_controller.dart';
 import '../../../features/habits/presentation/widgets/habit_form_sheet.dart';
-import '../../../features/ideas/presentation/ideas_controller.dart';
+import '../../../features/ideas/presentation/controllers/ideas_controller.dart';
 import '../../../features/ideas/presentation/widgets/idea_form_sheet.dart';
 import '../../theme/kanso_colors.dart';
 
