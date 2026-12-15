@@ -82,10 +82,10 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
   to change the DB, follow the 4 steps at the top of `kanso_migrations.dart`).
 - Done: Phase 8 step 7 (domain tests; streak maths now in `habits/domain/habit_streaks.dart`).
   Use `DateKey.addDays`, never `Duration(days: n)`, for calendar-day maths (DST bug fixed 2026-12-15).
-- Next up: Phase 8 step 8 (CI `--fatal-infos`, needs the ~24 `material.dart` infos fixed).
+- Done: Phase 8 step 8. Widgets import `package:material_ui/material_ui.dart`
+  (not `flutter/material.dart`); CI runs `flutter analyze --fatal-infos`, so any info fails CI.
+- Phase 8 complete. Next up: Phase 9 redesign (needs the two decisions below).
 - Git flow Rasesh wants: branch from develop → implement → squash-merge into develop (one clean commit per chunk).
-- Local Flutter 3.50 reports ~24 `material.dart is deprecated` infos (pre-existing,
-  Audit S2); CI runs with `--no-fatal-infos`, so they do not fail the build.
 - Waiting on Rasesh: muted-text contrast option (DESIGN.md §6.6) and
   "Habits → Today" tab decision (DESIGN.md §8.1), both before Phase 9.
 - Known issues: see Audit.md (Audit #2 is the current one).

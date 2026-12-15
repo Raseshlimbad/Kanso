@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Base pastel hex tokens preserved for habit & idea storage compatibility,
 /// paired with [KansoPalette] (`context.kanso`) for full Light, Dark, and

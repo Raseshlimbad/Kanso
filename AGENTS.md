@@ -114,7 +114,9 @@ test/                        # Mirrors lib/ exactly
 
 ### Static Analysis Standards
 - Keep `strict-casts: true`, `strict-inference: true`, and `strict-raw-types: true` enabled in `analysis_options.yaml`.
-- Maintain **zero** analyzer warnings/errors and avoid `// ignore:` suppressions unless strictly justified.
+- Import Material widgets from `package:material_ui/material_ui.dart`, never the deprecated `package:flutter/material.dart`.
+- CI runs `flutter analyze --fatal-infos`: even an *info* fails the build.
+- Maintain **zero** analyzer infos/warnings/errors and avoid `// ignore:` suppressions unless strictly justified.
 - Never silently drop futures (`unawaited_futures` is enforced — wrap fire-and-forget async calls in `unawaited(...)`).
 
 ### Responsive & Overflow Resilience

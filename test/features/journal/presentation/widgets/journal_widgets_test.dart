@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/journal/presentation/widgets/journal_mood_picker.dart';
 import 'package:kanso/features/journal/presentation/widgets/journal_save_status_pill.dart';

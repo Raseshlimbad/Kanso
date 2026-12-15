@@ -255,7 +255,7 @@ tests catch breakage before it reaches your phone.
    upgrades a v1 database to the latest version without data loss.
 7. [x] **Domain unit tests.** Streaks, analytics date ranges (leap years,
    partial ranges, zero-log habits, streak boundaries), backup round-trip.
-8. [ ] **Tighten CI** once clean: `flutter analyze --fatal-infos` (Audit S2).
+8. [x] **Tighten CI** once clean (moved to `package:material_ui`): `flutter analyze --fatal-infos` (Audit S2).
 
 **Done when:** no file in `lib/features/` is over ~400 lines, `lib/features/`
 has no raw colors, font sizes or route strings, every feature has controller

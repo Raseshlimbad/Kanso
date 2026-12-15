@@ -213,4 +213,4 @@
 
 ### P3 — Tooling & Static Analysis Hardening
 - [x] **S1:** Add `await_only_futures`, `use_super_parameters`, `avoid_catching_errors`, `formatter:`, and `analyzer: exclude:` to `analysis_options.yaml`.
-- [ ] **S2:** Re-evaluate enabling `--fatal-infos` in `.github/workflows/ci.yml` after Flutter deprecation cleanup.
+- [x] **S2:** Enabled `--fatal-infos` in CI (2026-12-15) after moving to the `material_ui` package and clearing all infos.

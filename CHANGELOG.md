@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Backup "Merge" restore no longer deletes habit logs.** Merging a backup used to erase any log of a habit that was in the backup but newer than it (for example, days logged after the backup was made). Existing logs are now kept.
 - **Dates stay correct across daylight-saving changes.** Streaks, the week strip, the heatmap, Journal previous/next day, analytics ranges and "Yesterday" labels could skip or repeat a day in time zones that change their clocks. Day maths now uses calendar days.
 
+### Changed
+- Switched to Flutter's standalone `material_ui` package (Material widgets moved out of the Flutter SDK). No visible change.
+- GitHub CI now fails on any analyzer notice (`--fatal-infos`).
+
 ### Tests
 - Added unit tests for dates, streaks, analytics date ranges (leap years, partial ranges, habits with no logs, best weekday, mood insight), backup export/import round-trips, and database upgrades.
 

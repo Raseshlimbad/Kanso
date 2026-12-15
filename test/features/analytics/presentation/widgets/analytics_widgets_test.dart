@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/analytics/presentation/widgets/consistency_ring.dart';
 import 'package:kanso/features/analytics/presentation/widgets/daily_trend_chart.dart';
