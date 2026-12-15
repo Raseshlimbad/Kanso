@@ -63,31 +63,39 @@ class _MoodTile extends StatelessWidget {
             ? (palette.isMonochrome ? palette.onInvertedSurface : accent)
             : palette.textSecondary;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? accent : palette.borderHairline),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(mood.icon, size: 20, color: fg),
-            const SizedBox(height: 4),
-            Text(
-              mood.label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                color: fg,
-              ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Mood: ${mood.label}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? accent : palette.borderHairline,
             ),
-          ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(mood.icon, size: 20, color: fg),
+              const SizedBox(height: 4),
+              Text(
+                mood.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  color: fg,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

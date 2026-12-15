@@ -38,6 +38,7 @@ Future<DateTime?> showMonthYearPickerDialog(
             title: Row(
               children: [
                 IconButton(
+                  tooltip: 'Previous year',
                   onPressed: () => setDialogState(() => pickedYear--),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
@@ -53,6 +54,7 @@ Future<DateTime?> showMonthYearPickerDialog(
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Next year',
                   onPressed:
                       pickedYear >= now.year
                           ? null

@@ -267,17 +267,17 @@ and widget tests, and the app looks and behaves exactly as v1.1.1.
 components from Phase 8. Full spec: `DESIGN.md` Part II. Items marked ❓ need
 Rasesh's decision before work starts.
 
-1. [ ] ❓ **Decide open questions:** muted-text contrast fix (option A or B,
+1. [x] **Decide open questions** (2026-12-15: darken muted ink everywhere; Habits → Today): muted-text contrast fix (option A or B,
    `DESIGN.md` §6.6) and whether the Habits tab becomes **Today** (§8.1).
-2. [ ] **Accessibility pass:** tooltips on icon buttons, `Semantics` on heatmap,
+2. [x] **Accessibility pass:** tooltips on icon buttons, `Semantics` on heatmap,
    rings, dial and charts, 12sp minimum text, 48dp targets, mood labels.
-3. [ ] **Today / Habits screen:** habits list above the fold, collapsible
+3. [x] **Today / Habits screen:** habits list above the fold, collapsible
    Summary card (§8.2).
-4. [ ] **Habit detail:** Overview / Calendar / Notes tabs, overflow menu (§8.3).
-5. [ ] **Journal:** editor first, collapsible Day Snapshot (§8.5).
-6. [ ] **Ideas:** pinned search, discoverable card actions (§8.4).
-7. [ ] **Analytics:** new reading order and text summaries per chart (§8.6).
-8. [ ] **Settings:** split into sub-pages (§8.7).
+4. [x] **Habit detail:** Overview / Calendar / Notes tabs, overflow menu (§8.3).
+5. [x] **Journal:** editor first, collapsible Day Snapshot (§8.5).
+6. [x] **Ideas:** pinned search, discoverable card actions (§8.4).
+7. [x] **Analytics:** new reading order and text summaries per chart (§8.6).
+8. [x] **Settings:** split into sub-pages (§8.7).
 9. [ ] **Quality gate:** run the `DESIGN.md` §9 checklist on every screen in all
    6 theme combinations, at 200% text and in landscape; one TalkBack session on
    a real phone; then release `v1.3.0`.

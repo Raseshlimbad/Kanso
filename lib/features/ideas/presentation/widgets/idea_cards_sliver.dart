@@ -62,11 +62,14 @@ class IdeaCardsSliver extends StatelessWidget {
 
           return SliverGrid.builder(
             itemCount: cards.length,
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 260,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              mainAxisExtent: 188,
+              // Grows with the system text size so cards never clip.
+              mainAxisExtent: MediaQuery.textScalerOf(
+                context,
+              ).scale(188).clamp(188, 420),
             ),
             itemBuilder: (context, index) {
               final card = cards[index];

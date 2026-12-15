@@ -81,13 +81,21 @@ class HabitHeatmapGrid extends StatelessWidget {
             computedWeeks * tileSize + (computedWeeks - 1) * tileSpacing;
         final gridHeight = 7 * tileSize + 6 * tileSpacing;
 
-        final painter = CustomPaint(
-          size: Size(gridWidth, gridHeight),
-          painter: _HeatmapPainter(
-            levels: levels,
-            tileSize: tileSize,
-            tileSpacing: tileSpacing,
-            colorForLevel: (level) => palette.heatmapTile(rawAccent, level),
+        final pastDays = levels.expand((c) => c).where((l) => l >= 0).length;
+        final loggedDays = levels.expand((c) => c).where((l) => l > 0).length;
+        final painter = Semantics(
+          label:
+              '${habit.name} heatmap: logged on $loggedDays of the last '
+              '$pastDays days',
+          excludeSemantics: true,
+          child: CustomPaint(
+            size: Size(gridWidth, gridHeight),
+            painter: _HeatmapPainter(
+              levels: levels,
+              tileSize: tileSize,
+              tileSpacing: tileSpacing,
+              colorForLevel: (level) => palette.heatmapTile(rawAccent, level),
+            ),
           ),
         );
 

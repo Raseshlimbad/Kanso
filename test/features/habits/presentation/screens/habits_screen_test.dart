@@ -38,7 +38,17 @@ void main() {
     expect(find.byType(HabitOverviewCard), findsNWidgets(2));
     expect(find.text('Meditate'), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
+    // Summary (category rings + Today's Read) is closed by default and
+    // sits below the habit list.
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('1 of 2 done · 50%'), findsOneWidget);
+    expect(find.byType(TodaysReadCard), findsNothing);
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
     expect(find.byType(TodaysReadCard), findsOneWidget);
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TodaysReadCard), findsNothing);
 
     // Filter to "Remaining": only the habit not done today stays.
     await tester.tap(find.byTooltip('Filter & sort habits'));
@@ -70,5 +80,26 @@ void main() {
     await tester.tap(find.byTooltip('Switch to compact list'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Switch to heatmap cards'), findsOneWidget);
+  });
+
+  testWidgets('Today fits a phone at 200% text with Summary open', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpKansoApp(
+      tester,
+      overrides: [
+        habitsControllerProvider.overrideWith(FakeHabitsWithDataController.new),
+      ],
+    );
+    await tester.scrollUntilVisible(find.text('Summary'), 300);
+    await tester.tap(find.text('Summary'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

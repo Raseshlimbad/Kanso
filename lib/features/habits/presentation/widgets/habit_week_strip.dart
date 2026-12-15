@@ -65,7 +65,7 @@ class HabitWeekStrip extends StatelessWidget {
                         Text(
                           _shortDays[i],
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color:
                                 isSelected

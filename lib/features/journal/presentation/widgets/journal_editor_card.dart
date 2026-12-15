@@ -61,13 +61,18 @@ class JournalEditorCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
+            // Wrap (not Row) so the buttons drop to a new line at large
+            // text sizes instead of overflowing.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 Text(
                   '$words ${words == 1 ? 'word' : 'words'}',
                   style: TextStyle(fontSize: 12, color: palette.textMuted),
                 ),
-                const SizedBox(width: 10),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     visualDensity: VisualDensity.compact,
@@ -91,7 +96,6 @@ class JournalEditorCard extends ConsumerWidget {
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
-                const Spacer(),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: palette.primary,

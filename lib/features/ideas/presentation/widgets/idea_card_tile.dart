@@ -80,8 +80,19 @@ class IdeaCardTile extends StatelessWidget {
                               Icons.push_pin_rounded,
                               size: 14,
                               color: accent,
+                              semanticLabel: 'Pinned',
                             ),
                           ],
+                          // Same menu as long-press, for people who don't
+                          // know long-press exists.
+                          IconButton(
+                            tooltip: 'Idea actions',
+                            visualDensity: VisualDensity.compact,
+                            iconSize: 18,
+                            color: palette.textSecondary,
+                            icon: const Icon(Icons.more_vert_rounded),
+                            onPressed: onLongPress,
+                          ),
                         ],
                       ),
                       if (card.content.isNotEmpty &&
@@ -116,7 +127,7 @@ class IdeaCardTile extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: accent,
                                       ),
@@ -125,7 +136,7 @@ class IdeaCardTile extends StatelessWidget {
                           Text(
                             shortDate,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: palette.textMuted,
                             ),
                           ),

@@ -61,16 +61,16 @@ class DailyTrendChart extends StatelessWidget {
           children: [
             Text(
               startLabel,
-              style: TextStyle(fontSize: 11, color: palette.textMuted),
+              style: TextStyle(fontSize: 12, color: palette.textMuted),
             ),
             if (entries.length > 2)
               Text(
                 midLabel,
-                style: TextStyle(fontSize: 11, color: palette.textMuted),
+                style: TextStyle(fontSize: 12, color: palette.textMuted),
               ),
             Text(
               endLabel,
-              style: TextStyle(fontSize: 11, color: palette.textMuted),
+              style: TextStyle(fontSize: 12, color: palette.textMuted),
             ),
           ],
         ),

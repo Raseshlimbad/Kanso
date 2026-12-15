@@ -301,49 +301,59 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
                       child: Stack(
                         children: [
                           Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '$dayNumber',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight:
-                                        isSelected || isToday
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                    color:
-                                        isFuture
-                                            ? palette.textMuted
-                                            : palette.textPrimary,
-                                  ),
+                            // Shrinks the day number at very large text
+                            // sizes instead of overflowing the cell.
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '$dayNumber',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight:
+                                            isSelected || isToday
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                        color:
+                                            isFuture
+                                                ? palette.textMuted
+                                                : palette.textPrimary,
+                                      ),
+                                    ),
+                                    if (!isFuture &&
+                                        !isNumeric &&
+                                        level > 0) ...[
+                                      const SizedBox(height: 3),
+                                      Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                    if (!isFuture && isNumeric && hasValue) ...[
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        _fmtShort(log!.value),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: accent,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                                if (!isFuture && !isNumeric && level > 0) ...[
-                                  const SizedBox(height: 3),
-                                  Container(
-                                    width: 5,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      color: accent,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                ],
-                                if (!isFuture && isNumeric && hasValue) ...[
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    _fmtShort(log!.value),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: accent,
-                                      height: 1.0,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                              ),
                             ),
                           ),
                           if (hasNote)
@@ -388,7 +398,7 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
                     borderRadius: BorderRadius.circular(20),
                     onTap: () => _openYearMonthPicker(accent),
                     child: Container(
-                      height: 38,
+                      constraints: const BoxConstraints(minHeight: 38),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: palette.bgSubtle,
@@ -398,12 +408,16 @@ class _HabitMonthlyCalendarState extends State<HabitMonthlyCalendar> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            monthLabel,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textPrimary,
+                          Flexible(
+                            child: Text(
+                              monthLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: palette.textPrimary,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -488,18 +502,25 @@ class _CircleArrowButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: palette.bgSubtle,
-            shape: BoxShape.circle,
-            border: Border.all(color: palette.borderHairline),
-          ),
-          child: Icon(
-            icon,
-            size: 19,
-            color: onTap == null ? palette.textMuted : palette.textPrimary,
+        // 48dp touch area around the 36dp circle.
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: palette.bgSubtle,
+                shape: BoxShape.circle,
+                border: Border.all(color: palette.borderHairline),
+              ),
+              child: Icon(
+                icon,
+                size: 19,
+                color: onTap == null ? palette.textMuted : palette.textPrimary,
+              ),
+            ),
           ),
         ),
       ),

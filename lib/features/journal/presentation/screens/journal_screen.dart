@@ -8,6 +8,7 @@ import '../../../../core/theme/kanso_colors.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/journal_entry.dart';
 import '../controllers/journal_controller.dart';
+import '../controllers/journal_snapshot_controller.dart';
 import '../widgets/day_snapshot_card.dart';
 import '../widgets/journal_content.dart';
 import '../widgets/journal_editor_card.dart';
@@ -187,19 +188,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               child: const Text('Today'),
             ),
           IconButton(
-            tooltip: 'Journal templates',
-            icon: const Icon(Icons.post_add_rounded),
-            onPressed: () => unawaited(_showTemplatesSheet()),
-          ),
-          IconButton(
-            tooltip: 'Journal history',
-            icon: const Icon(Icons.history_rounded),
-            onPressed: () {
-              final entries = asyncState.valueOrNull?.recentEntries ?? const [];
-              unawaited(_showHistorySheet(entries));
-            },
-          ),
-          IconButton(
             tooltip: 'Pick date',
             icon: const Icon(Icons.calendar_month_outlined),
             onPressed: () => unawaited(_pickDate(selectedDate)),
@@ -222,6 +210,37 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       final next = DateKey.addDays(selectedDate, 1);
                       unawaited(_switchDate(DateKey.fromDate(next)));
                     },
+          ),
+          PopupMenuButton<_JournalMenu>(
+            tooltip: 'More options',
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (action) {
+              switch (action) {
+                case _JournalMenu.templates:
+                  unawaited(_showTemplatesSheet());
+                case _JournalMenu.history:
+                  final entries =
+                      asyncState.valueOrNull?.recentEntries ?? const [];
+                  unawaited(_showHistorySheet(entries));
+              }
+            },
+            itemBuilder:
+                (context) => const [
+                  PopupMenuItem(
+                    value: _JournalMenu.templates,
+                    child: ListTile(
+                      leading: Icon(Icons.post_add_rounded),
+                      title: Text('Templates'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _JournalMenu.history,
+                    child: ListTile(
+                      leading: Icon(Icons.history_rounded),
+                      title: Text('Past entries'),
+                    ),
+                  ),
+                ],
           ),
         ],
       ),
@@ -294,26 +313,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    DaySnapshotCard(
-                      snapshot: viewState.snapshot,
-                      showHabits: _showHabitsSnapshot,
-                      showIdeas: _showIdeasSnapshot,
-                      onToggleShowHabits: () {
-                        setState(
-                          () => _showHabitsSnapshot = !_showHabitsSnapshot,
-                        );
-                        unawaited(_persistNow());
-                      },
-                      onToggleShowIdeas: () {
-                        setState(
-                          () => _showIdeasSnapshot = !_showIdeasSnapshot,
-                        );
-                        unawaited(_persistNow());
-                      },
-                      onInsertSummaryIntoJournal:
-                          () => _insertDaySnapshotSummary(viewState.snapshot),
-                    ),
-                    const SizedBox(height: 16),
                     Text(
                       'HOW DID TODAY FEEL?',
                       style: Theme.of(context).textTheme.labelSmall,
@@ -336,6 +335,33 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       isSaving: _isSaving,
                       onChanged: _scheduleAutoSave,
                       onSave: () => unawaited(_persistNow()),
+                    ),
+                    const SizedBox(height: 16),
+                    DaySnapshotCard(
+                      snapshot: viewState.snapshot,
+                      showHabits: _showHabitsSnapshot,
+                      showIdeas: _showIdeasSnapshot,
+                      onToggleShowHabits: () {
+                        setState(
+                          () => _showHabitsSnapshot = !_showHabitsSnapshot,
+                        );
+                        unawaited(_persistNow());
+                      },
+                      onToggleShowIdeas: () {
+                        setState(
+                          () => _showIdeasSnapshot = !_showIdeasSnapshot,
+                        );
+                        unawaited(_persistNow());
+                      },
+                      onInsertSummaryIntoJournal:
+                          () => _insertDaySnapshotSummary(viewState.snapshot),
+                      expanded: ref.watch(journalSnapshotExpandedProvider),
+                      onToggleExpanded:
+                          () => unawaited(
+                            ref
+                                .read(journalSnapshotExpandedProvider.notifier)
+                                .toggle(),
+                          ),
                     ),
                     const SizedBox(height: 16),
                     JournalQuoteCard(quote: quote),
@@ -373,3 +399,5 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     );
   }
 }
+
+enum _JournalMenu { templates, history }

@@ -24,58 +24,71 @@ class ConsistencyRing extends StatelessWidget {
     final clamped = rate.clamp(0.0, 1.0);
     final percent = (clamped * 100).round();
 
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size(size, size),
-            painter: _TickDialPainter(
-              progress: clamped,
-              activeColor: resolvedAccent,
-              inactiveColor: palette.borderHairline,
+    return Semantics(
+      label: 'Consistency score: $percent%',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            CustomPaint(
+              size: Size(size, size),
+              painter: _TickDialPainter(
+                progress: clamped,
+                activeColor: resolvedAccent,
+                inactiveColor: palette.borderHairline,
+              ),
             ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$percent%',
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w700,
-                  color: palette.textPrimary,
-                  height: 1.0,
+            Padding(
+              padding: EdgeInsets.all(size * 0.2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$percent%',
+                      style: TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                        color: palette.textPrimary,
+                        height: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Consistency',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Consistency',
-                style: TextStyle(fontSize: 10, color: palette.textSecondary),
-              ),
-            ],
-          ),
-          Positioned(
-            bottom: 6,
-            left: 16,
-            right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '0',
-                  style: TextStyle(fontSize: 9.5, color: palette.textMuted),
-                ),
-                Text(
-                  '100',
-                  style: TextStyle(fontSize: 9.5, color: palette.textMuted),
-                ),
-              ],
             ),
-          ),
-        ],
+            Positioned(
+              bottom: 6,
+              left: 16,
+              right: 16,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '0',
+                    style: TextStyle(fontSize: 9.5, color: palette.textMuted),
+                  ),
+                  Text(
+                    '100',
+                    style: TextStyle(fontSize: 9.5, color: palette.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

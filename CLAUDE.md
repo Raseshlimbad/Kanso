@@ -69,8 +69,8 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
 - Android SDK and CocoaPods are not installed locally (not needed for now).
 
 ## Project status (update as you go)
-- Version: 1.2.0+13 (pubspec), released 2026-12-15 as GitHub release v1.2.0.
-- Now working on: plan for v1.2 restructure + v1.3 UX redesign (docs only so far).
+- Version: 1.3.0+14 (pubspec), v1.3.0 prepared 2026-12-15 (Phase 9 redesign).
+- Now working on: v1.3.0 release (Phase 9 redesign done on develop).
 - Done: Phase 8 step 1 (test helpers in `test/helpers/`, tests mirror `lib/`, 13 tests).
 - Done: Phase 8 step 2 (`lib/core/theme/kanso_tokens.dart`; not used by screens yet).
 - Done: Phase 8 step 3 (shared UI kit in `lib/core/ui/`, import `kanso_ui.dart`; not used by screens yet).
@@ -84,8 +84,10 @@ permission), and the Pro Max `banner-design`, `brand`, `slides`, `ui-styling`
   Use `DateKey.addDays`, never `Duration(days: n)`, for calendar-day maths (DST bug fixed 2026-12-15).
 - Done: Phase 8 step 8. Widgets import `package:material_ui/material_ui.dart`
   (not `flutter/material.dart`); CI runs `flutter analyze --fatal-infos`, so any info fails CI.
-- Phase 8 complete. Next up: Phase 9 redesign (needs the two decisions below).
+- Phase 8 complete. Phase 9 steps 1–8 done (Today tab, habit detail tabs, Journal, Ideas,
+  Analytics, Settings sub-pages, a11y). Step 9 = TalkBack check on a real phone with the APK.
 - Git flow Rasesh wants: branch from develop → implement → squash-merge into develop (one clean commit per chunk).
-- Waiting on Rasesh: muted-text contrast option (DESIGN.md §6.6) and
-  "Habits → Today" tab decision (DESIGN.md §8.1), both before Phase 9.
+- Decided 2026-12-15: darken muted text everywhere (§6.6); Habits tab renamed Today (§8.1).
+- Widget tests for large text: set `tester.platformDispatcher.textScaleFactorTestValue = 2`
+  on a 390-wide window; the framework fails the test on any overflow.
 - Known issues: see Audit.md (Audit #2 is the current one).

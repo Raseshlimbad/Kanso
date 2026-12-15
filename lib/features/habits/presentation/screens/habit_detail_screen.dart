@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/kanso_colors.dart';
+import '../../../../core/theme/kanso_tokens.dart';
+import '../../../../core/ui/kanso_ui.dart';
 import '../../../../core/utils/date_key.dart';
 import '../../domain/habit.dart';
 import '../widgets/habit_icons.dart';
@@ -16,7 +17,9 @@ import '../widgets/habit_note_sheet.dart';
 import '../widgets/habit_notes_feed.dart';
 import '../widgets/habit_stat_pills.dart';
 import '../widgets/habit_log_sheet.dart';
-import '../widgets/habit_value_controls.dart';
+import '../widgets/habit_detail_header.dart';
+import '../widgets/habit_overflow_menu.dart';
+import '../widgets/habit_selected_day_card.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId});
@@ -63,95 +66,91 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         final habit = match.first;
         final logsByDate =
             viewState.logsByHabit[habit.id] ?? const <String, HabitLog>{};
-        final selectedLog = logsByDate[_selectedDateKey];
         final stats = computeHabitStreaks(logsByDate);
         final rawAccent = parseHexColor(habit.colorHex);
         final accent = palette.resolveAccent(rawAccent);
-        final formattedDate = DateFormat(
-          'EEE, MMM d, yyyy',
-        ).format(DateKey.parse(_selectedDateKey));
-        final controller = ref.read(habitsControllerProvider.notifier);
-
         final notedLogs =
             logsByDate.values
                 .where((l) => (l.note?.trim().isNotEmpty) ?? false)
                 .toList()
               ..sort((a, b) => b.logDate.compareTo(a.logDate));
 
-        return Scaffold(
-          appBar: AppBar(
-            actions: [
-              IconButton(
-                tooltip: 'Edit habit',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _editHabit(habit),
+        Widget tabList(List<Widget> children) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                KansoSpace.md,
+                KansoSpace.md,
+                KansoSpace.md,
+                KansoSpace.xl,
               ),
-              IconButton(
-                tooltip: 'Archive habit',
-                icon: const Icon(Icons.archive_outlined),
-                onPressed: () => _archiveHabit(habit),
-              ),
-              IconButton(
-                tooltip: 'Delete habit',
-                icon: Icon(Icons.delete_outline_rounded, color: palette.danger),
-                onPressed: () => _confirmDelete(habit),
-              ),
-            ],
+              children: children,
+            ),
           ),
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+        );
+
+        return DefaultTabController(
+          length: 3,
+          child: Scaffold(
+            appBar: AppBar(
+              actions: [
+                HabitOverflowMenu(
+                  onEdit: () => _editHabit(habit),
+                  onArchive: () => _archiveHabit(habit),
+                  onDelete: () => _confirmDelete(habit),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              top: false,
+              child: NestedScrollView(
+                headerSliverBuilder:
+                    (context, _) => [
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: KansoSpace.md,
+                              ),
+                              child: HabitDetailHeader(
+                                habit: habit,
+                                rawAccent: rawAccent,
+                                accent: accent,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: TabBar(
+                          tabs: [
+                            const Tab(text: 'Overview'),
+                            const Tab(text: 'Calendar'),
+                            Tab(
+                              text:
+                                  notedLogs.isEmpty
+                                      ? 'Notes'
+                                      : 'Notes (${notedLogs.length})',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                body: TabBarView(
                   children: [
-                    // Clean large icon + title header
-                    Row(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: palette.iconTileFill(rawAccent),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(
-                            habitIconFor(habit.iconName),
-                            color: accent,
-                            size: 26,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                habit.name,
-                                style:
-                                    Theme.of(context).textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                habit.description.isEmpty
-                                    ? habit.parameterType.label
-                                    : habit.description,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: palette.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Month & weekday labeled heatmap card
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
+                    tabList([
+                      _dayCard(habit, logsByDate, rawAccent),
+                      const SizedBox(height: KansoSpace.sm),
+                      HabitStatPills(
+                        stats: stats,
+                        rawAccent: rawAccent,
+                        accent: accent,
+                      ),
+                      const SizedBox(height: KansoSpace.sm),
+                      KansoCard(
                         child: HabitHeatmapGrid(
                           habit: habit,
                           logsByDate: logsByDate,
@@ -161,143 +160,61 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                           showLabels: true,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Clean compact streak & rate pills
-                    HabitStatPills(
-                      stats: stats,
-                      rawAccent: rawAccent,
-                      accent: accent,
-                    ),
-                    const SizedBox(height: 16),
-                    HabitMonthlyCalendar(
-                      habit: habit,
-                      logsByDate: logsByDate,
-                      selectedDateKey: _selectedDateKey,
-                      onSelectDate: (key) {
-                        setState(() => _selectedDateKey = key);
-                        if (habit.parameterType != HabitParameterType.boolean) {
+                    ]),
+                    tabList([
+                      HabitMonthlyCalendar(
+                        habit: habit,
+                        logsByDate: logsByDate,
+                        selectedDateKey: _selectedDateKey,
+                        onSelectDate: (key) {
+                          setState(() => _selectedDateKey = key);
+                          if (habit.parameterType !=
+                              HabitParameterType.boolean) {
+                            unawaited(
+                              _openNumericLogSheet(habit, key, logsByDate[key]),
+                            );
+                          }
+                        },
+                        onLongPressDate: (key) {
+                          setState(() => _selectedDateKey = key);
                           unawaited(
-                            _openNumericLogSheet(habit, key, logsByDate[key]),
-                          );
-                        }
-                      },
-                      onLongPressDate: (key) {
-                        setState(() => _selectedDateKey = key);
-                        unawaited(
-                          _editNote(habit, logsByDate[key], dateKey: key),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    // Selected Day quick control & note card
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        formattedDate,
-                                        style:
-                                            Theme.of(
-                                              context,
-                                            ).textTheme.titleMedium,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        _statusSubtitle(habit, selectedLog),
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: palette.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                HabitValueControls(
-                                  habit: habit,
-                                  currentValue: selectedLog?.value ?? 0.0,
-                                  isCompleted: selectedLog?.completed ?? false,
-                                  accent: rawAccent,
-                                  onToggleComplete:
-                                      () => controller.toggleHabitCompletion(
-                                        habit,
-                                        _selectedDateKey,
-                                      ),
-                                  onValueCommitted:
-                                      (val) => controller.logHabitValue(
-                                        habit: habit,
-                                        dateKey: _selectedDateKey,
-                                        value: val,
-                                      ),
-                                ),
-                              ],
-                            ),
-                            const Divider(height: 24),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.notes_rounded,
-                                  size: 18,
-                                  color: palette.textSecondary,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    (selectedLog?.note?.trim().isNotEmpty ??
-                                            false)
-                                        ? selectedLog!.note!
-                                        : 'No note for this day yet.',
-                                    style: TextStyle(
-                                      color:
-                                          (selectedLog?.note
-                                                      ?.trim()
-                                                      .isNotEmpty ??
-                                                  false)
-                                              ? palette.textPrimary
-                                              : palette.textMuted,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed:
-                                      () => _editNote(habit, selectedLog),
-                                  child: Text(
-                                    (selectedLog?.note?.trim().isNotEmpty ??
-                                            false)
-                                        ? 'Edit'
-                                        : 'Add Note',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    // Chronological Notes Feed (Tactile)
-                    if (notedLogs.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      HabitNotesFeed(
-                        notedLogs: notedLogs,
-                        onTapNote: (item) {
-                          setState(() => _selectedDateKey = item.logDate);
-                          unawaited(
-                            _editNote(habit, item, dateKey: item.logDate),
+                            _editNote(habit, logsByDate[key], dateKey: key),
                           );
                         },
                       ),
-                    ],
+                      const SizedBox(height: KansoSpace.md),
+                      _dayCard(habit, logsByDate, rawAccent),
+                    ]),
+                    if (notedLogs.isEmpty)
+                      KansoEmptyState(
+                        icon: Icons.notes_rounded,
+                        title: 'No notes yet',
+                        message:
+                            'Add a note to any day from Overview or Calendar.',
+                        actionLabel: "Add today's note",
+                        onAction: () {
+                          setState(() => _selectedDateKey = DateKey.today());
+                          unawaited(
+                            _editNote(
+                              habit,
+                              logsByDate[DateKey.today()],
+                              dateKey: DateKey.today(),
+                            ),
+                          );
+                        },
+                      )
+                    else
+                      tabList([
+                        HabitNotesFeed(
+                          notedLogs: notedLogs,
+                          onTapNote: (item) {
+                            setState(() => _selectedDateKey = item.logDate);
+                            unawaited(
+                              _editNote(habit, item, dateKey: item.logDate),
+                            );
+                          },
+                        ),
+                      ]),
                   ],
                 ),
               ),
@@ -308,17 +225,29 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     );
   }
 
-  String _statusSubtitle(Habit habit, HabitLog? log) {
-    if (habit.parameterType == HabitParameterType.boolean) {
-      return (log?.completed ?? false) ? 'Completed' : 'Not logged yet';
-    }
-    final val = log?.value ?? 0.0;
-    final suffix = habit.unit.isEmpty ? '' : ' ${habit.unit}';
-    return '${_fmt(val)} of ${_fmt(habit.targetValue)}$suffix';
+  Widget _dayCard(
+    Habit habit,
+    Map<String, HabitLog> logsByDate,
+    Color rawAccent,
+  ) {
+    final controller = ref.read(habitsControllerProvider.notifier);
+    final log = logsByDate[_selectedDateKey];
+    return HabitSelectedDayCard(
+      habit: habit,
+      dateKey: _selectedDateKey,
+      log: log,
+      accent: rawAccent,
+      onToggleComplete:
+          () => controller.toggleHabitCompletion(habit, _selectedDateKey),
+      onValueCommitted:
+          (val) => controller.logHabitValue(
+            habit: habit,
+            dateKey: _selectedDateKey,
+            value: val,
+          ),
+      onEditNote: () => unawaited(_editNote(habit, log)),
+    );
   }
-
-  String _fmt(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
   Future<void> _openNumericLogSheet(
     Habit habit,

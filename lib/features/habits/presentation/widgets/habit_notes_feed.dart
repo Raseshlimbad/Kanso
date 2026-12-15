@@ -55,7 +55,7 @@ class HabitNotesFeed extends StatelessWidget {
                     Text(
                       habitRelativeNoteDate(item.logDate),
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: palette.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),

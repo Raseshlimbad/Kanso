@@ -112,7 +112,7 @@ class _KpiMiniTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: palette.textSecondary),
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),
           ],
         ),

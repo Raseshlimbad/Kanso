@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Default tab: Habits
-    expect(find.text('Habits'), findsWidgets);
+    expect(find.text('Today'), findsWidgets);
 
     // Navigate to Ideas
     await tester.tap(find.text('Ideas'));

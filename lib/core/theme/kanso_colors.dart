@@ -12,7 +12,7 @@ abstract final class KansoColors {
 
   static const Color textPrimary = Color(0xFFF2EFE9);
   static const Color textSecondary = Color(0xFF9A9FA8);
-  static const Color textMuted = Color(0xFF5E6470);
+  static const Color textMuted = Color(0xFF838995);
 
   // Pastel Accent System (canonical stored hex values)
   static const Color matchaSage = Color(0xFFA8D5BA);
@@ -106,7 +106,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     cardShadow: Color(0x0D000000),
     textPrimary: Color(0xFF121316),
     textSecondary: Color(0xFF636872),
-    textMuted: Color(0xFF9CA1AA),
+    textMuted: Color(0xFF666B74),
     primary: Color(0xFF3E8E63),
     onPrimary: Color(0xFFFFFFFF),
     secondary: Color(0xFF6E59C9),
@@ -128,7 +128,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     cardShadow: Color(0x40000000),
     textPrimary: Color(0xFFF2EFE9),
     textSecondary: Color(0xFF9A9FA8),
-    textMuted: Color(0xFF5E6470),
+    textMuted: Color(0xFF838995),
     primary: KansoColors.matchaSage,
     onPrimary: Color(0xFF0D0E11),
     secondary: KansoColors.softLavender,
@@ -150,7 +150,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     cardShadow: Color(0x0A000000),
     textPrimary: Color(0xFF000000),
     textSecondary: Color(0xFF595959),
-    textMuted: Color(0xFF8E8E8E),
+    textMuted: Color(0xFF696969),
     primary: Color(0xFF000000),
     onPrimary: Color(0xFFFFFFFF),
     secondary: Color(0xFF262626),
@@ -172,7 +172,7 @@ class KansoPalette extends ThemeExtension<KansoPalette> {
     cardShadow: Color(0x55000000),
     textPrimary: Color(0xFFFFFFFF),
     textSecondary: Color(0xFFA3A3A3),
-    textMuted: Color(0xFF6E6E6E),
+    textMuted: Color(0xFF848484),
     primary: Color(0xFFFFFFFF),
     onPrimary: Color(0xFF000000),
     secondary: Color(0xFFD9D9D9),

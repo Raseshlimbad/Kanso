@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kanso/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:kanso/features/journal/presentation/screens/journal_screen.dart';
-import 'package:kanso/features/settings/presentation/screens/settings_screen.dart';
+import 'package:kanso/features/settings/presentation/screens/settings_page_screen.dart';
 
 import '../helpers/pump_kanso_app.dart';
 
@@ -12,7 +12,7 @@ void main() {
     (tester) async {
       await pumpKansoApp(tester);
 
-      expect(find.text('Habits'), findsWidgets);
+      expect(find.text('Today'), findsWidgets);
       expect(find.text('Start your daily rhythm'), findsOneWidget);
 
       // Open Filter & Sort bottom sheet on Habits
@@ -31,8 +31,10 @@ void main() {
       // Navigate to Journal and verify structured templates
       await tester.tap(find.text('Journal'));
       await tester.pumpAndSettle();
-      expect(find.text('Day Snapshot'), findsOneWidget);
-      await tester.tap(find.byTooltip('Journal templates'));
+      expect(find.byType(JournalScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Templates'));
       await tester.pumpAndSettle();
       expect(find.text('new entry.'), findsOneWidget);
       await tester.tap(find.text('Check-in'));
@@ -57,7 +59,7 @@ void main() {
       // Navigate to Analytics
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
-      expect(find.text('Monthly Analysis'), findsOneWidget);
+      expect(find.text('Month'), findsOneWidget);
       expect(find.text('Consistency'), findsOneWidget);
       expect(find.text('75%'), findsWidgets);
 
@@ -84,6 +86,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Settings & Backup'), findsOneWidget);
+      await tester.tap(find.text('Appearance'));
+      await tester.pumpAndSettle();
       expect(find.text('Pure Monochrome'), findsOneWidget);
       expect(find.text('Auto (Device)'), findsOneWidget);
 
@@ -95,7 +99,7 @@ void main() {
       final settingsScroll =
           find
               .descendant(
-                of: find.byType(SettingsScreen),
+                of: find.byType(SettingsPageScreen),
                 matching: find.byType(Scrollable),
               )
               .first;
@@ -107,17 +111,39 @@ void main() {
       expect(find.text('Kanso Geometric'), findsOneWidget);
       expect(find.text('Bricolage'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('APP ICON · LAUNCHER STYLE'),
+        find.text('APP ICON'),
         250,
         scrollable: settingsScroll,
       );
-      expect(find.text('APP ICON · LAUNCHER STYLE'), findsOneWidget);
+      expect(find.text('APP ICON'), findsOneWidget);
+
+      // Back to the main list, then into Data & backup.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Data & backup'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Save Local Backup Snapshot'),
         250,
-        scrollable: settingsScroll,
+        scrollable:
+            find
+                .descendant(
+                  of: find.byType(SettingsPageScreen),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
       );
       expect(find.text('Save Local Backup Snapshot'), findsOneWidget);
     },
   );
+
+  testWidgets('phone dock fits all tab labels at 200% text', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpKansoApp(tester);
+    // Any overflow is reported by the framework and fails the test.
+  });
 }

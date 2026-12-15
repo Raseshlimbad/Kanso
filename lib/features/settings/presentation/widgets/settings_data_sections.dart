@@ -262,7 +262,7 @@ class _CountPill extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: palette.textSecondary),
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),
           ],
         ),
@@ -310,7 +310,7 @@ class _LocalBackupTile extends StatelessWidget {
       ),
       subtitle: Text(
         '$date · $kb KB',
-        style: TextStyle(fontSize: 11, color: palette.textSecondary),
+        style: TextStyle(fontSize: 12, color: palette.textSecondary),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

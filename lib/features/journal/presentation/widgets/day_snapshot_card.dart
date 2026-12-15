@@ -8,7 +8,7 @@ import '../../domain/journal_entry.dart';
 
 /// Auto-linked visual card surfaced at the top of each Daily Journal entry,
 /// combining that day's completed/partial habits, habit notes, and idea cards.
-class DaySnapshotCard extends StatefulWidget {
+class DaySnapshotCard extends StatelessWidget {
   const DaySnapshotCard({
     super.key,
     required this.snapshot,
@@ -17,6 +17,8 @@ class DaySnapshotCard extends StatefulWidget {
     required this.onToggleShowHabits,
     required this.onToggleShowIdeas,
     required this.onInsertSummaryIntoJournal,
+    required this.expanded,
+    required this.onToggleExpanded,
   });
 
   final DailyJournalSnapshot snapshot;
@@ -26,20 +28,17 @@ class DaySnapshotCard extends StatefulWidget {
   final VoidCallback onToggleShowIdeas;
   final VoidCallback onInsertSummaryIntoJournal;
 
-  @override
-  State<DaySnapshotCard> createState() => _DaySnapshotCardState();
-}
-
-class _DaySnapshotCardState extends State<DaySnapshotCard> {
-  bool _expanded = true;
+  /// Whether the card shows its chips and lists, or only the header.
+  final bool expanded;
+  final VoidCallback onToggleExpanded;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.kanso;
     final accent = palette.resolveAccent(KansoColors.softLavender);
-    final habits = widget.snapshot.habits;
-    final ideas = widget.snapshot.ideas;
-    final completedCount = widget.snapshot.completedHabitCount;
+    final habits = snapshot.habits;
+    final ideas = snapshot.ideas;
+    final completedCount = snapshot.completedHabitCount;
     final habitsWithNotes = habits.where((h) => h.hasNote).toList();
     final hasAnyData = habits.isNotEmpty || ideas.isNotEmpty;
 
@@ -52,7 +51,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: () => setState(() => _expanded = !_expanded),
+              onTap: onToggleExpanded,
               child: Row(
                 children: [
                   Container(
@@ -98,10 +97,10 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                         size: 20,
                         color: accent,
                       ),
-                      onPressed: widget.onInsertSummaryIntoJournal,
+                      onPressed: onInsertSummaryIntoJournal,
                     ),
                   Icon(
-                    _expanded
+                    expanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
                     color: palette.textSecondary,
@@ -109,20 +108,21 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                 ],
               ),
             ),
-            if (_expanded) ...[
+            if (expanded) ...[
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   FilterChip(
                     label: const Text('Habits'),
-                    selected: widget.showHabits,
-                    onSelected: (_) => widget.onToggleShowHabits(),
+                    selected: showHabits,
+                    onSelected: (_) => onToggleShowHabits(),
                   ),
-                  const SizedBox(width: 8),
                   FilterChip(
                     label: const Text('Ideas'),
-                    selected: widget.showIdeas,
-                    onSelected: (_) => widget.onToggleShowIdeas(),
+                    selected: showIdeas,
+                    onSelected: (_) => onToggleShowIdeas(),
                   ),
                 ],
               ),
@@ -134,7 +134,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                     style: TextStyle(fontSize: 12, color: palette.textMuted),
                   ),
                 ),
-              if (widget.showHabits && habits.isNotEmpty) ...[
+              if (showHabits && habits.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -152,7 +152,7 @@ class _DaySnapshotCardState extends State<DaySnapshotCard> {
                     ),
                 ],
               ],
-              if (widget.showIdeas && ideas.isNotEmpty) ...[
+              if (showIdeas && ideas.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
                   'IDEAS CAPTURED THIS DAY',
@@ -276,15 +276,19 @@ class _HabitSnapshotChip extends StatelessWidget {
             color: (done || partial) ? accent : palette.textMuted,
           ),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: done ? FontWeight.w600 : FontWeight.w400,
-              color:
-                  (done || partial)
-                      ? palette.textPrimary
-                      : palette.textSecondary,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: done ? FontWeight.w600 : FontWeight.w400,
+                color:
+                    (done || partial)
+                        ? palette.textPrimary
+                        : palette.textSecondary,
+              ),
             ),
           ),
         ],
@@ -394,7 +398,7 @@ class _MiniIdeaCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: palette.textSecondary,
                   height: 1.3,
                 ),
