@@ -39,7 +39,7 @@
 - `app_router.dart` (357 lines) holds the route table plus the shell scaffold and pill nav bar.
 - **Fix:** Phase 8 step 4.
 
-#### B6. Muted text fails contrast — *needs Rasesh's decision*
+#### B6. Muted text fails contrast — *fixed in v1.3.0*
 - Muted ink measures 2.6–3.8 : 1 on cards (needs 4.5 : 1) and is used for readable text in ~36 places in `lib/features/`.
 - **Fix:** Phase 9 step 1, option A or B in `DESIGN.md` §6.6.
 
@@ -55,7 +55,7 @@
 - One older release commit message on `main` names external inspiration apps, which `AGENTS.md` §3 forbids. Rewriting published history is risky, so leave it; just keep new messages clean.
 
 ## Checklist
-- [ ] B1 · [ ] B2 · [ ] B3 · [ ] B4 · [ ] B5 · [ ] B6 · [ ] B7 · [ ] B8
+- [x] B1 · [x] B2 · [x] B3 · [x] B4 · [x] B5 · [x] B6 · [x] B7 · [x] B8 (all fixed by v1.3.0; B6 decided 2026-12-15: darker muted ink)
 
 ---
 

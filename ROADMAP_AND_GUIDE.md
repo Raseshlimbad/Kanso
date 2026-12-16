@@ -91,8 +91,8 @@ Android 17 corresponds to **API level 37** ([API Levels](https://apilevels.com/)
 
 - [x] **SDK & Gradle Configuration:** Set `compileSdk = 37` and `targetSdk = 37` in `android/app/build.gradle.kts` with an API-37-compatible Android Gradle Plugin (`8.9.0+` / `9.3.1`, per [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) and [Flutter Android 17 CI tracking](https://github.com/flutter/flutter/issues/189518)).
 - [ ] **Mandatory Large-Screen Resizability:** Android 17 removes the opt-out for large-screen resizability ([Android 17 key changes](https://abinantony.io/blog/android-17-api-37-changes-to-act-on)). Use adaptive layouts so heatmaps, idea cards, journals, and analytics dashboards scale cleanly in portrait, landscape, split-screen, and foldable modes.
-- [ ] **Edge-to-Edge Display:** Draw safely behind system status and navigation bars using `SafeArea` and transparent system bar styling.
-- [ ] **Predictive Back Gesture:** Keep GoRouter/Navigator back handling compatible with Android's predictive back animations.
+- [x] **Edge-to-Edge Display:** Draw safely behind system status and navigation bars using `SafeArea` and transparent system bar styling.
+- [x] **Predictive Back Gesture:** Keep GoRouter/Navigator back handling compatible with Android's predictive back animations.
 - [ ] **Privacy & Permissions:** Keep core data offline-first (zero unnecessary permissions); request runtime permissions contextually only when optional features (e.g., reminders) are enabled. Review full runtime rules in [Android 17 behavior changes](https://developer.android.com/about/versions/17/behavior-changes-17).
 
 ---
@@ -195,7 +195,7 @@ Every commit uses a structured prefix:
 - [x] **Custom Date-Range Analysis** mode:
   - Quick presets (`7D`, `30D`, `90D`, `This Month`, `Custom Range`) + native range picker
   - Dynamic recalculation of all KPIs, charts, heatmap slice, and filtered notes/ideas digest
-- [ ] Unit tests covering edge cases (leap years, partial ranges, zero-log habits, streak boundaries)
+- [x] Unit tests covering edge cases (leap years, partial ranges, zero-log habits, streak boundaries) (Phase 8 step 7)
 
 ### Phase 6 — Polish, Android 17 QA & Release v1.0
 - [x] Responsive layout pass (portrait, landscape, split-screen/tablet resizability for Android 17)
@@ -283,7 +283,7 @@ Rasesh's decision before work starts.
    a real phone; then release `v1.3.0`.
 
 ### Phase 10 — Future Expansion (Post-v1.3)
-- [ ] Home screen widgets for one-tap habit logging & mini pastel heatmaps
-- [ ] Optional local reminder notifications
+- [x] Home screen widget ("Kanso today", v1.8.0)
+- [x] Optional local reminder notifications (v1.5.0)
 - [ ] iOS build pipeline via GitHub Actions (`macos-latest`) or Codemagic
 - [ ] Optional encrypted cloud sync
